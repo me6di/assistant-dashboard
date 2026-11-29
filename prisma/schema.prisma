@@ -1,0 +1,70 @@
+// use prisma-8
+
+model Company {
+  id        String   @id @onCreate(cuid(2))
+  name      String
+  industry  String
+  createdAt DateTime @default(now())
+
+  // روابط به سه لایه اطلاعاتی
+  macroProfile   MacroProfile?
+  mesoProfile    MesoProfile?
+  microProfile   MicroProfile?
+  marketingGoals MarketingGoal[]
+}
+
+// هدف بازاریابی SMART، وابسته به شرکت
+model MarketingGoal {
+  id        String   @id @onCreate(cuid(2))
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  target   String
+  metric   String
+  deadline DateTime
+
+  createdAt DateTime @default(now())
+}
+
+// لایه کلان: مدل PESTEL
+model MacroProfile {
+  id        String  @id @onCreate(cuid(2))
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id])
+
+  political     String?
+  economic      String?
+  social        String?
+  technological String?
+  environmental String?
+  legal         String?
+}
+
+// لایه میانی: ۵ نیروی پورتر
+model MesoProfile {
+  id        String  @id @onCreate(cuid(2))
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id])
+
+  rivalry           Int // از ۱ تا ۵
+  newEntrantsThreat Int
+  substitutesThreat Int
+  buyerPower        Int
+  supplierPower     Int
+}
+
+// لایه خرد: 4P / 7P و منابع
+model MicroProfile {
+  id        String  @id @onCreate(cuid(2))
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id])
+
+  product          String?
+  price            String?
+  place            String?
+  promotion        String?
+  // فیلدهای اضافه برای 7P (خدمات)
+  people           String?
+  process          String?
+  physicalEvidence String?
+}
