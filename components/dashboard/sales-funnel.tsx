@@ -7,6 +7,8 @@ import {
   Flex,
   FunnelChart,
   Grid,
+  List,
+  ListItem,
   Metric,
   ProgressBar,
   Table,
@@ -17,9 +19,10 @@ import {
   TableRow,
   Text,
   Title,
+  Tracker,
 } from "@tremor/react";
 
-import type { SavedMarketingGoal } from "@/lib/marketing-goal-schema";
+import type { SavedGoal } from "@/lib/goal-schema";
 import {
   FUNNEL_STAGES,
   buildSalesFunnel,
@@ -40,6 +43,26 @@ const formatCount = (value: number) => `${formatFaNumber(value)} هدف`;
 
 const formatPercent = (value: number) => `${formatFaNumber(value)}٪`;
 
+function formatTargetValue(value: string): string {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return value;
+  return numeric.toLocaleString("fa-IR", { maximumFractionDigits: 2 });
+}
+
+function trackerBlocks(stages: FunnelStageSnapshot[]) {
+  return stages.flatMap((stage) => {
+    const slots = Math.max(stage.count, 1);
+    return Array.from({ length: slots }, (_, index) => ({
+      key: `${stage.id}-${index}`,
+      color: stage.count === 0 ? "gray" : stage.color,
+      tooltip:
+        stage.count === 0
+          ? `${stage.name} (${stage.nameEn}): بدون هدف`
+          : `${stage.name}: ${stage.goals[index]?.smartGoal ?? ""}`,
+    }));
+  });
+}
+
 function formatDeadline(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime())) return isoDate;
@@ -56,7 +79,7 @@ function formatDeadline(isoDate: string): string {
 const stageIds = new Map<string, FunnelStageId>(FUNNEL_STAGES.map((stage) => [stage.name, stage.id]));
 
 const tremorColorClasses =
-  "text-blue-500 bg-blue-500 border-blue-500 text-slate-500 bg-slate-500 border-slate-500 text-cyan-500 bg-cyan-500 border-cyan-500 text-violet-500 bg-violet-500 border-violet-500 text-amber-500 bg-amber-500 border-amber-500 text-emerald-500 bg-emerald-500 border-emerald-500";
+  "text-blue-500 bg-blue-500 border-blue-500 text-slate-500 bg-slate-500 border-slate-500 text-cyan-500 bg-cyan-500 border-cyan-500 text-violet-500 bg-violet-500 border-violet-500 text-amber-500 bg-amber-500 border-amber-500 text-emerald-500 bg-emerald-500 border-emerald-500 text-gray-500 bg-gray-500 border-gray-500";
 
 function useMounted() {
   const [mounted, setMounted] = useState(false);
@@ -76,7 +99,7 @@ export function SalesFunnel({
   goals,
   warning,
 }: {
-  goals: SavedMarketingGoal[];
+  goals: SavedGoal[];
   warning: string | null;
 }) {
   const stages = buildSalesFunnel(goals);
@@ -104,8 +127,9 @@ export function SalesFunnel({
       <div>
         <h2 className="text-lg font-semibold">قیف فروش</h2>
         <p className="mt-1 max-w-3xl text-sm text-zinc-500">
-          هر هدف ذخیره‌شده از روی متن نتیجه و شاخص، با کلیدواژه یا نام مرحله، روی Awareness تا
-          Purchase قرار می‌گیرد. هدف بدون کلیدواژه در مرحلهٔ بررسی می‌ماند.
+          هر هدف SMART از روی متن smartGoal و metric دسته‌بندی می‌شود. ترافیک و بازدید در آگاهی،
+          لید در ایجاد علاقه، و فروش، تبدیل و درآمد در خرید قرار می‌گیرند. هدف بدون کلیدواژه در
+          بررسی می‌ماند.
         </p>
       </div>
 
@@ -131,7 +155,7 @@ export function SalesFunnel({
         </Card>
       </Grid>
 
-      <div className="flex flex-col gap-4">
+      <Grid numItemsLg={2} className="gap-4">
         <Card>
           <Title>شماتیک قیف</Title>
           <Text className="mt-1">ارتفاع هر پله نسبت به شلوغ‌ترین مرحله سنجیده می‌شود.</Text>
@@ -161,7 +185,7 @@ export function SalesFunnel({
                 noDataText="هنوز هدفی ذخیره نشده است."
                 onValueChange={(value) => toggleStage(stageFromChart(value))}
               />
-              <div dir="ltr" className="grid grid-cols-6 text-center text-xs text-zinc-500">
+              <div dir="ltr" className="grid grid-cols-2 gap-y-1 text-center text-xs text-zinc-500 sm:grid-cols-3 lg:grid-cols-6">
                 {stages.map((stage) => (
                   <span key={stage.id}>{stage.name}</span>
                 ))}
@@ -171,6 +195,32 @@ export function SalesFunnel({
             <div className="mt-6 h-80" />
           )}
         </Card>
+        <Card>
+          <Title>پوشش شش مرحله</Title>
+          <Text className="mt-1">هر خانهٔ رنگی یک هدف است؛ خانهٔ خاکستری یعنی آن پله خالی است.</Text>
+          <Tracker data={trackerBlocks(stages)} className="mt-6" />
+          <List className="mt-4">
+            {stages.map((stage) => (
+              <ListItem
+                key={stage.id}
+                className={`cursor-pointer ${stage.id === selectedId ? "font-medium" : ""}`}
+                onClick={() => toggleStage(stage.id)}
+              >
+                <span>
+                  {stage.name}
+                  <span className="ms-2 text-zinc-500">{stage.nameEn}</span>
+                </span>
+                <span>
+                  {formatCount(stage.count)}
+                  <span className="ms-2 text-zinc-500">{formatPercent(stage.share)}</span>
+                </span>
+              </ListItem>
+            ))}
+          </List>
+        </Card>
+      </Grid>
+
+      <div className="flex flex-col gap-4">
         <Card>
           <Title>حجم هر مرحله</Title>
           <Text className="mt-1">برای مقایسهٔ مستقیم تعداد هدف‌ها بین پله‌ها.</Text>
@@ -224,8 +274,9 @@ export function SalesFunnel({
           <TableHead>
             <TableRow>
               <TableHeaderCell>مرحله</TableHeaderCell>
-              <TableHeaderCell>هدف</TableHeaderCell>
+              <TableHeaderCell>هدف SMART</TableHeaderCell>
               <TableHeaderCell>شاخص</TableHeaderCell>
+              <TableHeaderCell>مقدار</TableHeaderCell>
               <TableHeaderCell>مهلت</TableHeaderCell>
               <TableHeaderCell>مبنا</TableHeaderCell>
             </TableRow>
@@ -233,11 +284,13 @@ export function SalesFunnel({
           <TableBody>
             {visibleGoals.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5}>
+                <TableCell colSpan={6}>
                   <Text>
-                    {goals.length === 0
-                      ? "پایگاه داده هنوز هدف بازاریابی ندارد."
-                      : "در این مرحله هدفی طبقه‌بندی نشده است."}
+                    {warning
+                      ? "تا وقتی خواندن اهداف ممکن شود، جایگذاری‌ها اینجا نمی‌آید."
+                      : goals.length === 0
+                        ? "پایگاه داده هنوز هدف SMART ندارد."
+                        : "در این مرحله هدفی طبقه‌بندی نشده است."}
                   </Text>
                 </TableCell>
               </TableRow>
@@ -250,8 +303,9 @@ export function SalesFunnel({
                       {stage?.name}{" "}
                       <span className="text-zinc-500">({stage?.nameEn})</span>
                     </TableCell>
-                    <TableCell>{goal.target}</TableCell>
+                    <TableCell>{goal.smartGoal}</TableCell>
                     <TableCell>{goal.metric}</TableCell>
+                    <TableCell>{formatTargetValue(goal.targetValue)}</TableCell>
                     <TableCell suppressHydrationWarning>{formatDeadline(goal.deadline)}</TableCell>
                     <TableCell>
                       {goal.matchedKeywords.length > 0
@@ -308,7 +362,7 @@ function StageCard({
         ) : (
           preview.map((goal) => (
             <Text key={goal.id} className="truncate">
-              {goal.target}
+              {goal.smartGoal}
             </Text>
           ))
         )}

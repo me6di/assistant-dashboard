@@ -2,10 +2,7 @@ import { Suspense } from "react";
 
 import { OverviewCharts } from "@/components/dashboard/overview-charts";
 import { SalesFunnel } from "@/components/dashboard/sales-funnel";
-import {
-  getMarketingGoals,
-  type SavedMarketingGoal,
-} from "@/lib/actions/marketing-goal-actions";
+import { getGoals, type SavedGoal } from "@/lib/actions/goal-actions";
 
 export default function DashboardPage() {
   return (
@@ -13,7 +10,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-2xl font-semibold">نمای کلی</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          قیف فروش از اهداف بازاریابی ذخیره‌شده ساخته می‌شود.
+          قیف فروش از اهداف SMART ذخیره‌شده در مدل Goal ساخته می‌شود.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">در حال چیدن قیف فروش…</p>}>
@@ -25,10 +22,10 @@ export default function DashboardPage() {
 }
 
 async function SalesFunnelSection() {
-  let goals: SavedMarketingGoal[] = [];
+  let goals: SavedGoal[] = [];
   let warning: string | null = null;
   try {
-    goals = await getMarketingGoals();
+    goals = await getGoals();
   } catch (error) {
     console.error(error instanceof Error ? error.message : "sales funnel load failed");
     warning = "خواندن اهداف برای قیف فروش ممکن نشد.";

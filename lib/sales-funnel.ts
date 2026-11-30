@@ -1,4 +1,4 @@
-import type { SavedMarketingGoal } from "@/lib/marketing-goal-schema";
+import type { SavedGoal } from "@/lib/goal-schema";
 
 export const FUNNEL_STAGES = [
   {
@@ -28,12 +28,14 @@ export const FUNNEL_STAGES = [
   },
   {
     id: "interest",
-    name: "علاقه",
+    name: "ایجاد علاقه",
     nameEn: "Interest",
-    summary: "درگیر شدن مخاطب با محتوا و پیام",
+    summary: "درگیر شدن مخاطب و شکل‌گرفتن لید اولیه",
     color: "cyan",
     keywords: [
       "علاقه",
+      "لید",
+      "lead",
       "تعامل",
       "لایک",
       "دنبال‌کننده",
@@ -59,12 +61,10 @@ export const FUNNEL_STAGES = [
       "بررسی",
       "مقایسه",
       "سرنخ",
-      "لید",
       "دانلود",
       "وبینار",
       "مشاوره",
       "consideration",
-      "lead",
       "راهنمای خرید",
       "مطالعه محصول",
     ],
@@ -121,6 +121,7 @@ export const FUNNEL_STAGES = [
       "خرید",
       "فروش",
       "درآمد",
+      "تبدیل",
       "سفارش",
       "نرخ تبدیل",
       "تبدیل به مشتری",
@@ -138,7 +139,7 @@ export const FUNNEL_STAGES = [
 
 export type FunnelStageId = (typeof FUNNEL_STAGES)[number]["id"];
 
-export type ClassifiedGoal = SavedMarketingGoal & {
+export type ClassifiedGoal = SavedGoal & {
   stageId: FunnelStageId;
   matchedKeywords: string[];
 };
@@ -164,8 +165,8 @@ function normalize(value: string): string {
     .trim();
 }
 
-export function classifyGoal(goal: SavedMarketingGoal): ClassifiedGoal {
-  const text = normalize(`${goal.target} ${goal.metric}`);
+export function classifyGoal(goal: SavedGoal): ClassifiedGoal {
+  const text = normalize(`${goal.smartGoal} ${goal.metric}`);
   let bestId: FunnelStageId = DEFAULT_STAGE_ID;
   let bestScore = 0;
   let bestIndex = FUNNEL_STAGES.findIndex((stage) => stage.id === DEFAULT_STAGE_ID);
@@ -215,7 +216,7 @@ function uniqueKeywords(keywords: string[]): string[] {
   return unique;
 }
 
-export function buildSalesFunnel(goals: SavedMarketingGoal[]): FunnelStageSnapshot[] {
+export function buildSalesFunnel(goals: SavedGoal[]): FunnelStageSnapshot[] {
   const classified = goals.map(classifyGoal);
   const counts = FUNNEL_STAGES.map(
     (stage) => classified.filter((goal) => goal.stageId === stage.id).length,
