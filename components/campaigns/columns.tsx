@@ -40,7 +40,7 @@ const statusTone: Record<SavedCampaign["status"], string> = {
 export const campaignColumns = helper.columns([
   helper.accessor("name", { header: "نام" }),
   helper.accessor("targetAudience", {
-    header: "مخاطب هدف",
+    header: "مخاطب",
     cell: ({ row }) => (
       <span className="block max-w-56 truncate">{row.original.targetAudience}</span>
     ),
@@ -49,13 +49,11 @@ export const campaignColumns = helper.columns([
     header: "بودجه",
     cell: ({ row }) => formatBudget(row.original.budget),
   }),
-  helper.accessor("startDate", {
-    header: "شروع",
-    cell: ({ row }) => formatDate(row.original.startDate),
-  }),
-  helper.accessor("endDate", {
-    header: "پایان",
-    cell: ({ row }) => formatDate(row.original.endDate),
+  helper.display({
+    id: "dates",
+    header: "تاریخ",
+    cell: ({ row }) =>
+      `${formatDate(row.original.startDate)} تا ${formatDate(row.original.endDate)}`,
   }),
   helper.accessor("status", {
     header: "وضعیت",
@@ -68,7 +66,7 @@ export const campaignColumns = helper.columns([
     ),
   }),
   helper.accessor("promotionalTools", {
-    header: "ابزارهای تبلیغاتی",
+    header: "ابزارهای ترویج",
     cell: ({ row }) => (
       <span className="block max-w-64 whitespace-normal">
         {row.original.promotionalTools.join("، ")}

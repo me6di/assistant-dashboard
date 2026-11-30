@@ -38,7 +38,7 @@ export async function getCampaigns(): Promise<SavedCampaign[]> {
       id: row.id,
       name: row.name,
       targetAudience: row.targetAudience,
-      budget: row.budget,
+      budget: String(row.budget),
       startDate: isoDate(row.startDate),
       endDate: isoDate(row.endDate),
       status: row.status,

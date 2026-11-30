@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -23,17 +24,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { createCampaign } from "@/lib/actions/campaign-actions";
 import {
   campaignFormSchema,
   campaignStatusLabels,
-  campaignStatuses,
+  creatableCampaignStatuses,
   promotionalToolOptions,
   type CampaignFormInput,
 } from "@/lib/campaign-schema";
-
-const fieldClass =
-  "flex h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 const emptyValues: CampaignFormInput = {
   name: "",
@@ -81,11 +80,11 @@ export function CampaignDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button type="button">تعریف کمپین جدید</Button>
+        <Button type="button">کمپین جدید</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>تعریف کمپین جدید</DialogTitle>
+          <DialogTitle>کمپین جدید</DialogTitle>
           <DialogDescription>اطلاعات کمپین را وارد کنید تا در پایگاه داده ذخیره شود.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -95,7 +94,7 @@ export function CampaignDialog() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>نام</FormLabel>
+                  <FormLabel>نام کمپین</FormLabel>
                   <FormControl>
                     <Input placeholder="مثلاً کمپین نوروزی" disabled={pending} {...field} />
                   </FormControl>
@@ -146,7 +145,11 @@ export function CampaignDialog() {
                   <FormItem>
                     <FormLabel>تاریخ شروع</FormLabel>
                     <FormControl>
-                      <Input type="date" disabled={pending} {...field} />
+                      <DatePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        disabled={pending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -159,7 +162,11 @@ export function CampaignDialog() {
                   <FormItem>
                     <FormLabel>تاریخ پایان</FormLabel>
                     <FormControl>
-                      <Input type="date" disabled={pending} {...field} />
+                      <DatePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        disabled={pending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -173,13 +180,13 @@ export function CampaignDialog() {
                 <FormItem>
                   <FormLabel>وضعیت</FormLabel>
                   <FormControl>
-                    <select className={fieldClass} disabled={pending} {...field}>
-                      {campaignStatuses.map((status) => (
+                    <Select disabled={pending} {...field}>
+                      {creatableCampaignStatuses.map((status) => (
                         <option key={status} value={status}>
                           {campaignStatusLabels[status]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -190,7 +197,7 @@ export function CampaignDialog() {
               name="promotionalTools"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>ابزارهای تبلیغاتی</FormLabel>
+                  <FormLabel>ابزارهای ترویج</FormLabel>
                   <div className="grid grid-cols-2 gap-2">
                     {promotionalToolOptions.map((tool) => {
                       const checked = field.value.includes(tool);

@@ -2,11 +2,13 @@ import { z } from "zod";
 
 export const campaignStatuses = ["DRAFT", "ACTIVE", "PAUSED", "COMPLETED"] as const;
 
+export const creatableCampaignStatuses = ["DRAFT", "ACTIVE", "COMPLETED"] as const;
+
 export type CampaignStatus = (typeof campaignStatuses)[number];
 
 export const campaignStatusLabels: Record<CampaignStatus, string> = {
-  DRAFT: "پیش‌نویس",
-  ACTIVE: "فعال",
+  DRAFT: "برنامه‌ریزی‌شده",
+  ACTIVE: "در حال اجرا",
   PAUSED: "متوقف",
   COMPLETED: "پایان‌یافته",
 };
@@ -43,7 +45,7 @@ export const campaignFormSchema = z
       .refine((value) => value.split(".")[0].length <= 12, "بودجه از سقف مجاز بیشتر است."),
     startDate: z.string().regex(datePattern, "تاریخ شروع معتبر نیست."),
     endDate: z.string().regex(datePattern, "تاریخ پایان معتبر نیست."),
-    status: z.enum(campaignStatuses, { error: "وضعیت کمپین را انتخاب کنید." }),
+    status: z.enum(creatableCampaignStatuses, { error: "وضعیت کمپین را انتخاب کنید." }),
     promotionalTools: z
       .array(z.enum(promotionalToolOptions))
       .min(1, "حداقل یک ابزار تبلیغاتی انتخاب کنید."),
