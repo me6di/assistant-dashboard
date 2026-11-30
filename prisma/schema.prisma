@@ -1,14 +1,7 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+// use prisma-8
 
 model Company {
-  id        String   @id @default(cuid())
+  id        String   @id @onCreate(cuid(2))
   name      String
   industry  String
   createdAt DateTime @default(now())
@@ -29,13 +22,13 @@ enum CampaignStatus {
 }
 
 model Campaign {
-  id        String   @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   name             String
   targetAudience   String
-  budget           Decimal  @db.Decimal(14, 2)
+  budget           Decimal(precision: 14, scale: 2)
   startDate        DateTime
   endDate          DateTime
   status           CampaignStatus
@@ -45,22 +38,22 @@ model Campaign {
 }
 
 model Goal {
-  id        String   @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   smartGoal   String
   metric      String
-  targetValue Decimal  @db.Decimal(14, 2)
+  targetValue Decimal(precision: 14, scale: 2)
   deadline    DateTime
 
   createdAt DateTime @default(now())
 }
 
 model MarketingGoal {
-  id        String   @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   target   String
   metric   String
@@ -70,7 +63,7 @@ model MarketingGoal {
 }
 
 model MacroProfile {
-  id        String  @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -83,7 +76,7 @@ model MacroProfile {
 }
 
 model MesoProfile {
-  id        String  @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -95,7 +88,7 @@ model MesoProfile {
 }
 
 model MicroProfile {
-  id        String  @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
