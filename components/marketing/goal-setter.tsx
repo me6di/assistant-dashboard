@@ -16,24 +16,27 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { shapeMarketingGoal } from "@/lib/actions/marketing-goal-actions";
+import { shapeRawMarketingGoal } from "@/lib/actions/goal-actions";
 import {
   initialGoalSchema,
   type InitialGoalInput,
-  type SavedMarketingGoal,
+  type SavedGoal,
   type SmartGoal,
-} from "@/lib/marketing-goal-schema";
+} from "@/lib/goal-schema";
 
 const fields: { key: keyof SmartGoal; label: string }[] = [
-  { key: "specific", label: "مشخص (Specific)" },
-  { key: "target", label: "هدف" },
-  { key: "metric", label: "شاخص (Measurable)" },
-  { key: "achievable", label: "دست‌یافتنی (Achievable)" },
-  { key: "relevant", label: "مرتبط (Relevant)" },
-  { key: "deadline", label: "مهلت (Time-bound)" },
+  { key: "smartGoal", label: "هدف اصلاح‌شده (SMART)" },
+  { key: "metric", label: "شاخص اندازه‌گیری" },
+  { key: "targetValue", label: "مقدار هدف" },
+  { key: "deadline", label: "مهلت" },
 ];
 
-export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] }) {
+function displayValue(goal: SmartGoal, key: keyof SmartGoal): string {
+  const value = goal[key];
+  return typeof value === "number" ? String(value) : value;
+}
+
+export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,7 +51,7 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] })
     setFormError(null);
     setNotice(null);
     startTransition(async () => {
-      const result = await shapeMarketingGoal(values.prompt);
+      const result = await shapeRawMarketingGoal(values.prompt);
       if (!result.ok) {
         setFormError(result.message);
         return;
@@ -68,7 +71,7 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] })
             name="prompt"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>هدف اولیه</FormLabel>
+                <FormLabel>هدف اولیه و خام بازاریابی</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="مثلاً فروش اینستاگرام را تا عید بیشتر کنیم"
@@ -77,7 +80,7 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] })
                   />
                 </FormControl>
                 <FormDescription>
-                  جملهٔ خام مدیر را بنویسید تا به یک هدف SMART تبدیل شود.
+                  جملهٔ خام مدیر را بنویسید تا به یک هدف مشخص، قابل اندازه‌گیری، در دسترس، واقع‌بینانه و زمان‌دار تبدیل شود.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -96,9 +99,9 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] })
           {notice ? <p className="text-sm text-amber-700 dark:text-amber-400">{notice}</p> : null}
           <dl className="grid gap-3 sm:grid-cols-2">
             {fields.map((item) => (
-              <div key={item.key}>
+              <div key={item.key} className={item.key === "smartGoal" ? "sm:col-span-2" : undefined}>
                 <dt className="text-xs text-zinc-500">{item.label}</dt>
-                <dd className="mt-1 text-sm whitespace-pre-wrap">{goal[item.key]}</dd>
+                <dd className="mt-1 text-sm whitespace-pre-wrap">{displayValue(goal, item.key)}</dd>
               </div>
             ))}
           </dl>
@@ -116,8 +119,10 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedMarketingGoal[] })
           <ul className="flex flex-col gap-3">
             {savedGoals.map((item) => (
               <li key={item.id} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-                <p className="text-sm font-medium">{item.target}</p>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{item.metric}</p>
+                <p className="text-sm font-medium">{item.smartGoal}</p>
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+                  {item.metric} · مقدار هدف {item.targetValue}
+                </p>
                 <p className="mt-2 text-xs text-zinc-500">
                   مهلت {new Date(item.deadline).toLocaleDateString("fa-IR")}
                 </p>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ChartBarIcon,
   FlagIcon,
+  MegaphoneIcon,
   PencilSquareIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
@@ -15,6 +16,7 @@ const links = [
   { href: "/profile", label: "پروفایل", icon: UserCircleIcon },
   { href: "/profile/edit", label: "ویرایش پروفایل", icon: PencilSquareIcon },
   { href: "/marketing-goals", label: "اهداف بازاریابی", icon: FlagIcon },
+  { href: "/campaigns", label: "کمپین‌ها", icon: MegaphoneIcon },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

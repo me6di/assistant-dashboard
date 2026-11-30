@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'27a483495e9e913f9b034d222961c61e70044dd290c9d1eceaba6d68a324cad9'>;
+  StorageHashBase<'e7f58943c8df5ef0a75280bbc9a52c184d62cf2a442fa086535804de5ce42297'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fab0defd208126dad122587d8986a8b156e5be4e7c5204eb012a4a7f3e5dd37d'>;
+  ExecutionHashBase<'7986e6876f0000e8ac05e80809008b79cc8676ecdc629f6ebf3dc462b6c36b72'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -270,7 +270,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly Campaign: {
+        readonly status: {
+          readonly output: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+          readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -287,7 +298,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly Campaign: {
+      readonly status: {
+        readonly output: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+        readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -304,16 +324,44 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Campaign = {
+    budget: FieldOutputTypes['public']['Campaign']['budget'];
+    companyId: FieldOutputTypes['public']['Campaign']['companyId'];
+    createdAt: FieldOutputTypes['public']['Campaign']['createdAt'];
+    endDate: FieldOutputTypes['public']['Campaign']['endDate'];
+    id: FieldOutputTypes['public']['Campaign']['id'];
+    name: FieldOutputTypes['public']['Campaign']['name'];
+    promotionalTools: FieldOutputTypes['public']['Campaign']['promotionalTools'];
+    startDate: FieldOutputTypes['public']['Campaign']['startDate'];
+    status: FieldOutputTypes['public']['Campaign']['status'];
+    targetAudience: FieldOutputTypes['public']['Campaign']['targetAudience'];
+    company: public_Company;
+    readonly [RelationKeys]?: 'company';
+  };
   export type public_Company = {
     createdAt: FieldOutputTypes['public']['Company']['createdAt'];
     id: FieldOutputTypes['public']['Company']['id'];
     industry: FieldOutputTypes['public']['Company']['industry'];
     name: FieldOutputTypes['public']['Company']['name'];
+    campaigns: public_Campaign[];
+    goals: public_Goal[];
     macroProfile: public_MacroProfile | null;
     marketingGoals: public_MarketingGoal[];
     mesoProfile: public_MesoProfile | null;
     microProfile: public_MicroProfile | null;
-    readonly [RelationKeys]?: 'macroProfile' | 'marketingGoals' | 'mesoProfile' | 'microProfile';
+    readonly [RelationKeys]?:
+      'campaigns' | 'goals' | 'macroProfile' | 'marketingGoals' | 'mesoProfile' | 'microProfile';
+  };
+  export type public_Goal = {
+    companyId: FieldOutputTypes['public']['Goal']['companyId'];
+    createdAt: FieldOutputTypes['public']['Goal']['createdAt'];
+    deadline: FieldOutputTypes['public']['Goal']['deadline'];
+    id: FieldOutputTypes['public']['Goal']['id'];
+    metric: FieldOutputTypes['public']['Goal']['metric'];
+    smartGoal: FieldOutputTypes['public']['Goal']['smartGoal'];
+    targetValue: FieldOutputTypes['public']['Goal']['targetValue'];
+    company: public_Company;
+    readonly [RelationKeys]?: 'company';
   };
   export type public_MacroProfile = {
     companyId: FieldOutputTypes['public']['MacroProfile']['companyId'];
@@ -365,7 +413,9 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Campaign: Models.public_Campaign;
     Company: Models.public_Company;
+    Goal: Models.public_Goal;
     MacroProfile: Models.public_MacroProfile;
     MarketingGoal: Models.public_MarketingGoal;
     MesoProfile: Models.public_MesoProfile;
@@ -391,6 +441,99 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Campaign: {
+              columns: {
+                readonly budget: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly promotionalTools: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly targetAudience: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Campaign_companyId_idx_33acc5ed';
+                  readonly prefix: 'Campaign_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Campaign';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Company: {
               columns: {
                 readonly createdAt: {
@@ -424,6 +567,80 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly Goal: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deadline: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metric: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly smartGoal: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly targetValue: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Goal_companyId_idx_33acc5ed';
+                  readonly prefix: 'Goal_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Goal';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly MacroProfile: {
               columns: {
@@ -700,6 +917,12 @@ type ContractBase = Omit<
               ];
             };
           };
+          readonly valueSet: {
+            readonly CampaignStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED'];
+            };
+          };
         };
       };
     };
@@ -710,7 +933,9 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Campaign: { readonly namespace: 'public' & NamespaceId; readonly model: 'Campaign' };
     readonly Company: { readonly namespace: 'public' & NamespaceId; readonly model: 'Company' };
+    readonly Goal: { readonly namespace: 'public' & NamespaceId; readonly model: 'Goal' };
     readonly MacroProfile: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MacroProfile';
@@ -732,6 +957,97 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Campaign: {
+            readonly fields: {
+              readonly budget: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly promotionalTools: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly targetAudience: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Campaign';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly budget: { readonly column: 'budget' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly promotionalTools: { readonly column: 'promotionalTools' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly status: { readonly column: 'status' };
+                readonly targetAudience: { readonly column: 'targetAudience' };
+              };
+            };
+          };
           readonly Company: {
             readonly fields: {
               readonly createdAt: {
@@ -756,6 +1072,25 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly campaigns: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Campaign';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly goals: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Goal' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
               readonly macroProfile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -812,6 +1147,77 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly industry: { readonly column: 'industry' };
                 readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly Goal: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deadline: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metric: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly smartGoal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly targetValue: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Goal';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deadline: { readonly column: 'deadline' };
+                readonly id: { readonly column: 'id' };
+                readonly metric: { readonly column: 'metric' };
+                readonly smartGoal: { readonly column: 'smartGoal' };
+                readonly targetValue: { readonly column: 'targetValue' };
               };
             };
           };
@@ -1070,6 +1476,25 @@ type ContractBase = Omit<
             };
           };
         };
+        readonly enum: {
+          readonly CampaignStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly CampaignStatus: readonly [
+            { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+            { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+          ];
+        };
       };
     };
   };
@@ -1112,7 +1537,23 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'Campaign';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Company';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Goal';
             readonly field: 'id';
             readonly namespace: 'public';
           };

@@ -11,6 +11,47 @@ model Company {
   mesoProfile    MesoProfile?
   microProfile   MicroProfile?
   marketingGoals MarketingGoal[]
+  campaigns      Campaign[]
+  goals          Goal[]
+}
+
+enum CampaignStatus {
+  @@type("pg/text@1")
+  DRAFT     = "DRAFT"
+  ACTIVE    = "ACTIVE"
+  PAUSED    = "PAUSED"
+  COMPLETED = "COMPLETED"
+}
+
+// کمپین بازاریابی، وابسته به شرکت
+model Campaign {
+  id        String   @id @onCreate(cuid(2))
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  name             String
+  targetAudience   String
+  budget           Decimal(precision: 14, scale: 2)
+  startDate        DateTime
+  endDate          DateTime
+  status           CampaignStatus
+  promotionalTools String[]
+
+  createdAt DateTime @default(now())
+}
+
+// هدف SMART تولیدشده با هوش مصنوعی، وابسته به شرکت
+model Goal {
+  id        String   @id @onCreate(cuid(2))
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  smartGoal   String
+  metric      String
+  targetValue Decimal(precision: 14, scale: 2)
+  deadline    DateTime
+
+  createdAt DateTime @default(now())
 }
 
 // هدف بازاریابی SMART، وابسته به شرکت

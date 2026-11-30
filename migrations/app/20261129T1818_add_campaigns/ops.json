@@ -1,0 +1,151 @@
+[
+  {
+    "id": "table.Campaign",
+    "label": "Create table \"Campaign\"",
+    "summary": "Creates table \"Campaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Campaign\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Campaign\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Campaign\"",
+        "sql": "CREATE TABLE \"public\".\"Campaign\" (\n  \"budget\" numeric(14,2) NOT NULL,\n  \"companyId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"endDate\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"promotionalTools\" text[] NOT NULL,\n  \"startDate\" timestamptz(3) NOT NULL,\n  \"status\" text NOT NULL,\n  \"targetAudience\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Campaign_promotionalTools_elem_not_null_36e154d3\" CHECK (array_position(\"promotionalTools\", NULL) IS NULL),\n  CONSTRAINT \"Campaign_status_check_f4aa1f83\" CHECK (\"status\" IN ('DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Campaign\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Campaign\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Campaign.Campaign_companyId_idx_33acc5ed",
+    "label": "Create index \"Campaign_companyId_idx_33acc5ed\" on \"Campaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Campaign_companyId_idx_33acc5ed",
+        "table": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Campaign_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Campaign_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Campaign_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"Campaign_companyId_idx_33acc5ed\" ON \"public\".\"Campaign\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Campaign_companyId_idx_33acc5ed\" exists on \"Campaign\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"public\".\"Campaign\"",
+          "btree",
+          "[\"companyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Campaign.Campaign_companyId_fkey",
+    "label": "Add foreign key \"Campaign_companyId_fkey\" on \"Campaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Campaign_companyId_fkey",
+        "table": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Campaign_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Campaign_companyId_fkey",
+          "public",
+          "\"public\".\"Campaign\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Campaign_companyId_fkey\" on \"Campaign\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Campaign_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Campaign\"\nADD CONSTRAINT \"Campaign_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Campaign_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Campaign_companyId_fkey",
+          "public",
+          "\"public\".\"Campaign\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
