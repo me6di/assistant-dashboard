@@ -1,12 +1,18 @@
-// use prisma-8
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
 model Company {
-  id        String   @id @onCreate(cuid(2))
+  id        String   @id @default(cuid())
   name      String
   industry  String
   createdAt DateTime @default(now())
 
-  // روابط به سه لایه اطلاعاتی
   macroProfile   MacroProfile?
   mesoProfile    MesoProfile?
   microProfile   MicroProfile?
@@ -16,22 +22,20 @@ model Company {
 }
 
 enum CampaignStatus {
-  @@type("pg/text@1")
-  DRAFT     = "DRAFT"
-  ACTIVE    = "ACTIVE"
-  PAUSED    = "PAUSED"
-  COMPLETED = "COMPLETED"
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
 }
 
-// کمپین بازاریابی، وابسته به شرکت
 model Campaign {
-  id        String   @id @onCreate(cuid(2))
+  id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   name             String
   targetAudience   String
-  budget           Decimal(precision: 14, scale: 2)
+  budget           Decimal  @db.Decimal(14, 2)
   startDate        DateTime
   endDate          DateTime
   status           CampaignStatus
@@ -40,23 +44,21 @@ model Campaign {
   createdAt DateTime @default(now())
 }
 
-// هدف SMART تولیدشده با هوش مصنوعی، وابسته به شرکت
 model Goal {
-  id        String   @id @onCreate(cuid(2))
+  id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   smartGoal   String
   metric      String
-  targetValue Decimal(precision: 14, scale: 2)
+  targetValue Decimal  @db.Decimal(14, 2)
   deadline    DateTime
 
   createdAt DateTime @default(now())
 }
 
-// هدف بازاریابی SMART، وابسته به شرکت
 model MarketingGoal {
-  id        String   @id @onCreate(cuid(2))
+  id        String   @id @default(cuid())
   companyId String
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
@@ -67,9 +69,8 @@ model MarketingGoal {
   createdAt DateTime @default(now())
 }
 
-// لایه کلان: مدل PESTEL
 model MacroProfile {
-  id        String  @id @onCreate(cuid(2))
+  id        String  @id @default(cuid())
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -81,22 +82,20 @@ model MacroProfile {
   legal         String?
 }
 
-// لایه میانی: ۵ نیروی پورتر
 model MesoProfile {
-  id        String  @id @onCreate(cuid(2))
+  id        String  @id @default(cuid())
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
-  rivalry           Int // از ۱ تا ۵
+  rivalry           Int
   newEntrantsThreat Int
   substitutesThreat Int
   buyerPower        Int
   supplierPower     Int
 }
 
-// لایه خرد: 4P / 7P و منابع
 model MicroProfile {
-  id        String  @id @onCreate(cuid(2))
+  id        String  @id @default(cuid())
   companyId String  @unique
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -104,7 +103,6 @@ model MicroProfile {
   price            String?
   place            String?
   promotion        String?
-  // فیلدهای اضافه برای 7P (خدمات)
   people           String?
   process          String?
   physicalEvidence String?
