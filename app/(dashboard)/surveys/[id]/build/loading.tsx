@@ -1,3 +1,3 @@
 export default function SurveyBuildLoading() {
-  return <p className="text-sm text-zinc-500">در حال بارگذاری فرم‌ساز…</p>;
+  return <p className="text-sm leading-body text-muted-foreground">در حال بارگذاری فرم‌ساز…</p>;
 }

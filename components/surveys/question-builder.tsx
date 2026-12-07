@@ -60,12 +60,14 @@ export function QuestionBuilder({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <Card>
-        <h2 className="text-base font-semibold">سوال جدید</h2>
-        <p className="mt-1 text-sm text-zinc-500">نوع سوال را انتخاب کنید و آن را به پرسشنامه اضافه کنید.</p>
+        <h2 className="text-base font-semibold leading-section">سوال جدید</h2>
+        <p className="mt-1 text-sm leading-body text-muted-foreground">
+          نوع سوال را انتخاب کنید و آن را به پرسشنامه اضافه کنید.
+        </p>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 flex flex-col gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-field flex flex-col gap-field">
             <FormField
               control={form.control}
               name="prompt"
@@ -117,7 +119,7 @@ export function QuestionBuilder({
                 )}
               />
             ) : null}
-            {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="text-sm leading-body text-destructive">{formError}</p> : null}
             <Button type="submit" disabled={pending}>
               {pending ? "در حال افزودن…" : "افزودن سوال"}
             </Button>
@@ -126,17 +128,21 @@ export function QuestionBuilder({
       </Card>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">سوال‌های پرسشنامه</h2>
+        <h2 className="text-base font-semibold leading-section">سوال‌های پرسشنامه</h2>
         {questions.length === 0 ? (
-          <p className="text-sm text-zinc-500">هنوز سوالی اضافه نشده است.</p>
+          <p className="text-sm leading-body text-muted-foreground">هنوز سوالی اضافه نشده است.</p>
         ) : (
           questions.map((question) => (
             <Card key={question.id}>
-              <p className="text-xs text-zinc-500">سوال {question.order}</p>
-              <p className="mt-1 font-medium">{question.prompt}</p>
-              <p className="mt-1 text-sm text-zinc-500">{surveyQuestionTypeLabels[question.type]}</p>
+              <p className="text-xs font-medium leading-label text-muted-foreground tabular-nums">
+                سوال {question.order}
+              </p>
+              <p className="mt-1 font-medium leading-body">{question.prompt}</p>
+              <p className="mt-1 text-sm leading-body text-muted-foreground">
+                {surveyQuestionTypeLabels[question.type]}
+              </p>
               {question.options.length ? (
-                <ul className="mt-2 list-disc ps-5 text-sm text-zinc-600 dark:text-zinc-400">
+                <ul className="mt-2 list-disc ps-5 text-sm leading-body text-foreground">
                   {question.options.map((option) => (
                     <li key={option}>{option}</li>
                   ))}

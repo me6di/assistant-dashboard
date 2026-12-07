@@ -11,14 +11,14 @@ const Select = React.forwardRef<HTMLSelectElement, React.ComponentProps<"select"
           ref={ref}
           data-slot="select"
           className={cn(
-            "flex h-10 w-full appearance-none rounded-lg border border-input bg-transparent px-3 pe-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-(--control-height) w-full appearance-none rounded-md border border-input bg-background px-3 pe-8 text-sm text-foreground outline-none transition-colors duration-(--duration-fast) ease-standard focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
           {...props}
         >
           {children}
         </select>
-        <ChevronDownIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
+        <ChevronDownIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       </div>
     );
   },

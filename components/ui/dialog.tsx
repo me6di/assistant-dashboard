@@ -29,7 +29,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn("fixed inset-0 z-50 bg-black/50", className)}
+      className={cn("fixed inset-0 z-50 bg-foreground/40", className)}
       {...props}
     />
   );
@@ -46,13 +46,13 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-lg dark:border-zinc-800 dark:bg-zinc-950",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-field overflow-y-auto rounded-xl border border-border bg-card p-card text-card-foreground shadow-md",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute top-4 left-4 rounded-sm text-zinc-500 hover:text-foreground">
+        <DialogPrimitive.Close className="absolute top-4 left-4 rounded-sm text-muted-foreground transition-colors duration-(--duration-fast) ease-standard hover:text-foreground">
           <XMarkIcon className="h-5 w-5" />
           <span className="sr-only">بستن</span>
         </DialogPrimitive.Close>
@@ -75,7 +75,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg font-semibold", className)}
+      className={cn("text-lg font-semibold leading-section", className)}
       {...props}
     />
   );
@@ -88,7 +88,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-zinc-500", className)}
+      className={cn("text-sm leading-body text-muted-foreground", className)}
       {...props}
     />
   );

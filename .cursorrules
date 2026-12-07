@@ -1,0 +1,218 @@
+# Assistant Dashboard — Project Rules
+
+Read this file at the start of every major phase. Update it at the end of every major phase when that phase established or changed a standard. Enforce every rule below on the next code change. An existing violation is not permission to add another one; when you touch a violating file, bring it into compliance.
+
+The product UI is Persian (`lang="fa"`, `dir="rtl"`). User-facing copy stays Persian.
+
+Stack: Next.js 16 App Router, React 19, Tailwind CSS 4.3 (CSS-first), Prisma 8 via `@prisma/orm-postgres`. The database client is `db` from `lib/db.ts`.
+
+## UTC dates
+
+All persisted dates and timestamps are UTC. Calendar dates and instants are different types and must not be mixed.
+
+- Calendar dates (a day with no time) travel as `YYYY-MM-DD` strings. Parse and format them only through `lib/dates.ts`: `parseUtcDate`, `formatUtcDate`, `formatUtcDateOrNull`, `utcDateSchema`. Validation must reject impossible days (for example 31 February).
+- Instants travel as ISO-8601 UTC strings from `Date.prototype.toISOString()`. Display them with `formatUtcTimestamp`.
+- Display calendar dates with `formatUtcCalendar`, `formatUtcCalendarOrDash`, or `formatUtcDateWords`. Every `Intl.DateTimeFormat` and `toLocaleDateString` call that shows a stored date sets `timeZone: "UTC"` and `fa-IR`.
+- Do not read stored dates with local getters (`getFullYear`, `getMonth`, `getDate`, `getHours`). Use the UTC getters only inside `lib/dates.ts`.
+- Do not construct a calendar date with `new Date("YYYY-MM-DD")` or with `new Date(year, month, day)`. Use `parseUtcDate`.
+- Do not pass a `Date` object across the server/client boundary. Pass the UTC string.
+- Do not store a local midnight, a timezone offset, or a display string in the database.
+
+## Server and client boundaries
+
+Server Components are the default. Add `"use client"` only on the leaf that needs state, effects, event handlers, or browser APIs.
+
+- Pages and layouts stay Server Components. They load data and pass serializable props into client leaves (boards, dialogs, charts, pickers).
+- Mutations live in `lib/actions/*` with `"use server"`. Client code calls those actions; it never imports `db` or a Prisma runtime.
+- Props and action arguments that cross the boundary are plain serializable values. Dates cross as UTC strings.
+- A server read that must run per request calls `connection()` from `next/server` before touching request-time data, matching `getBusinessProfile`.
+- Do not import a client component into a module that also imports `db`.
+- Do not mark a file `"use client"` to read data that a Server Component can pass in.
+- Keep `revalidatePath` in the server action, after the transaction commits.
+
+## Atomic database updates
+
+One user action that writes more than one row runs inside a single `db.transaction`. The callback commits on success and rolls back when it throws.
+
+- Inside the callback, every read and write uses the transaction client (`tx`), including helpers such as `upsertCurrentCompany(tx, ...)`. Do not call `db` while `tx` is open.
+- Do not split one logical save across multiple transactions or sequential `db.orm` writes.
+- A nested `tx.transaction` is a savepoint. Use it only when a partial rollback is an explicit product requirement.
+- Return `actionFail` from the catch with `logServerError`. Do not swallow a failed transaction and continue writing.
+
+## Design system — Mehra
+
+Status: **APPROVED** on 2026-12-07. Apply these tokens from `app/globals.css`. Core primitives in `components/ui` and the dashboard shell consume them. Do not restyle page contents until that pass is reviewed.
+
+### Source of truth
+
+Tailwind 4 has no `tailwind.config.ts` in this project. The only token source is `app/globals.css`:
+
+1. Declare raw values as CSS variables on `:root` (light) and inside `@media (prefers-color-scheme: dark)` (dark).
+2. Expose them to Tailwind with `@theme inline` (`--color-*`, `--font-*`, `--radius-*`, `--shadow-*`).
+3. Components consume the generated semantic utilities (`bg-background`, `text-foreground`, `border-border`, `bg-primary`).
+
+Do not add a second token file. Do not hardcode a hex, rgb, or hsl value anywhere except the token block in `app/globals.css`.
+
+### Forbidden in components, layouts, and charts
+
+- Arbitrary colors: `bg-[#...]`, `text-[#...]`, `border-[#...]`, and hex inside `style`.
+- Raw palette utilities: `zinc-*`, `gray-*`, `slate-*`, `neutral-*`, `stone-*`, `emerald-*`, `amber-*`, `sky-*`, `blue-*`, `red-*`, `black`, `white`.
+- A second font stack on `body`. The document font is the Mehra sans token.
+- Negative letter-spacing (`tracking-tight` and similar) on Persian text.
+
+Opacity modifiers on semantic colors are allowed (`bg-muted/60`). Chart fills read `var(--chart-1)` through `var(--chart-5)`.
+
+### Color
+
+Mehra is a warm paper surface, deep harbor primary, and a brass accent used sparingly. Text pairs below meet WCAG AA (at least 4.5:1). `--input` meets the 3:1 non-text boundary. `--border` is a quieter hairline for cards and dividers.
+
+Light (`:root`):
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--background` | `#F4F1EB` | Page canvas |
+| `--foreground` | `#1A1814` | Primary text |
+| `--card` | `#FBF9F6` | Cards, popovers |
+| `--card-foreground` | `#1A1814` | Text on cards |
+| `--primary` | `#0F4C5C` | Primary button fill, links, focus |
+| `--primary-foreground` | `#F7F4EE` | Text on primary |
+| `--secondary` | `#E7E1D6` | Secondary button and quiet chips |
+| `--secondary-foreground` | `#24312F` | Text on secondary |
+| `--accent` | `#7A4F1E` | Brass highlight, rare emphasis |
+| `--accent-foreground` | `#FFF8EE` | Text on accent |
+| `--muted` | `#EBE6DE` | Hover rows, subdued fills |
+| `--muted-foreground` | `#514C45` | Labels, hints, meta |
+| `--destructive` | `#9F2D2D` | Destructive actions |
+| `--destructive-foreground` | `#FFF7F5` | Text on destructive |
+| `--destructive-soft` | `#F8E8E6` | Destructive badge fill |
+| `--success` | `#1F6B4A` | Positive status text |
+| `--success-foreground` | `#F3FBF6` | Text on solid success |
+| `--success-soft` | `#E5F3EB` | Success badge fill |
+| `--warning` | `#8A5A12` | Warning status text |
+| `--warning-foreground` | `#FFF8EB` | Text on solid warning |
+| `--warning-soft` | `#F8EEDD` | Warning badge fill |
+| `--info` | `#1D4E89` | Informational status text |
+| `--info-foreground` | `#F4F8FC` | Text on solid info |
+| `--info-soft` | `#E6EEF6` | Info badge fill |
+| `--border` | `#C2B5A4` | Card and divider hairline |
+| `--input` | `#8F7E6A` | Input and control stroke |
+| `--ring` | `#0F4C5C` | Focus ring |
+| `--sidebar` | `#12262C` | Dashboard sidebar |
+| `--sidebar-foreground` | `#E7EEF0` | Sidebar text |
+| `--sidebar-muted` | `#A8B8BD` | Sidebar meta |
+| `--sidebar-border` | `#1E3A42` | Sidebar divider |
+| `--sidebar-accent` | `#1A3C46` | Active nav item |
+| `--chart-1` | `#0F4C5C` | Harbor |
+| `--chart-2` | `#7A4F1E` | Brass |
+| `--chart-3` | `#1F6B4A` | Green |
+| `--chart-4` | `#1D4E89` | Blue |
+| `--chart-5` | `#8C4A3A` | Clay |
+
+Dark (`prefers-color-scheme: dark`):
+
+| Token | Value |
+| --- | --- |
+| `--background` | `#101416` |
+| `--foreground` | `#E8E4DC` |
+| `--card` | `#171C1F` |
+| `--card-foreground` | `#E8E4DC` |
+| `--primary` | `#1F6F80` |
+| `--primary-foreground` | `#F3FBFC` |
+| `--secondary` | `#232A2E` |
+| `--secondary-foreground` | `#E4E8EA` |
+| `--accent` | `#E0B56A` |
+| `--accent-foreground` | `#24180A` |
+| `--muted` | `#1C2226` |
+| `--muted-foreground` | `#B7B1A6` |
+| `--destructive` | `#E7A3A3` |
+| `--destructive-foreground` | `#2A1212` |
+| `--destructive-soft` | `#3A2222` |
+| `--success` | `#7DCAA4` |
+| `--success-foreground` | `#06281A` |
+| `--success-soft` | `#163028` |
+| `--warning` | `#E0B56A` |
+| `--warning-foreground` | `#24180A` |
+| `--warning-soft` | `#332816` |
+| `--info` | `#8FB4DE` |
+| `--info-foreground` | `#0C1C2E` |
+| `--info-soft` | `#1A2836` |
+| `--border` | `#334048` |
+| `--input` | `#5C6A72` |
+| `--ring` | `#7EB8C4` |
+| `--sidebar` | `#0C1214` |
+| `--sidebar-foreground` | `#E7EEF0` |
+| `--sidebar-muted` | `#A8B8BD` |
+| `--sidebar-border` | `#1E3A42` |
+| `--sidebar-accent` | `#1A3C46` |
+| `--chart-1` | `#7EB8C4` |
+| `--chart-2` | `#E0B56A` |
+| `--chart-3` | `#7DCAA4` |
+| `--chart-4` | `#8FB4DE` |
+| `--chart-5` | `#E0A090` |
+
+Accent is for a single point of emphasis (a key figure, a selected filter), not for large surfaces. Primary carries actions. Status badges use the `*-soft` fill with the matching solid text color.
+
+### Typography
+
+- Sans: Vazirmatn, loaded with `next/font/google` as `--font-vazirmatn`, mapped to `--font-sans`. This is the font for UI and Persian copy.
+- Mono: Geist Mono as `--font-geist-mono`, mapped to `--font-mono`. Use it for code and machine identifiers only.
+- Weights: 400 body, 500 labels and navigation, 600 titles and buttons, 700 KPI figures only.
+- Body line-height: 1.75. Titles: 1.35. Do not tighten Persian tracking.
+- KPI and table numbers set `font-variant-numeric: tabular-nums`.
+
+| Role | Size | Weight | Line height | Color |
+| --- | --- | --- | --- | --- |
+| Page title | `1.5rem` | 600 | 1.35 | `foreground` |
+| Section title | `1.125rem` | 600 | 1.4 | `foreground` |
+| Card title | `1rem` | 600 | 1.4 | `foreground` |
+| Body and table | `0.875rem` | 400 | 1.75 | `foreground` |
+| Label and meta | `0.75rem` | 500 | 1.5 | `muted-foreground` |
+| KPI | `1.875rem` | 700 | 1.2 | `foreground` |
+
+### Spacing, radius, shadow, motion
+
+Spacing stays on the 4px grid. Raw tokens live on `:root`. `@theme inline` maps them to spacing utilities: `--spacing-page` → `p-page`, `--spacing-section` → `gap-section`, `--spacing-card` → `p-card`, `--spacing-field` → `gap-field`. `--space-page` becomes `2rem` at `64rem` viewport width. Semantic layout tokens:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--space-page` | `1.5rem` (`2rem` from `lg`) | Dashboard main padding |
+| `--space-section` | `1.5rem` | Gap between page sections |
+| `--space-card` | `1.25rem` | Card padding |
+| `--space-field` | `1rem` | Gap between form fields |
+| `--control-height` | `2.5rem` | Buttons, inputs, selects |
+
+Radius:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--radius-sm` | `0.375rem` | Small inner controls |
+| `--radius-md` | `0.625rem` | Buttons and inputs |
+| `--radius-lg` | `0.875rem` | Cards |
+| `--radius-xl` | `1.125rem` | Dialogs |
+| `--radius-full` | `9999px` | Badges and pills |
+
+Shadows use ink `rgb(26 24 20 / …)` in light. Dark uses black at a higher alpha so the same shadow still reads on `#101416`.
+
+| Token | Light value | Dark value |
+| --- | --- | --- |
+| `--shadow-xs` | `0 1px 2px rgb(26 24 20 / 0.05)` | `0 1px 2px rgb(0 0 0 / 0.4)` |
+| `--shadow-sm` | `0 1px 2px rgb(26 24 20 / 0.05), 0 8px 24px rgb(26 24 20 / 0.05)` | `0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45)` |
+| `--shadow-md` | `0 12px 32px rgb(26 24 20 / 0.08)` | `0 12px 32px rgb(0 0 0 / 0.55)` |
+
+Motion tokens: `--duration-fast: 150ms`, `--duration-base: 200ms`, `--ease-standard: cubic-bezier(0.16, 1, 0.3, 1)`. Color, border, and opacity use `--duration-fast`. Shadow uses `--duration-base`. Hover changes color or shadow only; it does not move layout.
+
+### Core components
+
+When Mehra is approved, restyle the primitives in `components/ui` to these tokens. Do not invent one-off colors in feature components.
+
+- Button: height `--control-height`, radius `--radius-md`, weight 600, `--duration-fast` color transition. Primary uses `bg-primary text-primary-foreground`. Secondary uses `bg-secondary text-secondary-foreground`. Destructive uses `bg-destructive text-destructive-foreground`.
+- Card: `bg-card text-card-foreground`, `border-border`, radius `--radius-lg`, padding `--space-card`, shadow `--shadow-xs`. Hover may raise to `--shadow-sm`.
+- Input, textarea, select: height `--control-height`, `border-input`, radius `--radius-md`, focus `ring-2 ring-ring`. Placeholder uses `text-muted-foreground`.
+- Table: `text-sm`, header `text-muted-foreground`, row hover `bg-muted/60`, hairline `border-border`.
+- Badge: pill radius, soft fill plus solid text (`bg-success-soft text-success`, and the warning, info, and destructive pairs). Neutral badges use `bg-muted text-muted-foreground`.
+
+The dashboard shell uses `bg-sidebar` and `text-sidebar-foreground` for the aside, `border-border` and `bg-card` for the header, and `--space-page` for main padding.
+
+Page sections stack with `gap-section`. Form fields stack with `gap-field`. Page titles use `text-2xl font-semibold leading-title`. Section titles use `text-lg font-semibold leading-section`. Card titles use `text-base font-semibold leading-section`.
+
+Tremor charts keep Tremor's own color names. Those names build Tailwind classes dynamically, so the only safelist is the `@source inline(...)` line in `app/globals.css`. Do not repeat `blue-*`, `amber-*`, `emerald-*`, or the other funnel stage palette in components. The single-series sales bars use `--chart-1`, and the overview channel bars use `--chart-3`.

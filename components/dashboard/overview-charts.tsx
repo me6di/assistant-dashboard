@@ -25,25 +25,25 @@ const millions = (value: number) => `${value.toLocaleString("fa-IR")} میلیو
 export function OverviewCharts() {
   const chartsReady = useClientReady();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mehra-overview flex flex-col gap-field">
       <div>
-        <h2 className="text-lg font-semibold">شاخص‌های نمونه</h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h2 className="text-lg font-semibold leading-section">شاخص‌های نمونه</h2>
+        <p className="mt-1 text-sm leading-body text-muted-foreground">
           درآمد، حاشیه و کانال‌ها تا اتصال دادهٔ مالی، نمونه هستند.
         </p>
       </div>
       <Grid numItemsMd={3} className="gap-4">
         <Card>
           <Text>درآمد شش‌ماهه</Text>
-          <Metric>{millions(326)}</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{millions(326)}</Metric>
         </Card>
         <Card>
           <Text>حاشیهٔ تقریبی</Text>
-          <Metric>۳۹٪</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">۳۹٪</Metric>
         </Card>
         <Card>
           <Text>سفارش‌ها</Text>
-          <Metric>۱٬۲۴۰</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">۱٬۲۴۰</Metric>
         </Card>
       </Grid>
       <Grid numItemsLg={2} className="gap-4">

@@ -62,9 +62,9 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-field">
           <FormField
             control={form.control}
             name="prompt"
@@ -85,7 +85,7 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
               </FormItem>
             )}
           />
-          {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+          {formError ? <p className="text-sm leading-body text-destructive">{formError}</p> : null}
           <Button type="submit" disabled={pending}>
             {pending ? "در حال ساخت هدف…" : "تبدیل به هدف SMART"}
           </Button>
@@ -93,36 +93,38 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
       </Form>
 
       {goal ? (
-        <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-          <h2 className="text-base font-semibold">هدف ساخت‌یافته</h2>
-          {notice ? <p className="text-sm text-amber-700 dark:text-amber-400">{notice}</p> : null}
+        <div className="flex flex-col gap-3 border-t border-border pt-4">
+          <h2 className="text-base font-semibold leading-section">هدف ساخت‌یافته</h2>
+          {notice ? <p className="text-sm leading-body text-warning">{notice}</p> : null}
           <dl className="grid gap-3 sm:grid-cols-2">
             {fields.map((item) => (
               <div key={item.key} className={item.key === "smartGoal" ? "sm:col-span-2" : undefined}>
-                <dt className="text-xs text-zinc-500">{item.label}</dt>
-                <dd className="mt-1 text-sm whitespace-pre-wrap">{displayValue(goal, item.key)}</dd>
+                <dt className="text-xs font-medium leading-label text-muted-foreground">{item.label}</dt>
+                <dd className="mt-1 text-sm leading-body whitespace-pre-wrap tabular-nums">
+                  {displayValue(goal, item.key)}
+                </dd>
               </div>
             ))}
           </dl>
-          <pre className="overflow-x-auto rounded-lg bg-zinc-100 p-3 text-xs leading-6 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+          <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs leading-label text-foreground">
             {JSON.stringify(goal, null, 2)}
           </pre>
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <h2 className="text-base font-semibold">اهداف ذخیره‌شده</h2>
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <h2 className="text-base font-semibold leading-section">اهداف ذخیره‌شده</h2>
         {savedGoals.length === 0 ? (
-          <p className="text-sm text-zinc-500">هنوز هدفی برای این شرکت ذخیره نشده است.</p>
+          <p className="text-sm leading-body text-muted-foreground">هنوز هدفی برای این شرکت ذخیره نشده است.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {savedGoals.map((item) => (
-              <li key={item.id} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-                <p className="text-sm font-medium">{item.smartGoal}</p>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+              <li key={item.id} className="rounded-lg border border-border p-3">
+                <p className="text-sm font-medium leading-body">{item.smartGoal}</p>
+                <p className="mt-1 text-sm leading-body text-muted-foreground tabular-nums">
                   {item.metric} · مقدار هدف {item.targetValue}
                 </p>
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
                   مهلت{" "}
                   {formatUtcDateWords(item.deadline)}
                 </p>

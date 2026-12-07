@@ -16,9 +16,9 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">خواندن این صفحه ممکن نشد</h1>
-      <p className="text-sm text-zinc-500">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-field">
+      <h1 className="text-2xl font-semibold leading-title">خواندن این صفحه ممکن نشد</h1>
+      <p className="text-sm leading-body text-muted-foreground">
         خطایی در سرور رخ داد. جزئیات فنی به مرورگر فرستاده نمی‌شود.
       </p>
       <div>

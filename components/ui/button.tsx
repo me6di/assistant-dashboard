@@ -1,24 +1,31 @@
 import type { ButtonHTMLAttributes } from "react";
 
+import { cn } from "@/lib/utils";
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "destructive";
 };
+
+const variantClass = {
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+} as const;
 
 export function Button({
   variant = "primary",
-  className = "",
+  className,
   type = "button",
   ...props
 }: ButtonProps) {
-  const styles =
-    variant === "primary"
-      ? "bg-foreground text-background hover:opacity-90"
-      : "border border-zinc-300 bg-transparent text-foreground hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900";
-
   return (
     <button
       type={type}
-      className={`inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={cn(
+        "inline-flex h-(--control-height) items-center justify-center rounded-md px-4 text-sm font-semibold transition-colors duration-(--duration-fast) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
+        variantClass[variant],
+        className,
+      )}
       {...props}
     />
   );

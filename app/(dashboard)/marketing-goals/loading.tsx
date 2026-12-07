@@ -1,3 +1,3 @@
 export default function MarketingGoalsLoading() {
-  return <p className="text-sm text-zinc-500">در حال بارگذاری اهداف…</p>;
+  return <p className="text-sm leading-body text-muted-foreground">در حال بارگذاری اهداف…</p>;
 }

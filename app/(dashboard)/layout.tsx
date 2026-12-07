@@ -5,9 +5,9 @@ import { DashboardNavLinks } from "@/components/dashboard/nav-links";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-foreground dark:bg-black">
-      <aside className="flex w-64 shrink-0 flex-col border-e border-zinc-800 bg-zinc-950 text-zinc-100">
-        <div className="flex h-16 items-center px-5 text-sm font-semibold tracking-tight">
+    <div className="flex min-h-screen bg-background text-foreground">
+      <aside className="flex w-64 shrink-0 flex-col border-e border-sidebar-border bg-sidebar text-sidebar-foreground">
+        <div className="flex h-16 items-center border-b border-sidebar-border px-5 text-sm font-semibold">
           دستیار کسب‌وکار
         </div>
         <Suspense fallback={<DashboardNavLinks pathname="" />}>
@@ -15,11 +15,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </Suspense>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
           <p className="text-sm font-medium">فضای کار</p>
-          <p className="text-xs text-zinc-500">فاز ۱ · پروفایل کسب‌وکار</p>
+          <p className="text-xs font-medium leading-label text-muted-foreground">فاز ۱ · پروفایل کسب‌وکار</p>
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-page">{children}</main>
       </div>
     </div>
   );

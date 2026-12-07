@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { getBusinessProfile, type BusinessProfile } from "@/lib/actions/profile-actions";
+import { formatUtcTimestamp } from "@/lib/dates";
 
 function scoreLabel(value: number | undefined) {
   if (value == null) return "";
@@ -18,20 +19,20 @@ function Section({
   const filled = rows.some((row) => row.value.trim().length > 0);
   return (
     <Card>
-      <h2 className="text-base font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold leading-section">{title}</h2>
       {filled ? (
-        <dl className="mt-4 flex flex-col gap-3">
+        <dl className="mt-field flex flex-col gap-3">
           {rows.map((row) => (
             <div key={row.label}>
-              <dt className="text-xs text-zinc-500">{row.label}</dt>
-              <dd className="mt-1 text-sm whitespace-pre-wrap">
+              <dt className="text-xs font-medium leading-label text-muted-foreground">{row.label}</dt>
+              <dd className="mt-1 text-sm leading-body whitespace-pre-wrap tabular-nums">
                 {row.value.trim() || "—"}
               </dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="mt-3 text-sm text-zinc-500">هنوز تکمیل نشده است.</p>
+        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
       )}
     </Card>
   );
@@ -41,13 +42,13 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
   if (!profile) {
     return (
       <Card>
-        <h1 className="text-2xl font-semibold">پروفایل کسب‌وکار</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold leading-title">پروفایل کسب‌وکار</h1>
+        <p className="mt-2 text-sm leading-body text-muted-foreground">
           هنوز پروفایلی ذخیره نشده است. از فرم چندمرحله‌ای، محیط کلان، صنعت و آمیختهٔ بازاریابی را وارد کنید.
         </p>
         <Link
           href="/profile/edit"
-          className="mt-4 inline-flex h-10 items-center rounded-lg bg-foreground px-4 text-sm font-medium text-background"
+          className="mt-field inline-flex h-(--control-height) items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/90"
         >
           شروع تکمیل پروفایل
         </Link>
@@ -56,20 +57,18 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{profile.name || "کسب‌وکار بدون نام"}</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold leading-title">{profile.name || "کسب‌وکار بدون نام"}</h1>
+          <p className="mt-1 text-sm leading-body text-muted-foreground">
             {profile.industry || "صنعت مشخص نشده"}
-            {profile.createdAt
-              ? ` · ثبت ${new Date(profile.createdAt).toLocaleString("fa-IR")}`
-              : ""}
+            {profile.createdAt ? ` · ثبت ${formatUtcTimestamp(profile.createdAt)}` : ""}
           </p>
         </div>
         <Link
           href="/profile/edit"
-          className="inline-flex h-10 items-center rounded-lg border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700"
+          className="inline-flex h-(--control-height) items-center rounded-md bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
         >
           ویرایش
         </Link>

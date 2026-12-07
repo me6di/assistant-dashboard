@@ -1,3 +1,3 @@
 export default function EditProfileLoading() {
-  return <p className="text-sm text-zinc-500">در حال بارگذاری…</p>;
+  return <p className="text-sm leading-body text-muted-foreground">در حال بارگذاری…</p>;
 }

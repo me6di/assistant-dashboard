@@ -41,7 +41,7 @@ export const surveyColumns = helper.columns([
     cell: ({ row }) => (
       <Link
         href={`/surveys/${row.original.id}/build`}
-        className="inline-flex h-8 items-center rounded-lg border border-zinc-300 px-3 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        className="inline-flex h-8 items-center rounded-md border border-input bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
       >
         ساخت سوالات
       </Link>

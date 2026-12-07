@@ -32,8 +32,10 @@ export function DashboardNavLinks({ pathname }: { pathname: string }) {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
-              active ? "bg-zinc-800 text-white" : "text-zinc-300 hover:bg-zinc-900"
+            className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-(--duration-fast) ease-standard ${
+              active
+                ? "bg-sidebar-accent text-sidebar-foreground"
+                : "text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
             }`}
           >
             <Icon className="h-5 w-5" />

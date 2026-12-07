@@ -1,3 +1,3 @@
 export default function ProfileLoading() {
-  return <p className="text-sm text-zinc-500">در حال بارگذاری پروفایل…</p>;
+  return <p className="text-sm leading-body text-muted-foreground">در حال بارگذاری پروفایل…</p>;
 }

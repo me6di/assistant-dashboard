@@ -150,7 +150,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
   return (
     <Form {...form}>
       <form
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-section"
         onSubmit={(event) => {
           event.preventDefault();
           if (step !== "micro") {
@@ -167,8 +167,8 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
             <TabsTrigger value="micro">خرد · ۴پی / ۷پی</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="macro" className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <TabsContent value="macro" className="flex flex-col gap-field">
+            <div className="grid gap-field sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="name"
@@ -215,8 +215,10 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
             ))}
           </TabsContent>
 
-          <TabsContent value="meso" className="flex flex-col gap-6">
-            <p className="text-xs text-muted-foreground">هر نیرو را از ۱ (ضعیف) تا ۵ (شدید) امتیاز بدهید.</p>
+          <TabsContent value="meso" className="flex flex-col gap-section">
+            <p className="text-xs font-medium leading-label text-muted-foreground">
+              هر نیرو را از ۱ (ضعیف) تا ۵ (شدید) امتیاز بدهید.
+            </p>
             {porterFields.map((item) => (
               <FormField
                 key={item.name}
@@ -226,7 +228,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
                   <FormItem>
                     <div className="flex items-center justify-between gap-3">
                       <FormLabel>{item.label}</FormLabel>
-                      <span className="text-sm font-medium tabular-nums">
+                      <span className="text-sm font-bold tabular-nums leading-body">
                         {Number(field.value).toLocaleString("fa-IR")} از ۵
                       </span>
                     </div>
@@ -250,10 +252,10 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
             ))}
           </TabsContent>
 
-          <TabsContent value="micro" className="flex flex-col gap-6">
+          <TabsContent value="micro" className="flex flex-col gap-section">
             {(["4P", "7P"] as const).map((group) => (
-              <fieldset key={group} className="flex flex-col gap-4">
-                <legend className="text-sm font-semibold text-muted-foreground">
+              <fieldset key={group} className="flex flex-col gap-field">
+                <legend className="text-sm font-semibold leading-section text-muted-foreground">
                   {group === "4P" ? "آمیخته بازاریابی ۴پی" : "سه پی تکمیلی (۷پی)"}
                 </legend>
                 {mixFields

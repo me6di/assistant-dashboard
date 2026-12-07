@@ -7,7 +7,7 @@ import type { SavedSurvey } from "@/lib/survey-schema";
 
 export function SurveysBoard({ surveys }: { surveys: SavedSurvey[] }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-field">
       <div className="flex justify-start">
         <SurveyDialog />
       </div>

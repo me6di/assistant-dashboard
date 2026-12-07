@@ -86,7 +86,7 @@ export function CampaignDialog() {
           <DialogDescription>اطلاعات کمپین را وارد کنید تا در پایگاه داده ذخیره شود.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-field">
             <FormField
               control={form.control}
               name="name"
@@ -135,7 +135,7 @@ export function CampaignDialog() {
                 </FormItem>
               )}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-field sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="startDate"
@@ -223,7 +223,7 @@ export function CampaignDialog() {
                 </FormItem>
               )}
             />
-            {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="text-sm leading-body text-destructive">{formError}</p> : null}
             <Button type="submit" disabled={pending}>
               {pending ? "در حال ذخیره…" : "ذخیره کمپین"}
             </Button>

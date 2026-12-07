@@ -80,9 +80,6 @@ function formatDeadline(isoDate: string): string {
 
 const stageIds = new Map<string, FunnelStageId>(FUNNEL_STAGES.map((stage) => [stage.name, stage.id]));
 
-const tremorColorClasses =
-  "text-blue-500 bg-blue-500 border-blue-500 text-slate-500 bg-slate-500 border-slate-500 text-cyan-500 bg-cyan-500 border-cyan-500 text-violet-500 bg-violet-500 border-violet-500 text-amber-500 bg-amber-500 border-amber-500 text-emerald-500 bg-emerald-500 border-emerald-500 text-gray-500 bg-gray-500 border-gray-500";
-
 function stageFromChart(
   value: { [key: string]: number | string } | null | undefined,
 ): FunnelStageId | null {
@@ -113,10 +110,10 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-section">
       <div>
-        <h2 className="text-lg font-semibold">قیف فروش</h2>
-        <p className="mt-1 max-w-3xl text-sm text-zinc-500">
+        <h2 className="text-lg font-semibold leading-section">قیف فروش</h2>
+        <p className="mt-1 max-w-3xl text-sm leading-body text-muted-foreground">
           هر هدف SMART از روی متن smartGoal و metric دسته‌بندی می‌شود. ترافیک و بازدید در آگاهی،
           لید در ایجاد علاقه، و فروش، تبدیل و درآمد در خرید قرار می‌گیرند. هدف بدون کلیدواژه در
           بررسی می‌ماند.
@@ -126,20 +123,20 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
       <Grid numItemsMd={2} numItemsLg={4} className="gap-4">
         <Card>
           <Text>اهداف داخل قیف</Text>
-          <Metric>{formatFaNumber(goals.length)}</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{formatFaNumber(goals.length)}</Metric>
         </Card>
         <Card>
           <Text>مراحل دارای هدف</Text>
-          <Metric>{formatFaNumber(covered)}</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{formatFaNumber(covered)}</Metric>
           <Text>از ۶ مرحله</Text>
         </Card>
         <Card>
           <Text>سهم مرحلهٔ خرید</Text>
-          <Metric>{formatPercent(purchaseShare)}</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{formatPercent(purchaseShare)}</Metric>
         </Card>
         <Card>
           <Text>خروجی خرید</Text>
-          <Metric>{formatCount(purchase?.count ?? 0)}</Metric>
+          <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{formatCount(purchase?.count ?? 0)}</Metric>
         </Card>
       </Grid>
 
@@ -147,12 +144,8 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
         <Card>
           <Title>شماتیک قیف</Title>
           <Text className="mt-1">ارتفاع هر پله نسبت به شلوغ‌ترین مرحله سنجیده می‌شود.</Text>
-          <div className="hidden" aria-hidden>
-            <span className={tremorColorClasses} />
-          </div>
           <style>{`
             .sales-funnel-chart .truncate { overflow: visible; text-overflow: clip; }
-            .sales-funnel-bars .recharts-bar-rectangle rect { fill: #2563eb; }
           `}</style>
           {chartsReady ? (
             <div className="sales-funnel-chart">
@@ -173,7 +166,7 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
                 noDataText="هنوز هدفی ذخیره نشده است."
                 onValueChange={(value) => toggleStage(stageFromChart(value))}
               />
-              <div dir="ltr" className="grid grid-cols-2 gap-y-1 text-center text-xs text-zinc-500 sm:grid-cols-3 lg:grid-cols-6">
+              <div dir="ltr" className="grid grid-cols-2 gap-y-1 text-center text-xs font-medium leading-label text-muted-foreground sm:grid-cols-3 lg:grid-cols-6">
                 {stages.map((stage) => (
                   <span key={stage.id}>{stage.name}</span>
                 ))}
@@ -196,11 +189,11 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
               >
                 <span>
                   {stage.name}
-                  <span className="ms-2 text-zinc-500">{stage.nameEn}</span>
+                  <span className="ms-2 text-muted-foreground">{stage.nameEn}</span>
                 </span>
                 <span>
                   {formatCount(stage.count)}
-                  <span className="ms-2 text-zinc-500">{formatPercent(stage.share)}</span>
+                  <span className="ms-2 tabular-nums text-muted-foreground">{formatPercent(stage.share)}</span>
                 </span>
               </ListItem>
             ))}
@@ -287,7 +280,7 @@ export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
                   <TableRow key={goal.id}>
                     <TableCell>
                       {stage?.name}{" "}
-                      <span className="text-zinc-500">({stage?.nameEn})</span>
+                      <span className="text-muted-foreground">({stage?.nameEn})</span>
                     </TableCell>
                     <TableCell>{goal.smartGoal}</TableCell>
                     <TableCell>{goal.metric}</TableCell>
@@ -323,7 +316,7 @@ function StageCard({
     <Card
       decoration="top"
       decorationColor={stage.color}
-      className={`cursor-pointer ${selected ? "ring-2 ring-blue-500" : ""}`}
+      className={`cursor-pointer ${selected ? "ring-2 ring-ring" : ""}`}
       onClick={onSelect}
     >
       <Flex alignItems="start">
@@ -331,7 +324,7 @@ function StageCard({
           <Text>{stage.nameEn}</Text>
           <Title className="mt-1">{stage.name}</Title>
         </div>
-        <Metric>{formatFaNumber(stage.count)}</Metric>
+        <Metric className="text-3xl font-bold tabular-nums leading-kpi text-foreground">{formatFaNumber(stage.count)}</Metric>
       </Flex>
       <Text className="mt-2">{stage.summary}</Text>
       <ProgressBar value={stage.share} color={stage.color} className="mt-4" />

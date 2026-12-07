@@ -115,23 +115,23 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
           if (selected) setCursor(selected);
           setOpen((current) => !current);
         }}
-        className="flex h-10 w-full items-center justify-between rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-(--control-height) w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors duration-(--duration-fast) ease-standard focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className={selected ? undefined : "text-muted-foreground"}>
           {selected ? dayLabel.format(selected) : "انتخاب تاریخ"}
         </span>
-        <CalendarDaysIcon className="size-4 text-zinc-500" />
+        <CalendarDaysIcon className="size-4 text-muted-foreground" />
       </button>
       {open ? (
         <div
           id={panelId}
           role="dialog"
-          className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+          className="rounded-lg border border-border bg-card p-3 text-card-foreground shadow-sm"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <button
               type="button"
-              className="rounded-md px-2 py-1 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-muted hover:text-foreground"
               onClick={() => shiftMonth(-1)}
             >
               ماه قبل
@@ -139,13 +139,13 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
             <p className="text-sm font-medium">{monthLabel.format(visibleMonth)}</p>
             <button
               type="button"
-              className="rounded-md px-2 py-1 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-muted hover:text-foreground"
               onClick={() => shiftMonth(1)}
             >
               ماه بعد
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-zinc-500">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium leading-label text-muted-foreground">
             {weekdayHeaders.map((label, index) => (
               <span key={`${label}-${index}`}>{label}</span>
             ))}
@@ -166,9 +166,9 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
                     setOpen(false);
                   }}
                   className={cn(
-                    "h-8 rounded-md text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900",
-                    !inMonth && "text-zinc-400",
-                    isSelected && "bg-foreground text-background hover:bg-foreground",
+                    "h-8 rounded-md text-sm tabular-nums transition-colors duration-(--duration-fast) ease-standard hover:bg-muted",
+                    !inMonth && "text-muted-foreground/60",
+                    isSelected && "bg-primary text-primary-foreground hover:bg-primary",
                   )}
                 >
                   {dayNumber.format(date.getUTCDate())}
