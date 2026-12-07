@@ -2,8 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+
+import { useServerAction } from "@/hooks/use-server-action";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -47,25 +49,21 @@ const emptyValues: CampaignFormInput = {
 export function CampaignDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const [formError, setFormError] = useState<string | null>(null);
+  const { pending, error: formError, clearError, run } = useServerAction();
   const form = useForm<CampaignFormInput>({
     resolver: zodResolver(campaignFormSchema),
     defaultValues: emptyValues,
   });
 
   function onSubmit(values: CampaignFormInput) {
-    setFormError(null);
-    startTransition(async () => {
-      const result = await createCampaign(values);
-      if (!result.ok) {
-        setFormError(result.message);
-        return;
-      }
-      form.reset(emptyValues);
-      setOpen(false);
-      router.refresh();
-    });
+    run(
+      () => createCampaign(values),
+      () => {
+        form.reset(emptyValues);
+        setOpen(false);
+        router.refresh();
+      },
+    );
   }
 
   return (
@@ -74,7 +72,7 @@ export function CampaignDialog() {
       onOpenChange={(next) => {
         setOpen(next);
         if (!next) {
-          setFormError(null);
+          clearError();
           form.reset(emptyValues);
         }
       }}

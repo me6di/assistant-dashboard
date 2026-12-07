@@ -1,0 +1,47 @@
+[
+  {
+    "id": "dropTable.MarketingGoal",
+    "label": "Drop table \"MarketingGoal\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MarketingGoal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MarketingGoal\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingGoal\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MarketingGoal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"MarketingGoal\"",
+        "sql": "DROP TABLE \"public\".\"MarketingGoal\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MarketingGoal\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingGoal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MarketingGoal\""
+        }
+      }
+    ]
+  }
+]

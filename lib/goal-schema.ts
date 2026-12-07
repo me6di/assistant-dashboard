@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { utcDateSchema } from "@/lib/dates";
+
+const deadlineMessage = "مهلت باید تاریخ میلادی معتبر با قالب YYYY-MM-DD باشد.";
+
 export const initialGoalSchema = z.object({
   prompt: z
     .string()
@@ -20,7 +24,7 @@ export const smartGoalSchema = z.object({
   targetValue: z
     .number()
     .describe("مقدار عددی هدف برای همان شاخص، بدون واحد و بدون جداکنندهٔ هزارگان"),
-  deadline: z.string().describe("مهلت به صورت تاریخ میلادی YYYY-MM-DD")
+  deadline: utcDateSchema(deadlineMessage).describe("مهلت به صورت تاریخ میلادی YYYY-MM-DD"),
 });
 
 export type SmartGoal = z.infer<typeof smartGoalSchema>;

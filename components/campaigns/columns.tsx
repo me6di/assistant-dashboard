@@ -1,23 +1,17 @@
 "use client";
 
-import { createColumnHelper, tableFeatures } from "@tanstack/react-table";
+import { createColumnHelper } from "@tanstack/react-table";
 
+import { dataTableFeatures } from "@/components/ui/data-table";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { campaignStatusLabels, type SavedCampaign } from "@/lib/campaign-schema";
+import { formatUtcCalendar } from "@/lib/dates";
 
-export const campaignTableFeatures = tableFeatures({});
-
-const helper = createColumnHelper<typeof campaignTableFeatures, SavedCampaign>();
+const helper = createColumnHelper<typeof dataTableFeatures, SavedCampaign>();
 
 const budgetFormat = new Intl.NumberFormat("fa-IR", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
-});
-
-const dateFormat = new Intl.DateTimeFormat("fa-IR", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
 });
 
 function formatBudget(value: string) {
@@ -25,17 +19,6 @@ function formatBudget(value: string) {
   if (!Number.isFinite(amount)) return value;
   return budgetFormat.format(amount);
 }
-
-function formatDate(value: string) {
-  return dateFormat.format(new Date(`${value}T00:00:00.000Z`));
-}
-
-const statusTone: Record<SavedCampaign["status"], string> = {
-  DRAFT: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200",
-  ACTIVE: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  PAUSED: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  COMPLETED: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
-};
 
 export const campaignColumns = helper.columns([
   helper.accessor("name", { header: "نام" }),
@@ -53,16 +36,15 @@ export const campaignColumns = helper.columns([
     id: "dates",
     header: "تاریخ",
     cell: ({ row }) =>
-      `${formatDate(row.original.startDate)} تا ${formatDate(row.original.endDate)}`,
+      `${formatUtcCalendar(row.original.startDate)} تا ${formatUtcCalendar(row.original.endDate)}`,
   }),
   helper.accessor("status", {
     header: "وضعیت",
     cell: ({ row }) => (
-      <span
-        className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${statusTone[row.original.status]}`}
-      >
-        {campaignStatusLabels[row.original.status]}
-      </span>
+      <StatusBadge
+        status={row.original.status}
+        label={campaignStatusLabels[row.original.status]}
+      />
     ),
   }),
   helper.accessor("promotionalTools", {

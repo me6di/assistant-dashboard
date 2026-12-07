@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e7f58943c8df5ef0a75280bbc9a52c184d62cf2a442fa086535804de5ce42297'>;
+  StorageHashBase<'fa3e509014d07508ebaedabdd3f1ec9387a18193dcc4e4212063404ad54cf943'>;
 export type ExecutionHash =
-  ExecutionHashBase<'7986e6876f0000e8ac05e80809008b79cc8676ecdc629f6ebf3dc462b6c36b72'>;
+  ExecutionHashBase<'6875315b10edb1cf982c17fe76af82930c35604109aff1ecfd01d72b694dda67'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -279,6 +279,18 @@ type FieldTypeOverrides = {
           readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
         };
       };
+      readonly Survey: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'INACTIVE';
+          readonly input: 'ACTIVE' | 'INACTIVE';
+        };
+      };
+      readonly SurveyQuestion: {
+        readonly type: {
+          readonly output: 'TEXT' | 'MULTIPLE_CHOICE' | 'LIKERT' | 'SEMANTIC_DIFFERENTIAL';
+          readonly input: 'TEXT' | 'MULTIPLE_CHOICE' | 'LIKERT' | 'SEMANTIC_DIFFERENTIAL';
+        };
+      };
     };
   };
 };
@@ -304,6 +316,18 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
         readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+      };
+    };
+    readonly Survey: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'INACTIVE';
+        readonly input: 'ACTIVE' | 'INACTIVE';
+      };
+    };
+    readonly SurveyQuestion: {
+      readonly type: {
+        readonly output: 'TEXT' | 'MULTIPLE_CHOICE' | 'LIKERT' | 'SEMANTIC_DIFFERENTIAL';
+        readonly input: 'TEXT' | 'MULTIPLE_CHOICE' | 'LIKERT' | 'SEMANTIC_DIFFERENTIAL';
       };
     };
   };
@@ -346,11 +370,11 @@ export namespace Models {
     campaigns: public_Campaign[];
     goals: public_Goal[];
     macroProfile: public_MacroProfile | null;
-    marketingGoals: public_MarketingGoal[];
     mesoProfile: public_MesoProfile | null;
     microProfile: public_MicroProfile | null;
+    surveys: public_Survey[];
     readonly [RelationKeys]?:
-      'campaigns' | 'goals' | 'macroProfile' | 'marketingGoals' | 'mesoProfile' | 'microProfile';
+      'campaigns' | 'goals' | 'macroProfile' | 'mesoProfile' | 'microProfile' | 'surveys';
   };
   export type public_Goal = {
     companyId: FieldOutputTypes['public']['Goal']['companyId'];
@@ -372,16 +396,6 @@ export namespace Models {
     political: FieldOutputTypes['public']['MacroProfile']['political'];
     social: FieldOutputTypes['public']['MacroProfile']['social'];
     technological: FieldOutputTypes['public']['MacroProfile']['technological'];
-    company: public_Company;
-    readonly [RelationKeys]?: 'company';
-  };
-  export type public_MarketingGoal = {
-    companyId: FieldOutputTypes['public']['MarketingGoal']['companyId'];
-    createdAt: FieldOutputTypes['public']['MarketingGoal']['createdAt'];
-    deadline: FieldOutputTypes['public']['MarketingGoal']['deadline'];
-    id: FieldOutputTypes['public']['MarketingGoal']['id'];
-    metric: FieldOutputTypes['public']['MarketingGoal']['metric'];
-    target: FieldOutputTypes['public']['MarketingGoal']['target'];
     company: public_Company;
     readonly [RelationKeys]?: 'company';
   };
@@ -409,6 +423,38 @@ export namespace Models {
     company: public_Company;
     readonly [RelationKeys]?: 'company';
   };
+  export type public_Survey = {
+    companyId: FieldOutputTypes['public']['Survey']['companyId'];
+    createdAt: FieldOutputTypes['public']['Survey']['createdAt'];
+    description: FieldOutputTypes['public']['Survey']['description'];
+    expiresAt: FieldOutputTypes['public']['Survey']['expiresAt'];
+    id: FieldOutputTypes['public']['Survey']['id'];
+    status: FieldOutputTypes['public']['Survey']['status'];
+    title: FieldOutputTypes['public']['Survey']['title'];
+    company: public_Company;
+    questions: public_SurveyQuestion[];
+    responses: public_SurveyResponse[];
+    readonly [RelationKeys]?: 'company' | 'questions' | 'responses';
+  };
+  export type public_SurveyQuestion = {
+    createdAt: FieldOutputTypes['public']['SurveyQuestion']['createdAt'];
+    id: FieldOutputTypes['public']['SurveyQuestion']['id'];
+    options: FieldOutputTypes['public']['SurveyQuestion']['options'];
+    order: FieldOutputTypes['public']['SurveyQuestion']['order'];
+    prompt: FieldOutputTypes['public']['SurveyQuestion']['prompt'];
+    surveyId: FieldOutputTypes['public']['SurveyQuestion']['surveyId'];
+    type: FieldOutputTypes['public']['SurveyQuestion']['type'];
+    survey: public_Survey;
+    readonly [RelationKeys]?: 'survey';
+  };
+  export type public_SurveyResponse = {
+    answers: FieldOutputTypes['public']['SurveyResponse']['answers'];
+    createdAt: FieldOutputTypes['public']['SurveyResponse']['createdAt'];
+    id: FieldOutputTypes['public']['SurveyResponse']['id'];
+    surveyId: FieldOutputTypes['public']['SurveyResponse']['surveyId'];
+    survey: public_Survey;
+    readonly [RelationKeys]?: 'survey';
+  };
 }
 
 export declare const models: {
@@ -417,9 +463,11 @@ export declare const models: {
     Company: Models.public_Company;
     Goal: Models.public_Goal;
     MacroProfile: Models.public_MacroProfile;
-    MarketingGoal: Models.public_MarketingGoal;
     MesoProfile: Models.public_MesoProfile;
     MicroProfile: Models.public_MicroProfile;
+    Survey: Models.public_Survey;
+    SurveyQuestion: Models.public_SurveyQuestion;
+    SurveyResponse: Models.public_SurveyResponse;
   };
 };
 
@@ -518,6 +566,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['companyId'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'Campaign_createdAt_idx_9575dbd7';
+                  readonly prefix: 'Campaign_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -565,7 +619,20 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Company_createdAt_idx_9575dbd7';
+                  readonly prefix: 'Company_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Company_singleton_b1b018ae';
+                  readonly prefix: 'Company_singleton';
+                  readonly expression: '(true)';
+                  readonly unique: true;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly Goal: {
@@ -624,6 +691,12 @@ type ContractBase = Omit<
                   readonly name: 'Goal_companyId_idx_33acc5ed';
                   readonly prefix: 'Goal_companyId_idx';
                   readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Goal_createdAt_idx_9575dbd7';
+                  readonly prefix: 'Goal_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
                   readonly unique: false;
                 },
               ];
@@ -701,73 +774,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MacroProfile';
-                    readonly columns: readonly ['companyId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Company';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly MarketingGoal: {
-              columns: {
-                readonly companyId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly createdAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly deadline: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly metric: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly target: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'MarketingGoal_companyId_idx_33acc5ed';
-                  readonly prefix: 'MarketingGoal_companyId_idx';
-                  readonly columns: readonly ['companyId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MarketingGoal';
                     readonly columns: readonly ['companyId'];
                   };
                   readonly target: {
@@ -916,11 +922,229 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Survey: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Survey_companyId_idx_33acc5ed';
+                  readonly prefix: 'Survey_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Survey_createdAt_idx_9575dbd7';
+                  readonly prefix: 'Survey_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Survey';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SurveyQuestion: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly options: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly prompt: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly surveyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['surveyId', 'order'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'SurveyQuestion_surveyId_idx_8e7b71d5';
+                  readonly prefix: 'SurveyQuestion_surveyId_idx';
+                  readonly columns: readonly ['surveyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SurveyQuestion';
+                    readonly columns: readonly ['surveyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Survey';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SurveyResponse: {
+              columns: {
+                readonly answers: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly surveyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SurveyResponse_surveyId_idx_8e7b71d5';
+                  readonly prefix: 'SurveyResponse_surveyId_idx';
+                  readonly columns: readonly ['surveyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SurveyResponse';
+                    readonly columns: readonly ['surveyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Survey';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly CampaignStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED'];
+            };
+            readonly SurveyQuestionType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'TEXT',
+                'MULTIPLE_CHOICE',
+                'LIKERT',
+                'SEMANTIC_DIFFERENTIAL',
+              ];
+            };
+            readonly SurveyStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'INACTIVE'];
             };
           };
         };
@@ -940,10 +1164,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MacroProfile';
     };
-    readonly MarketingGoal: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'MarketingGoal';
-    };
     readonly MesoProfile: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MesoProfile';
@@ -951,6 +1171,15 @@ type ContractBase = Omit<
     readonly MicroProfile: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MicroProfile';
+    };
+    readonly Survey: { readonly namespace: 'public' & NamespaceId; readonly model: 'Survey' };
+    readonly SurveyQuestion: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SurveyQuestion';
+    };
+    readonly SurveyResponse: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SurveyResponse';
     };
   };
   readonly domain: {
@@ -1103,17 +1332,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['companyId'];
                 };
               };
-              readonly marketingGoals: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'MarketingGoal';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['companyId'];
-                };
-              };
               readonly mesoProfile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1133,6 +1351,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly surveys: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Survey';
+                };
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['companyId'];
@@ -1285,68 +1514,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly MarketingGoal: {
-            readonly fields: {
-              readonly companyId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly deadline: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly metric: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly target: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly company: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Company';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['companyId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'MarketingGoal';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly companyId: { readonly column: 'companyId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly deadline: { readonly column: 'deadline' };
-                readonly id: { readonly column: 'id' };
-                readonly metric: { readonly column: 'metric' };
-                readonly target: { readonly column: 'target' };
-              };
-            };
-          };
           readonly MesoProfile: {
             readonly fields: {
               readonly buyerPower: {
@@ -1475,6 +1642,207 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Survey: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly questions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SurveyQuestion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['surveyId'];
+                };
+              };
+              readonly responses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SurveyResponse';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['surveyId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Survey';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+              };
+            };
+          };
+          readonly SurveyQuestion: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly options: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly prompt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly surveyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly survey: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Survey';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['surveyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SurveyQuestion';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly options: { readonly column: 'options' };
+                readonly order: { readonly column: 'order' };
+                readonly prompt: { readonly column: 'prompt' };
+                readonly surveyId: { readonly column: 'surveyId' };
+                readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly SurveyResponse: {
+            readonly fields: {
+              readonly answers: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly surveyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly survey: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Survey';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['surveyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SurveyResponse';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly answers: { readonly column: 'answers' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly surveyId: { readonly column: 'surveyId' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly CampaignStatus: {
@@ -1486,6 +1854,22 @@ type ContractBase = Omit<
               { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
             ];
           };
+          readonly SurveyQuestionType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'TEXT'; readonly value: 'TEXT' },
+              { readonly name: 'MULTIPLE_CHOICE'; readonly value: 'MULTIPLE_CHOICE' },
+              { readonly name: 'LIKERT'; readonly value: 'LIKERT' },
+              { readonly name: 'SEMANTIC_DIFFERENTIAL'; readonly value: 'SEMANTIC_DIFFERENTIAL' },
+            ];
+          };
+          readonly SurveyStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly CampaignStatus: readonly [
@@ -1493,6 +1877,16 @@ type ContractBase = Omit<
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
             { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
             { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+          ];
+          readonly SurveyQuestionType: readonly [
+            { readonly name: 'TEXT'; readonly value: 'TEXT' },
+            { readonly name: 'MULTIPLE_CHOICE'; readonly value: 'MULTIPLE_CHOICE' },
+            { readonly name: 'LIKERT'; readonly value: 'LIKERT' },
+            { readonly name: 'SEMANTIC_DIFFERENTIAL'; readonly value: 'SEMANTIC_DIFFERENTIAL' },
+          ];
+          readonly SurveyStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
           ];
         };
       };
@@ -1569,14 +1963,6 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'MarketingGoal';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
-          readonly ref: {
             readonly entry: 'MesoProfile';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -1586,6 +1972,30 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'MicroProfile';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Survey';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SurveyQuestion';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SurveyResponse';
             readonly field: 'id';
             readonly namespace: 'public';
           };

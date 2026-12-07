@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDaysIcon } from "@heroicons/react/24/outline";
-import { forwardRef, useMemo, useState } from "react";
+import { forwardRef, useId, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -85,6 +85,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   },
   ref,
 ) {
+  const panelId = useId();
   const selected = parseIso(value);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(() => selected ?? new Date());
@@ -103,7 +104,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
         ref={ref}
         id={id}
         type="button"
+        role="combobox"
         disabled={disabled}
+        aria-haspopup="dialog"
+        aria-controls={panelId}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         aria-expanded={open}
@@ -119,7 +123,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
         <CalendarDaysIcon className="size-4 text-zinc-500" />
       </button>
       {open ? (
-        <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+        <div
+          id={panelId}
+          role="dialog"
+          className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+        >
           <div className="mb-3 flex items-center justify-between gap-2">
             <button
               type="button"

@@ -1,8 +1,7 @@
 "use client";
 
-import { useTable } from "@tanstack/react-table";
+import { tableFeatures, useTable, type RowData, type TableOptions } from "@tanstack/react-table";
 
-import { campaignColumns, campaignTableFeatures } from "@/components/campaigns/columns";
 import {
   Table,
   TableBody,
@@ -11,12 +10,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { SavedCampaign } from "@/lib/campaign-schema";
 
-export function DataTable({ data }: { data: SavedCampaign[] }) {
+export const dataTableFeatures = tableFeatures({});
+
+export function DataTable<TData extends RowData>({
+  columns,
+  data,
+  emptyMessage,
+}: {
+  columns: TableOptions<typeof dataTableFeatures, TData>["columns"];
+  data: TData[];
+  emptyMessage: string;
+}) {
   const table = useTable({
-    features: campaignTableFeatures,
-    columns: campaignColumns,
+    features: dataTableFeatures,
+    columns,
     data,
   });
 
@@ -47,8 +55,8 @@ export function DataTable({ data }: { data: SavedCampaign[] }) {
             ))
           ) : (
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={campaignColumns.length} className="h-24 text-center text-zinc-500">
-                هنوز کمپینی ثبت نشده است.
+              <TableCell colSpan={columns.length} className="h-24 text-center text-zinc-500">
+                {emptyMessage}
               </TableCell>
             </TableRow>
           )}

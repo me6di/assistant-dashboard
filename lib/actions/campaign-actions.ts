@@ -3,34 +3,37 @@
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
+import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
+import { campaignFormSchema, campaignStatusSchema, type CampaignFormInput, type SavedCampaign } from "@/lib/campaign-schema";
+import { getCurrentCompany } from "@/lib/company";
+import { formatUtcDate, parseUtcDate } from "@/lib/dates";
 import { db } from "@/lib/db";
-import {
-  campaignFormSchema,
-  campaignStatuses,
-  type CampaignFormInput,
-  type CampaignStatus,
-  type SavedCampaign,
-} from "@/lib/campaign-schema";
+import { logServerError } from "@/lib/server-log";
 
 export type { SavedCampaign };
 
-export type CreateCampaignResult = { ok: true } | { ok: false; message: string };
-
-function isoDate(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}
-
-function isCampaignStatus(value: string): value is CampaignStatus {
-  return campaignStatuses.some((status) => status === value);
-}
+export type CreateCampaignResult = ActionResult;
 
 export async function getCampaigns(): Promise<SavedCampaign[]> {
   await connection();
 
-  const rows = await db.orm.public.Campaign.orderBy((row) => row.createdAt.desc()).all();
+  const rows = await db.orm.public.Campaign.select(
+    "id",
+    "name",
+    "targetAudience",
+    "budget",
+    "startDate",
+    "endDate",
+    "status",
+    "promotionalTools",
+    "createdAt",
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .all();
 
   return rows.map((row) => {
-    if (!isCampaignStatus(row.status)) {
+    const status = campaignStatusSchema.safeParse(row.status);
+    if (!status.success) {
       throw new Error("وضعیت کمپین ذخیره‌شده شناخته‌شده نیست.");
     }
 
@@ -38,10 +41,10 @@ export async function getCampaigns(): Promise<SavedCampaign[]> {
       id: row.id,
       name: row.name,
       targetAudience: row.targetAudience,
-      budget: String(row.budget),
-      startDate: isoDate(row.startDate),
-      endDate: isoDate(row.endDate),
-      status: row.status,
+      budget: row.budget,
+      startDate: formatUtcDate(row.startDate),
+      endDate: formatUtcDate(row.endDate),
+      status: status.data,
       promotionalTools: [...row.promotionalTools],
       createdAt: row.createdAt.toISOString(),
     };
@@ -51,19 +54,19 @@ export async function getCampaigns(): Promise<SavedCampaign[]> {
 export async function createCampaign(input: CampaignFormInput): Promise<CreateCampaignResult> {
   const parsed = campaignFormSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "اطلاعات کمپین معتبر نیست." };
+    return actionFail(parsed.error.issues[0]?.message ?? "اطلاعات کمپین معتبر نیست.");
   }
 
-  const startDate = new Date(`${parsed.data.startDate}T00:00:00.000Z`);
-  const endDate = new Date(`${parsed.data.endDate}T00:00:00.000Z`);
-  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-    return { ok: false, message: "تاریخ کمپین معتبر نیست." };
+  const startDate = parseUtcDate(parsed.data.startDate);
+  const endDate = parseUtcDate(parsed.data.endDate);
+  if (!startDate || !endDate) {
+    return actionFail("تاریخ کمپین معتبر نیست.");
   }
 
   try {
-    const company = await db.orm.public.Company.orderBy((row) => row.createdAt.asc()).first();
+    const company = await getCurrentCompany();
     if (!company) {
-      return { ok: false, message: "ابتدا پروفایل شرکت را ذخیره کنید." };
+      return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
     }
 
     await db.orm.public.Campaign.create({
@@ -76,11 +79,9 @@ export async function createCampaign(input: CampaignFormInput): Promise<CreateCa
       status: parsed.data.status,
       promotionalTools: parsed.data.promotionalTools,
     });
+    revalidatePath("/campaigns");
+    return actionOk();
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "create campaign failed");
-    return { ok: false, message: "ذخیره کمپین در پایگاه داده انجام نشد." };
+    return actionFail(logServerError(error, "ذخیره کمپین در پایگاه داده انجام نشد."));
   }
-
-  revalidatePath("/campaigns");
-  return { ok: true };
 }

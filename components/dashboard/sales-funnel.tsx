@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BarChart,
   Card,
@@ -22,6 +22,8 @@ import {
   Tracker,
 } from "@tremor/react";
 
+import { useClientReady } from "@/hooks/use-client-ready";
+import { parseUtcDate } from "@/lib/dates";
 import type { SavedGoal } from "@/lib/goal-schema";
 import {
   FUNNEL_STAGES,
@@ -64,8 +66,8 @@ function trackerBlocks(stages: FunnelStageSnapshot[]) {
 }
 
 function formatDeadline(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) return isoDate;
+  const date = parseUtcDate(isoDate);
+  if (!date) return isoDate;
   return new Intl.DateTimeFormat("fa-IR-u-nu-latn", {
     day: "numeric",
     month: "long",
@@ -81,12 +83,6 @@ const stageIds = new Map<string, FunnelStageId>(FUNNEL_STAGES.map((stage) => [st
 const tremorColorClasses =
   "text-blue-500 bg-blue-500 border-blue-500 text-slate-500 bg-slate-500 border-slate-500 text-cyan-500 bg-cyan-500 border-cyan-500 text-violet-500 bg-violet-500 border-violet-500 text-amber-500 bg-amber-500 border-amber-500 text-emerald-500 bg-emerald-500 border-emerald-500 text-gray-500 bg-gray-500 border-gray-500";
 
-function useMounted() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted;
-}
-
 function stageFromChart(
   value: { [key: string]: number | string } | null | undefined,
 ): FunnelStageId | null {
@@ -95,13 +91,7 @@ function stageFromChart(
   return stageIds.get(label) ?? null;
 }
 
-export function SalesFunnel({
-  goals,
-  warning,
-}: {
-  goals: SavedGoal[];
-  warning: string | null;
-}) {
+export function SalesFunnel({ goals }: { goals: SavedGoal[] }) {
   const stages = buildSalesFunnel(goals);
   const [selectedId, setSelectedId] = useState<FunnelStageId | null>(null);
   const selected = stages.find((stage) => stage.id === selectedId) ?? null;
@@ -109,7 +99,7 @@ export function SalesFunnel({
   const purchase = stages.find((stage) => stage.id === "purchase");
   const purchaseShare = purchase?.share ?? 0;
   const axisMax = Math.max(...stages.map((stage) => stage.count), 1);
-  const chartsReady = useMounted();
+  const chartsReady = useClientReady();
   const visibleGoals = selected ? selected.goals : stages.flatMap((stage) => stage.goals);
   const funnelData = stages.map((stage) => ({ name: stage.name, value: stage.count }));
   const barData = stages.map((stage) => ({ stage: stage.name, اهداف: stage.count }));
@@ -132,8 +122,6 @@ export function SalesFunnel({
           بررسی می‌ماند.
         </p>
       </div>
-
-      {warning ? <p className="text-sm text-red-600">{warning}</p> : null}
 
       <Grid numItemsMd={2} numItemsLg={4} className="gap-4">
         <Card>
@@ -286,11 +274,9 @@ export function SalesFunnel({
               <TableRow>
                 <TableCell colSpan={6}>
                   <Text>
-                    {warning
-                      ? "تا وقتی خواندن اهداف ممکن شود، جایگذاری‌ها اینجا نمی‌آید."
-                      : goals.length === 0
-                        ? "پایگاه داده هنوز هدف SMART ندارد."
-                        : "در این مرحله هدفی طبقه‌بندی نشده است."}
+                    {goals.length === 0
+                      ? "پایگاه داده هنوز هدف SMART ندارد."
+                      : "در این مرحله هدفی طبقه‌بندی نشده است."}
                   </Text>
                 </TableCell>
               </TableRow>

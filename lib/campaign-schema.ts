@@ -1,8 +1,17 @@
+import type { Models } from "@/prisma/schema";
 import { z } from "zod";
 
-export const campaignStatuses = ["DRAFT", "ACTIVE", "PAUSED", "COMPLETED"] as const;
+import { contractEnum } from "@/lib/contract-enum";
+import { utcDateSchema } from "@/lib/dates";
 
-export const creatableCampaignStatuses = ["DRAFT", "ACTIVE", "COMPLETED"] as const;
+export const campaignStatuses = contractEnum<Models.public_Campaign["status"]>()([
+  "DRAFT",
+  "ACTIVE",
+  "PAUSED",
+  "COMPLETED",
+]);
+
+export const creatableCampaignStatuses = ["DRAFT", "ACTIVE", "COMPLETED"] as const satisfies readonly CampaignStatus[];
 
 export type CampaignStatus = (typeof campaignStatuses)[number];
 
@@ -24,7 +33,7 @@ export const promotionalToolOptions = [
   "رویداد",
 ] as const;
 
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+export const campaignStatusSchema = z.enum(campaignStatuses);
 
 export const campaignFormSchema = z
   .object({
@@ -43,8 +52,8 @@ export const campaignFormSchema = z
       .trim()
       .regex(/^\d+(\.\d{1,2})?$/, "بودجه را به صورت عدد، حداکثر با دو رقم اعشار، وارد کنید.")
       .refine((value) => value.split(".")[0].length <= 12, "بودجه از سقف مجاز بیشتر است."),
-    startDate: z.string().regex(datePattern, "تاریخ شروع معتبر نیست."),
-    endDate: z.string().regex(datePattern, "تاریخ پایان معتبر نیست."),
+    startDate: utcDateSchema("تاریخ شروع معتبر نیست."),
+    endDate: utcDateSchema("تاریخ پایان معتبر نیست."),
     status: z.enum(creatableCampaignStatuses, { error: "وضعیت کمپین را انتخاب کنید." }),
     promotionalTools: z
       .array(z.enum(promotionalToolOptions))

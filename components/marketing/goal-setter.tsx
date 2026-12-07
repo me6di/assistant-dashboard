@@ -2,8 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+
+import { useServerAction } from "@/hooks/use-server-action";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { shapeRawMarketingGoal } from "@/lib/actions/goal-actions";
+import { formatUtcDateWords } from "@/lib/dates";
 import {
   initialGoalSchema,
   type InitialGoalInput,
@@ -38,8 +41,7 @@ function displayValue(goal: SmartGoal, key: keyof SmartGoal): string {
 
 export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [formError, setFormError] = useState<string | null>(null);
+  const { pending, error: formError, run } = useServerAction();
   const [notice, setNotice] = useState<string | null>(null);
   const [goal, setGoal] = useState<SmartGoal | null>(null);
   const form = useForm<InitialGoalInput>({
@@ -48,18 +50,15 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
   });
 
   function onSubmit(values: InitialGoalInput) {
-    setFormError(null);
     setNotice(null);
-    startTransition(async () => {
-      const result = await shapeRawMarketingGoal(values.prompt);
-      if (!result.ok) {
-        setFormError(result.message);
-        return;
-      }
-      setGoal(result.goal);
-      setNotice(result.notice);
-      if (result.saved) router.refresh();
-    });
+    run(
+      () => shapeRawMarketingGoal(values.prompt),
+      (result) => {
+        setGoal(result.goal);
+        setNotice(result.notice);
+        if (result.saved) router.refresh();
+      },
+    );
   }
 
   return (
@@ -124,7 +123,8 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
                   {item.metric} · مقدار هدف {item.targetValue}
                 </p>
                 <p className="mt-2 text-xs text-zinc-500">
-                  مهلت {new Date(item.deadline).toLocaleDateString("fa-IR")}
+                  مهلت{" "}
+                  {formatUtcDateWords(item.deadline)}
                 </p>
               </li>
             ))}

@@ -1,0 +1,807 @@
+[
+  {
+    "id": "dropConstraint.MacroProfile.MacroProfile_companyId_fkey",
+    "label": "Drop constraint \"MacroProfile_companyId_fkey\" on \"MacroProfile\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MacroProfile_companyId_fkey",
+        "table": "MacroProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MacroProfile_companyId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MacroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MacroProfile\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"MacroProfile_companyId_fkey\" on \"MacroProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"MacroProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MacroProfile\" DROP CONSTRAINT \"MacroProfile_companyId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MacroProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MacroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MacroProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MacroProfile_companyId_fkey\" on \"MacroProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.MesoProfile.MesoProfile_companyId_fkey",
+    "label": "Drop constraint \"MesoProfile_companyId_fkey\" on \"MesoProfile\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MesoProfile_companyId_fkey",
+        "table": "MesoProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MesoProfile_companyId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MesoProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MesoProfile\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"MesoProfile_companyId_fkey\" on \"MesoProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"MesoProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MesoProfile\" DROP CONSTRAINT \"MesoProfile_companyId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MesoProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MesoProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MesoProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MesoProfile_companyId_fkey\" on \"MesoProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.MicroProfile.MicroProfile_companyId_fkey",
+    "label": "Drop constraint \"MicroProfile_companyId_fkey\" on \"MicroProfile\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MicroProfile_companyId_fkey",
+        "table": "MicroProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MicroProfile_companyId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MicroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MicroProfile\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"MicroProfile_companyId_fkey\" on \"MicroProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"MicroProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MicroProfile\" DROP CONSTRAINT \"MicroProfile_companyId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MicroProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MicroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MicroProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MicroProfile_companyId_fkey\" on \"MicroProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "function.survey_question_options_to_text.create",
+    "label": "Create helper survey_question_options_to_text",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "function",
+        "name": "survey_question_options_to_text"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create survey_question_options_to_text",
+        "sql": "CREATE OR REPLACE FUNCTION \"public\".\"survey_question_options_to_text\"(value jsonb)\nRETURNS text[]\nLANGUAGE sql\nIMMUTABLE\nAS $fn$\n  SELECT CASE jsonb_typeof(value)\n    WHEN 'array' THEN CASE\n      WHEN EXISTS (\n        SELECT 1\n        FROM jsonb_array_elements(value) AS element\n        WHERE jsonb_typeof(element) <> 'string'\n      ) THEN '{}'::text[]\n      ELSE ARRAY(SELECT jsonb_array_elements_text(value))\n    END\n    ELSE '{}'::text[]\n  END\n$fn$"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify survey_question_options_to_text exists",
+        "sql": "SELECT EXISTS (\n  SELECT 1\n  FROM pg_proc AS p\n  INNER JOIN pg_namespace AS n ON n.oid = p.pronamespace\n  WHERE n.nspname = 'public' AND p.proname = 'survey_question_options_to_text'\n) AS \"result\"",
+        "expectation": {
+          "expects": "present",
+          "object": "function \"survey_question_options_to_text\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterType.SurveyQuestion.options",
+    "label": "Alter type of \"SurveyQuestion\".\"options\" to text[]",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "options",
+        "table": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"options\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SurveyQuestion",
+          "options"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"options\" on \"SurveyQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"options\" to text[]",
+        "sql": "ALTER TABLE \"public\".\"SurveyQuestion\" ALTER COLUMN \"options\" TYPE text[] USING \"public\".\"survey_question_options_to_text\"(\"options\")",
+        "meta": {
+          "convertedColumn": {
+            "table": "SurveyQuestion",
+            "column": "options",
+            "by": "conversion"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"options\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SurveyQuestion",
+          "options",
+          "text[]"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  },
+  {
+    "id": "function.survey_question_options_to_text.drop",
+    "label": "Drop helper survey_question_options_to_text",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "function",
+        "name": "survey_question_options_to_text"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop survey_question_options_to_text",
+        "sql": "DROP FUNCTION \"public\".\"survey_question_options_to_text\"(jsonb)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify survey_question_options_to_text is gone",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1\n  FROM pg_proc AS p\n  INNER JOIN pg_namespace AS n ON n.oid = p.pronamespace\n  WHERE n.nspname = 'public' AND p.proname = 'survey_question_options_to_text'\n) AS \"result\"",
+        "expectation": {
+          "expects": "absent",
+          "object": "function \"survey_question_options_to_text\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SurveyQuestion.SurveyQuestion_options_elem_not_null_cd282aaa",
+    "label": "Add check constraint \"SurveyQuestion_options_elem_not_null_cd282aaa\" on \"SurveyQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SurveyQuestion_options_elem_not_null_cd282aaa",
+        "table": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SurveyQuestion_options_elem_not_null_cd282aaa\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SurveyQuestion_options_elem_not_null_cd282aaa",
+          "public",
+          "\"public\".\"SurveyQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SurveyQuestion_options_elem_not_null_cd282aaa\" on \"SurveyQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SurveyQuestion_options_elem_not_null_cd282aaa\"",
+        "sql": "ALTER TABLE \"public\".\"SurveyQuestion\" ADD CONSTRAINT \"SurveyQuestion_options_elem_not_null_cd282aaa\" CHECK (array_position(\"options\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"SurveyQuestion_options_elem_not_null_cd282aaa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "SurveyQuestion_options_elem_not_null_cd282aaa",
+          "public",
+          "\"public\".\"SurveyQuestion\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SurveyQuestion.SurveyQuestion_surveyId_order_key",
+    "label": "Add unique constraint on \"SurveyQuestion\" (surveyId, order)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SurveyQuestion_surveyId_order_key",
+        "table": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SurveyQuestion_surveyId_order_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SurveyQuestion_surveyId_order_key",
+          "public",
+          "\"public\".\"SurveyQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SurveyQuestion_surveyId_order_key\" on \"SurveyQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SurveyQuestion_surveyId_order_key\"",
+        "sql": "ALTER TABLE \"public\".\"SurveyQuestion\" ADD CONSTRAINT \"SurveyQuestion_surveyId_order_key\" UNIQUE (\"surveyId\", \"order\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SurveyQuestion_surveyId_order_key\" exists on (surveyId, order)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SurveyQuestion_surveyId_order_key",
+          "public",
+          "\"public\".\"SurveyQuestion\"",
+          "u",
+          "[\"surveyId\",\"order\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Campaign.Campaign_createdAt_idx_9575dbd7",
+    "label": "Create index \"Campaign_createdAt_idx_9575dbd7\" on \"Campaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Campaign_createdAt_idx_9575dbd7",
+        "table": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Campaign_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Campaign_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Campaign_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Campaign_createdAt_idx_9575dbd7\" ON \"public\".\"Campaign\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Campaign_createdAt_idx_9575dbd7\" exists on \"Campaign\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Campaign\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Company.Company_createdAt_idx_9575dbd7",
+    "label": "Create index \"Company_createdAt_idx_9575dbd7\" on \"Company\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Company_createdAt_idx_9575dbd7",
+        "table": "Company"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Company_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Company_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Company_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Company_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Company_createdAt_idx_9575dbd7\" ON \"public\".\"Company\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Company_createdAt_idx_9575dbd7\" exists on \"Company\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Company_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Company\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Company.Company_singleton_b1b018ae",
+    "label": "Create index \"Company_singleton_b1b018ae\" on \"Company\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Company_singleton_b1b018ae",
+        "table": "Company"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Company_singleton_b1b018ae\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Company_singleton_b1b018ae\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Company_singleton_b1b018ae\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Company_singleton_b1b018ae\"",
+        "sql": "CREATE UNIQUE INDEX \"Company_singleton_b1b018ae\" ON \"public\".\"Company\" ((true))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Company_singleton_b1b018ae\" exists on \"Company\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Company_singleton_b1b018ae\"",
+          "i",
+          "I",
+          "\"public\".\"Company\"",
+          "btree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Goal.Goal_createdAt_idx_9575dbd7",
+    "label": "Create index \"Goal_createdAt_idx_9575dbd7\" on \"Goal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Goal_createdAt_idx_9575dbd7",
+        "table": "Goal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Goal_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Goal_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Goal_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Goal_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Goal_createdAt_idx_9575dbd7\" ON \"public\".\"Goal\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Goal_createdAt_idx_9575dbd7\" exists on \"Goal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Goal_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Goal\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarketingGoal.MarketingGoal_createdAt_idx_9575dbd7",
+    "label": "Create index \"MarketingGoal_createdAt_idx_9575dbd7\" on \"MarketingGoal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarketingGoal_createdAt_idx_9575dbd7",
+        "table": "MarketingGoal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarketingGoal_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingGoal_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MarketingGoal_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarketingGoal_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"MarketingGoal_createdAt_idx_9575dbd7\" ON \"public\".\"MarketingGoal\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarketingGoal_createdAt_idx_9575dbd7\" exists on \"MarketingGoal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingGoal_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"MarketingGoal\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Survey.Survey_createdAt_idx_9575dbd7",
+    "label": "Create index \"Survey_createdAt_idx_9575dbd7\" on \"Survey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Survey_createdAt_idx_9575dbd7",
+        "table": "Survey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Survey_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Survey_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Survey_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Survey_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Survey_createdAt_idx_9575dbd7\" ON \"public\".\"Survey\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Survey_createdAt_idx_9575dbd7\" exists on \"Survey\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Survey_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Survey\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MacroProfile.MacroProfile_companyId_fkey",
+    "label": "Add foreign key \"MacroProfile_companyId_fkey\" on \"MacroProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MacroProfile_companyId_fkey",
+        "table": "MacroProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MacroProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MacroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MacroProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MacroProfile_companyId_fkey\" on \"MacroProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MacroProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MacroProfile\"\nADD CONSTRAINT \"MacroProfile_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MacroProfile_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MacroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MacroProfile\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MesoProfile.MesoProfile_companyId_fkey",
+    "label": "Add foreign key \"MesoProfile_companyId_fkey\" on \"MesoProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MesoProfile_companyId_fkey",
+        "table": "MesoProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MesoProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MesoProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MesoProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MesoProfile_companyId_fkey\" on \"MesoProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MesoProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MesoProfile\"\nADD CONSTRAINT \"MesoProfile_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MesoProfile_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MesoProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MesoProfile\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MicroProfile.MicroProfile_companyId_fkey",
+    "label": "Add foreign key \"MicroProfile_companyId_fkey\" on \"MicroProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MicroProfile_companyId_fkey",
+        "table": "MicroProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MicroProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MicroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MicroProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MicroProfile_companyId_fkey\" on \"MicroProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MicroProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MicroProfile\"\nADD CONSTRAINT \"MicroProfile_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MicroProfile_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MicroProfile_companyId_fkey",
+          "public",
+          "\"public\".\"MicroProfile\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

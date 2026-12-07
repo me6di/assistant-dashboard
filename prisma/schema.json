@@ -20,16 +20,24 @@
       "model": "MacroProfile",
       "namespace": "public"
     },
-    "MarketingGoal": {
-      "model": "MarketingGoal",
-      "namespace": "public"
-    },
     "MesoProfile": {
       "model": "MesoProfile",
       "namespace": "public"
     },
     "MicroProfile": {
       "model": "MicroProfile",
+      "namespace": "public"
+    },
+    "Survey": {
+      "model": "Survey",
+      "namespace": "public"
+    },
+    "SurveyQuestion": {
+      "model": "SurveyQuestion",
+      "namespace": "public"
+    },
+    "SurveyResponse": {
+      "model": "SurveyResponse",
       "namespace": "public"
     }
   },
@@ -55,6 +63,40 @@
               {
                 "name": "COMPLETED",
                 "value": "COMPLETED"
+              }
+            ]
+          },
+          "SurveyQuestionType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "TEXT",
+                "value": "TEXT"
+              },
+              {
+                "name": "MULTIPLE_CHOICE",
+                "value": "MULTIPLE_CHOICE"
+              },
+              {
+                "name": "LIKERT",
+                "value": "LIKERT"
+              },
+              {
+                "name": "SEMANTIC_DIFFERENTIAL",
+                "value": "SEMANTIC_DIFFERENTIAL"
+              }
+            ]
+          },
+          "SurveyStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ACTIVE",
+                "value": "ACTIVE"
+              },
+              {
+                "name": "INACTIVE",
+                "value": "INACTIVE"
               }
             ]
           }
@@ -291,21 +333,6 @@
                   "namespace": "public"
                 }
               },
-              "marketingGoals": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "MarketingGoal",
-                  "namespace": "public"
-                }
-              },
               "mesoProfile": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -335,6 +362,21 @@
                 },
                 "to": {
                   "model": "MicroProfile",
+                  "namespace": "public"
+                }
+              },
+              "surveys": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "Survey",
                   "namespace": "public"
                 }
               }
@@ -574,100 +616,6 @@
               "table": "MacroProfile"
             }
           },
-          "MarketingGoal": {
-            "fields": {
-              "companyId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "deadline": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "metric": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "target": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "company": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "companyId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Company",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "companyId": {
-                  "column": "companyId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "deadline": {
-                  "column": "deadline"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "metric": {
-                  "column": "metric"
-                },
-                "target": {
-                  "column": "target"
-                }
-              },
-              "namespaceId": "public",
-              "table": "MarketingGoal"
-            }
-          },
           "MesoProfile": {
             "fields": {
               "buyerPower": {
@@ -883,6 +831,327 @@
               "namespaceId": "public",
               "table": "MicroProfile"
             }
+          },
+          "Survey": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SurveyStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "questions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "surveyId"
+                  ]
+                },
+                "to": {
+                  "model": "SurveyQuestion",
+                  "namespace": "public"
+                }
+              },
+              "responses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "surveyId"
+                  ]
+                },
+                "to": {
+                  "model": "SurveyResponse",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "title": {
+                  "column": "title"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Survey"
+            }
+          },
+          "SurveyQuestion": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "options": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "prompt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "surveyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SurveyQuestionType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "survey": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "surveyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Survey",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "options": {
+                  "column": "options"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "prompt": {
+                  "column": "prompt"
+                },
+                "surveyId": {
+                  "column": "surveyId"
+                },
+                "type": {
+                  "column": "type"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SurveyQuestion"
+            }
+          },
+          "SurveyResponse": {
+            "fields": {
+              "answers": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "surveyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "survey": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "surveyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Survey",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "answers": {
+                  "column": "answers"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "surveyId": {
+                  "column": "surveyId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SurveyResponse"
+            }
           }
         }
       }
@@ -1014,6 +1283,14 @@
                   "name": "Campaign_companyId_idx_33acc5ed",
                   "prefix": "Campaign_companyId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "Campaign_createdAt_idx_9575dbd7",
+                  "prefix": "Campaign_createdAt_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1054,7 +1331,22 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "Company_createdAt_idx_9575dbd7",
+                  "prefix": "Company_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "expression": "(true)",
+                  "name": "Company_singleton_b1b018ae",
+                  "prefix": "Company_singleton",
+                  "unique": true
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1144,6 +1436,14 @@
                   "name": "Goal_companyId_idx_33acc5ed",
                   "prefix": "Goal_companyId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "Goal_createdAt_idx_9575dbd7",
+                  "prefix": "Goal_createdAt_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1203,6 +1503,7 @@
                       "companyId"
                     ]
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "companyId"
@@ -1232,88 +1533,6 @@
                   ]
                 }
               ]
-            },
-            "MarketingGoal": {
-              "columns": {
-                "companyId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "deadline": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "metric": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "target": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "MarketingGoal_companyId_idx_33acc5ed"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "companyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MarketingGoal"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Company"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "companyId"
-                  ],
-                  "name": "MarketingGoal_companyId_idx_33acc5ed",
-                  "prefix": "MarketingGoal_companyId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
             },
             "MesoProfile": {
               "columns": {
@@ -1360,6 +1579,7 @@
                       "companyId"
                     ]
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "companyId"
@@ -1445,6 +1665,7 @@
                       "companyId"
                     ]
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "companyId"
@@ -1474,6 +1695,295 @@
                   ]
                 }
               ]
+            },
+            "Survey": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ACTIVE', 'INACTIVE')",
+                  "name": "Survey_status_check_ee520df2",
+                  "prefix": "Survey_status_check"
+                }
+              ],
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SurveyStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Survey_companyId_idx_33acc5ed"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Survey"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "Survey_companyId_idx_33acc5ed",
+                  "prefix": "Survey_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "Survey_createdAt_idx_9575dbd7",
+                  "prefix": "Survey_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "SurveyQuestion": {
+              "checks": [
+                {
+                  "expression": "array_position(\"options\", NULL) IS NULL",
+                  "name": "SurveyQuestion_options_elem_not_null_cd282aaa",
+                  "prefix": "SurveyQuestion_options_elem_not_null"
+                },
+                {
+                  "expression": "\"type\" IN ('TEXT', 'MULTIPLE_CHOICE', 'LIKERT', 'SEMANTIC_DIFFERENTIAL')",
+                  "name": "SurveyQuestion_type_check_d6af7c3b",
+                  "prefix": "SurveyQuestion_type_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "options": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "prompt": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "surveyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SurveyQuestionType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SurveyQuestion_surveyId_idx_8e7b71d5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "surveyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SurveyQuestion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Survey"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "surveyId"
+                  ],
+                  "name": "SurveyQuestion_surveyId_idx_8e7b71d5",
+                  "prefix": "SurveyQuestion_surveyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "surveyId",
+                    "order"
+                  ]
+                }
+              ]
+            },
+            "SurveyResponse": {
+              "columns": {
+                "answers": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "surveyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SurveyResponse_surveyId_idx_8e7b71d5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "surveyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SurveyResponse"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Survey"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "surveyId"
+                  ],
+                  "name": "SurveyResponse_surveyId_idx_8e7b71d5",
+                  "prefix": "SurveyResponse_surveyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -1485,6 +1995,22 @@
                 "PAUSED",
                 "COMPLETED"
               ]
+            },
+            "SurveyQuestionType": {
+              "kind": "valueSet",
+              "values": [
+                "TEXT",
+                "MULTIPLE_CHOICE",
+                "LIKERT",
+                "SEMANTIC_DIFFERENTIAL"
+              ]
+            },
+            "SurveyStatus": {
+              "kind": "valueSet",
+              "values": [
+                "ACTIVE",
+                "INACTIVE"
+              ]
             }
           }
         },
@@ -1492,10 +2018,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e7f58943c8df5ef0a75280bbc9a52c184d62cf2a442fa086535804de5ce42297"
+    "storageHash": "fa3e509014d07508ebaedabdd3f1ec9387a18193dcc4e4212063404ad54cf943"
   },
   "execution": {
-    "executionHash": "7986e6876f0000e8ac05e80809008b79cc8676ecdc629f6ebf3dc462b6c36b72",
+    "executionHash": "6875315b10edb1cf982c17fe76af82930c35604109aff1ecfd01d72b694dda67",
     "mutations": {
       "defaults": [
         {
@@ -1548,17 +2074,6 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "MarketingGoal",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "cuid2",
-            "kind": "generator"
-          },
-          "ref": {
             "entry": "MesoProfile",
             "field": "id",
             "namespace": "public"
@@ -1571,6 +2086,39 @@
           },
           "ref": {
             "entry": "MicroProfile",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Survey",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "SurveyQuestion",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "SurveyResponse",
             "field": "id",
             "namespace": "public"
           }

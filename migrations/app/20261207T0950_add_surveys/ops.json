@@ -1,0 +1,449 @@
+[
+  {
+    "id": "table.Survey",
+    "label": "Create table \"Survey\"",
+    "summary": "Creates table \"Survey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Survey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Survey\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Survey\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Survey\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Survey\"",
+        "sql": "CREATE TABLE \"public\".\"Survey\" (\n  \"companyId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"expiresAt\" timestamptz(3),\n  \"id\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"title\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Survey_status_check_ee520df2\" CHECK (\"status\" IN ('ACTIVE', 'INACTIVE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Survey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Survey\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Survey\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SurveyQuestion",
+    "label": "Create table \"SurveyQuestion\"",
+    "summary": "Creates table \"SurveyQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SurveyQuestion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SurveyQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SurveyQuestion\"",
+        "sql": "CREATE TABLE \"public\".\"SurveyQuestion\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"options\" jsonb NOT NULL,\n  \"order\" int4 NOT NULL,\n  \"prompt\" text NOT NULL,\n  \"surveyId\" text NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SurveyQuestion_type_check_d6af7c3b\" CHECK (\"type\" IN ('TEXT', 'MULTIPLE_CHOICE', 'LIKERT', 'SEMANTIC_DIFFERENTIAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SurveyQuestion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyQuestion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SurveyQuestion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SurveyResponse",
+    "label": "Create table \"SurveyResponse\"",
+    "summary": "Creates table \"SurveyResponse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SurveyResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SurveyResponse\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyResponse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SurveyResponse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SurveyResponse\"",
+        "sql": "CREATE TABLE \"public\".\"SurveyResponse\" (\n  \"answers\" jsonb NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"surveyId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SurveyResponse\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyResponse\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SurveyResponse\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Survey.Survey_companyId_idx_33acc5ed",
+    "label": "Create index \"Survey_companyId_idx_33acc5ed\" on \"Survey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Survey_companyId_idx_33acc5ed",
+        "table": "Survey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Survey_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Survey_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Survey_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Survey_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"Survey_companyId_idx_33acc5ed\" ON \"public\".\"Survey\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Survey_companyId_idx_33acc5ed\" exists on \"Survey\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Survey_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"public\".\"Survey\"",
+          "btree",
+          "[\"companyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SurveyQuestion.SurveyQuestion_surveyId_idx_8e7b71d5",
+    "label": "Create index \"SurveyQuestion_surveyId_idx_8e7b71d5\" on \"SurveyQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SurveyQuestion_surveyId_idx_8e7b71d5",
+        "table": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SurveyQuestion_surveyId_idx_8e7b71d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyQuestion_surveyId_idx_8e7b71d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SurveyQuestion_surveyId_idx_8e7b71d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SurveyQuestion_surveyId_idx_8e7b71d5\"",
+        "sql": "CREATE INDEX \"SurveyQuestion_surveyId_idx_8e7b71d5\" ON \"public\".\"SurveyQuestion\" (\"surveyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SurveyQuestion_surveyId_idx_8e7b71d5\" exists on \"SurveyQuestion\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyQuestion_surveyId_idx_8e7b71d5\"",
+          "i",
+          "I",
+          "\"public\".\"SurveyQuestion\"",
+          "btree",
+          "[\"surveyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SurveyResponse.SurveyResponse_surveyId_idx_8e7b71d5",
+    "label": "Create index \"SurveyResponse_surveyId_idx_8e7b71d5\" on \"SurveyResponse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SurveyResponse_surveyId_idx_8e7b71d5",
+        "table": "SurveyResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SurveyResponse_surveyId_idx_8e7b71d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyResponse_surveyId_idx_8e7b71d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SurveyResponse_surveyId_idx_8e7b71d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SurveyResponse_surveyId_idx_8e7b71d5\"",
+        "sql": "CREATE INDEX \"SurveyResponse_surveyId_idx_8e7b71d5\" ON \"public\".\"SurveyResponse\" (\"surveyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SurveyResponse_surveyId_idx_8e7b71d5\" exists on \"SurveyResponse\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SurveyResponse_surveyId_idx_8e7b71d5\"",
+          "i",
+          "I",
+          "\"public\".\"SurveyResponse\"",
+          "btree",
+          "[\"surveyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Survey.Survey_companyId_fkey",
+    "label": "Add foreign key \"Survey_companyId_fkey\" on \"Survey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Survey_companyId_fkey",
+        "table": "Survey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Survey_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Survey_companyId_fkey",
+          "public",
+          "\"public\".\"Survey\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Survey_companyId_fkey\" on \"Survey\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Survey_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Survey\"\nADD CONSTRAINT \"Survey_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"Company\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Survey_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Survey_companyId_fkey",
+          "public",
+          "\"public\".\"Survey\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"Company\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SurveyQuestion.SurveyQuestion_surveyId_fkey",
+    "label": "Add foreign key \"SurveyQuestion_surveyId_fkey\" on \"SurveyQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SurveyQuestion_surveyId_fkey",
+        "table": "SurveyQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SurveyQuestion_surveyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SurveyQuestion_surveyId_fkey",
+          "public",
+          "\"public\".\"SurveyQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SurveyQuestion_surveyId_fkey\" on \"SurveyQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SurveyQuestion_surveyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SurveyQuestion\"\nADD CONSTRAINT \"SurveyQuestion_surveyId_fkey\"\nFOREIGN KEY (\"surveyId\")\nREFERENCES \"public\".\"Survey\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SurveyQuestion_surveyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SurveyQuestion_surveyId_fkey",
+          "public",
+          "\"public\".\"SurveyQuestion\"",
+          "f",
+          "[\"surveyId\"]",
+          "\"public\".\"Survey\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SurveyResponse.SurveyResponse_surveyId_fkey",
+    "label": "Add foreign key \"SurveyResponse_surveyId_fkey\" on \"SurveyResponse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SurveyResponse_surveyId_fkey",
+        "table": "SurveyResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SurveyResponse_surveyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SurveyResponse_surveyId_fkey",
+          "public",
+          "\"public\".\"SurveyResponse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SurveyResponse_surveyId_fkey\" on \"SurveyResponse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SurveyResponse_surveyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SurveyResponse\"\nADD CONSTRAINT \"SurveyResponse_surveyId_fkey\"\nFOREIGN KEY (\"surveyId\")\nREFERENCES \"public\".\"Survey\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SurveyResponse_surveyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SurveyResponse_surveyId_fkey",
+          "public",
+          "\"public\".\"SurveyResponse\"",
+          "f",
+          "[\"surveyId\"]",
+          "\"public\".\"Survey\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

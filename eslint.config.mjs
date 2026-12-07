@@ -12,6 +12,14 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Prisma skill copies, not application source.
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
+    // Generated contract artefacts. contract emit rewrites these.
+    "migrations/snapshots/**",
+    "prisma/schema.d.ts",
   ]),
 ]);
 

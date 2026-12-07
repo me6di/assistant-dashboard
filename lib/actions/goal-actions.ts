@@ -5,6 +5,9 @@ import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
+import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
+import { getCurrentCompany } from "@/lib/company";
+import { formatUtcDate, parseUtcDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import {
   initialGoalSchema,
@@ -12,12 +15,15 @@ import {
   type SavedGoal,
   type SmartGoal,
 } from "@/lib/goal-schema";
+import { logServerError } from "@/lib/server-log";
 
 export type { SavedGoal, SmartGoal };
 
-export type ShapeGoalResult =
-  | { ok: true; goal: SmartGoal; saved: boolean; notice: string | null }
-  | { ok: false; message: string };
+export type ShapeGoalResult = ActionResult<{
+  goal: SmartGoal;
+  saved: boolean;
+  notice: string | null;
+}>;
 
 const systemPrompt = `شما برنامه‌ریز ارشد بازاریابی هستید.
 ورودی مدیر یک «هدف اولیه و خام بازاریابی» است. آن را به یک هدف SMART تبدیل کنید:
@@ -36,27 +42,26 @@ const systemPrompt = `شما برنامه‌ریز ارشد بازاریابی �
 - اگر ورودی ناقص است، فرض معقول بازاریابی را داخل smartGoal شفاف کنید.
 - فقط فیلدهای خواسته‌شده را برگردانید.`;
 
-function isoDate(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}
-
-function formatTargetValue(value: unknown): string {
-  return String(value);
-}
-
 export async function getGoals(): Promise<SavedGoal[]> {
   await connection();
 
-  const rows = await db.orm.public.Goal.orderBy((row) =>
-    row.createdAt.desc(),
-  ).all();
+  const rows = await db.orm.public.Goal.select(
+    "id",
+    "smartGoal",
+    "metric",
+    "targetValue",
+    "deadline",
+    "createdAt",
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .all();
 
   return rows.map((row) => ({
     id: row.id,
     smartGoal: row.smartGoal,
     metric: row.metric,
-    targetValue: formatTargetValue(row.targetValue),
-    deadline: isoDate(row.deadline),
+    targetValue: row.targetValue,
+    deadline: formatUtcDate(row.deadline),
     createdAt: row.createdAt.toISOString(),
   }));
 }
@@ -66,17 +71,11 @@ export async function shapeRawMarketingGoal(
 ): Promise<ShapeGoalResult> {
   const parsed = initialGoalSchema.safeParse({ prompt });
   if (!parsed.success) {
-    return {
-      ok: false,
-      message: parsed.error.issues[0]?.message ?? "هدف اولیه معتبر نیست.",
-    };
+    return actionFail(parsed.error.issues[0]?.message ?? "هدف اولیه معتبر نیست.");
   }
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return {
-      ok: false,
-      message: "کلید GOOGLE_GENERATIVE_AI_API_KEY در محیط سرور تنظیم نشده است.",
-    };
+    return actionFail("کلید GOOGLE_GENERATIVE_AI_API_KEY در محیط سرور تنظیم نشده است.");
   }
 
   let goal: SmartGoal;
@@ -91,33 +90,22 @@ export async function shapeRawMarketingGoal(
     });
     goal = result.object;
   } catch (error) {
-    console.error(
-      error instanceof Error ? error.message : "shapeRawMarketingGoal failed",
-    );
-    return { ok: false, message: "تبدیل هدف به ساختار SMART انجام نشد." };
+    return actionFail(logServerError(error, "تبدیل هدف به ساختار SMART انجام نشد."));
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(goal.deadline)) {
-    return { ok: false, message: "مهلت تولیدشده معتبر نیست." };
-  }
-
-  const deadline = new Date(`${goal.deadline}T00:00:00.000Z`);
-  if (Number.isNaN(deadline.getTime())) {
-    return { ok: false, message: "مهلت تولیدشده معتبر نیست." };
+  const deadline = parseUtcDate(goal.deadline);
+  if (!deadline) {
+    return actionFail("مهلت تولیدشده معتبر نیست.");
   }
 
   try {
-    const company = await db.orm.public.Company.orderBy((row) =>
-      row.createdAt.asc(),
-    ).first();
+    const company = await getCurrentCompany();
     if (!company) {
-      return {
-        ok: true,
+      return actionOk({
         goal,
         saved: false,
-        notice:
-          "هدف ساخته شد، ولی چون پروفایل شرکت ذخیره نشده در پایگاه داده نماند.",
-      };
+        notice: "هدف ساخته شد، ولی چون پروفایل شرکت ذخیره نشده در پایگاه داده نماند.",
+      });
     }
 
     await db.orm.public.Goal.create({
@@ -127,17 +115,14 @@ export async function shapeRawMarketingGoal(
       targetValue: String(goal.targetValue),
       deadline,
     });
+    revalidatePath("/marketing-goals");
+    revalidatePath("/");
+    return actionOk({ goal, saved: true, notice: null });
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "save goal failed");
-    return {
-      ok: true,
+    return actionOk({
       goal,
       saved: false,
-      notice: "هدف ساخته شد، ولی ذخیره در پایگاه داده انجام نشد.",
-    };
+      notice: logServerError(error, "هدف ساخته شد، ولی ذخیره در پایگاه داده انجام نشد."),
+    });
   }
-
-  revalidatePath("/marketing-goals");
-  revalidatePath("/");
-  return { ok: true, goal, saved: true, notice: null };
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AreaChart, BarChart, Card, Grid, Metric, Text, Title } from "@tremor/react";
+
+import { useClientReady } from "@/hooks/use-client-ready";
 
 const revenue = [
   { month: "فروردین", درآمد: 42, هزینه: 28 },
@@ -21,14 +22,8 @@ const channels = [
 
 const millions = (value: number) => `${value.toLocaleString("fa-IR")} میلیون`;
 
-function useMounted() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted;
-}
-
 export function OverviewCharts() {
-  const chartsReady = useMounted();
+  const chartsReady = useClientReady();
   return (
     <div className="flex flex-col gap-4">
       <div>

@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-const text = z.string();
+const nameText = (required: string, tooLong: string) =>
+  z.string().trim().min(1, required).max(160, tooLong);
+
+const noteText = z
+  .string()
+  .trim()
+  .max(2000, "این متن نباید بیشتر از ۲۰۰۰ نویسه باشد.");
 
 const score = z
   .number()
@@ -9,26 +15,29 @@ const score = z
   .max(5, "حداکثر امتیاز ۵ است.");
 
 export const companyProfileSchema = z.object({
-  name: z.string().trim().min(1, "نام کسب‌وکار را وارد کنید."),
-  industry: z.string().trim().min(1, "صنعت را وارد کنید."),
-  political: text,
-  economic: text,
-  social: text,
-  technological: text,
-  environmental: text,
-  legal: text,
+  name: nameText(
+    "نام کسب‌وکار را وارد کنید.",
+    "نام کسب‌وکار نباید بیشتر از ۱۶۰ نویسه باشد.",
+  ),
+  industry: nameText("صنعت را وارد کنید.", "صنعت نباید بیشتر از ۱۶۰ نویسه باشد."),
+  political: noteText,
+  economic: noteText,
+  social: noteText,
+  technological: noteText,
+  environmental: noteText,
+  legal: noteText,
   rivalry: score,
   newEntrantsThreat: score,
   substitutesThreat: score,
   buyerPower: score,
   supplierPower: score,
-  product: text,
-  price: text,
-  place: text,
-  promotion: text,
-  people: text,
-  process: text,
-  physicalEvidence: text,
+  product: noteText,
+  price: noteText,
+  place: noteText,
+  promotion: noteText,
+  people: noteText,
+  process: noteText,
+  physicalEvidence: noteText,
 });
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;

@@ -9,9 +9,12 @@ model Company {
   macroProfile   MacroProfile?
   mesoProfile    MesoProfile?
   microProfile   MicroProfile?
-  marketingGoals MarketingGoal[]
   campaigns      Campaign[]
   goals          Goal[]
+  surveys        Survey[]
+
+  @@index([createdAt])
+  @@index(expression: sql`(true)`, unique: true, name: "Company_singleton")
 }
 
 enum CampaignStatus {
@@ -35,6 +38,8 @@ model Campaign {
   promotionalTools String[]
 
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Goal {
@@ -48,24 +53,14 @@ model Goal {
   deadline    DateTime
 
   createdAt DateTime @default(now())
-}
 
-model MarketingGoal {
-  id        String  @id @onCreate(cuid(2))
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-
-  target   String
-  metric   String
-  deadline DateTime
-
-  createdAt DateTime @default(now())
+  @@index([createdAt])
 }
 
 model MacroProfile {
   id        String  @id @onCreate(cuid(2))
   companyId String  @unique
-  company   Company @relation(fields: [companyId], references: [id])
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   political     String?
   economic      String?
@@ -78,7 +73,7 @@ model MacroProfile {
 model MesoProfile {
   id        String  @id @onCreate(cuid(2))
   companyId String  @unique
-  company   Company @relation(fields: [companyId], references: [id])
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   rivalry           Int
   newEntrantsThreat Int
@@ -90,7 +85,7 @@ model MesoProfile {
 model MicroProfile {
   id        String  @id @onCreate(cuid(2))
   companyId String  @unique
-  company   Company @relation(fields: [companyId], references: [id])
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   product          String?
   price            String?
@@ -99,4 +94,59 @@ model MicroProfile {
   people           String?
   process          String?
   physicalEvidence String?
+}
+
+enum SurveyStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SurveyQuestionType {
+  TEXT
+  MULTIPLE_CHOICE
+  LIKERT
+  SEMANTIC_DIFFERENTIAL
+}
+
+model Survey {
+  id        String  @id @onCreate(cuid(2))
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  status      SurveyStatus
+  expiresAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  questions SurveyQuestion[]
+  responses SurveyResponse[]
+
+  @@index([createdAt])
+}
+
+model SurveyQuestion {
+  id       String @id @onCreate(cuid(2))
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  prompt  String
+  type    SurveyQuestionType
+  options String[]
+  order   Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([surveyId, order])
+}
+
+model SurveyResponse {
+  id       String @id @onCreate(cuid(2))
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  answers Json(storage: jsonb)
+
+  createdAt DateTime @default(now())
 }

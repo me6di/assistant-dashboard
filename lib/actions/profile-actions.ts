@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
+import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
+import { getCurrentCompanyWithProfiles, upsertCurrentCompany } from "@/lib/company";
 import { db } from "@/lib/db";
+import { logServerError } from "@/lib/server-log";
 import {
   companyProfileSchema,
   type BusinessProfile,
@@ -15,7 +18,7 @@ import {
 
 export type { BusinessProfile, CompanyProfileInput, MarketingMixInput, PestelInput, PorterInput };
 
-export type SaveProfileResult = { ok: true } | { ok: false; message: string };
+export type SaveProfileResult = ActionResult;
 
 function optionalText(value: string): string | null {
   const trimmed = value.trim();
@@ -29,11 +32,7 @@ function text(value: string | null): string {
 export async function getBusinessProfile(): Promise<BusinessProfile | null> {
   await connection();
 
-  const company = await db.orm.public.Company.include("macroProfile", (profile) => profile)
-    .include("mesoProfile", (profile) => profile)
-    .include("microProfile", (profile) => profile)
-    .orderBy((row) => row.createdAt.asc())
-    .first();
+  const company = await getCurrentCompanyWithProfiles();
 
   if (!company) return null;
 
@@ -81,7 +80,7 @@ export async function getBusinessProfile(): Promise<BusinessProfile | null> {
 export async function saveCompanyProfile(input: CompanyProfileInput): Promise<SaveProfileResult> {
   const parsed = companyProfileSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "اطلاعات فرم معتبر نیست." };
+    return actionFail(parsed.error.issues[0]?.message ?? "اطلاعات فرم معتبر نیست.");
   }
 
   const data = parsed.data;
@@ -112,54 +111,31 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
 
   try {
     await db.transaction(async (tx) => {
-      const current = await tx.orm.public.Company.orderBy((row) => row.createdAt.asc()).first();
-      const company = current
-        ? await tx.orm.public.Company.where({ id: current.id }).update({
-            name: data.name,
-            industry: data.industry,
-          })
-        : await tx.orm.public.Company.create({
-            name: data.name,
-            industry: data.industry,
-          });
+      const company = await upsertCurrentCompany(tx, {
+        name: data.name,
+        industry: data.industry,
+      });
 
-      if (!company) {
-        throw new Error("Company row was not saved.");
-      }
-
-      const existingMacro = await tx.orm.public.MacroProfile.where({
-        companyId: company.id,
-      }).first();
-      if (existingMacro) {
-        await tx.orm.public.MacroProfile.where({ companyId: company.id }).update(macro);
-      } else {
-        await tx.orm.public.MacroProfile.create({ companyId: company.id, ...macro });
-      }
-
-      const existingMeso = await tx.orm.public.MesoProfile.where({
-        companyId: company.id,
-      }).first();
-      if (existingMeso) {
-        await tx.orm.public.MesoProfile.where({ companyId: company.id }).update(meso);
-      } else {
-        await tx.orm.public.MesoProfile.create({ companyId: company.id, ...meso });
-      }
-
-      const existingMicro = await tx.orm.public.MicroProfile.where({
-        companyId: company.id,
-      }).first();
-      if (existingMicro) {
-        await tx.orm.public.MicroProfile.where({ companyId: company.id }).update(micro);
-      } else {
-        await tx.orm.public.MicroProfile.create({ companyId: company.id, ...micro });
-      }
+      await tx.orm.public.MacroProfile.select("id").upsert({
+        create: { companyId: company.id, ...macro },
+        update: macro,
+        conflictOn: { companyId: company.id },
+      });
+      await tx.orm.public.MesoProfile.select("id").upsert({
+        create: { companyId: company.id, ...meso },
+        update: meso,
+        conflictOn: { companyId: company.id },
+      });
+      await tx.orm.public.MicroProfile.select("id").upsert({
+        create: { companyId: company.id, ...micro },
+        update: micro,
+        conflictOn: { companyId: company.id },
+      });
     });
+    revalidatePath("/profile");
+    revalidatePath("/profile/edit");
+    return actionOk();
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "saveCompanyProfile failed");
-    return { ok: false, message: "ذخیره در پایگاه داده انجام نشد." };
+    return actionFail(logServerError(error, "ذخیره در پایگاه داده انجام نشد."));
   }
-
-  revalidatePath("/profile");
-  revalidatePath("/profile/edit");
-  return { ok: true };
 }

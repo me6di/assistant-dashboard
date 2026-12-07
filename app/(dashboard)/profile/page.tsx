@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
 import { getBusinessProfile, type BusinessProfile } from "@/lib/actions/profile-actions";
@@ -112,15 +111,7 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
   );
 }
 
-async function ProfileContent() {
+export default async function ProfilePage() {
   const profile = await getBusinessProfile();
   return <ProfileView profile={profile} />;
-}
-
-export default function ProfilePage() {
-  return (
-    <Suspense fallback={<p className="text-sm text-zinc-500">در حال بارگذاری پروفایل…</p>}>
-      <ProfileContent />
-    </Suspense>
-  );
 }

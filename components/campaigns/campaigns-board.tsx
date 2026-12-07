@@ -1,7 +1,8 @@
 "use client";
 
 import { CampaignDialog } from "@/components/campaigns/campaign-dialog";
-import { DataTable } from "@/components/campaigns/data-table";
+import { campaignColumns } from "@/components/campaigns/columns";
+import { DataTable } from "@/components/ui/data-table";
 import type { SavedCampaign } from "@/lib/campaign-schema";
 
 export function CampaignsBoard({ campaigns }: { campaigns: SavedCampaign[] }) {
@@ -10,7 +11,7 @@ export function CampaignsBoard({ campaigns }: { campaigns: SavedCampaign[] }) {
       <div className="flex justify-start">
         <CampaignDialog />
       </div>
-      <DataTable data={campaigns} />
+      <DataTable columns={campaignColumns} data={campaigns} emptyMessage="هنوز کمپینی ثبت نشده است." />
     </div>
   );
 }

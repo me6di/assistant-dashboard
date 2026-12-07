@@ -2,8 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
+
+import { useServerAction } from "@/hooks/use-server-action";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -107,8 +109,7 @@ const mixFields: {
 export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("macro");
-  const [formError, setFormError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { pending, error: formError, run } = useServerAction();
   const form = useForm<CompanyProfileInput>({
     resolver: zodResolver(companyProfileSchema),
     defaultValues: profileToForm(profile),
@@ -138,15 +139,12 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
   }
 
   function onSubmit(values: CompanyProfileInput) {
-    setFormError(null);
-    startTransition(async () => {
-      const result = await saveCompanyProfile(values);
-      if (!result.ok) {
-        setFormError(result.message);
-        return;
-      }
-      router.push("/profile");
-    });
+    run(
+      () => saveCompanyProfile(values),
+      () => {
+        router.push("/profile");
+      },
+    );
   }
 
   return (
