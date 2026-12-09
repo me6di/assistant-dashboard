@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fa3e509014d07508ebaedabdd3f1ec9387a18193dcc4e4212063404ad54cf943'>;
+  StorageHashBase<'30efc376d8e2e2ab963ffa2b1155d0cb524a72cfaea8e286c188673b9c693e13'>;
 export type ExecutionHash =
-  ExecutionHashBase<'6875315b10edb1cf982c17fe76af82930c35604109aff1ecfd01d72b694dda67'>;
+  ExecutionHashBase<'c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -349,11 +349,15 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_Campaign = {
+    actualRevenue: FieldOutputTypes['public']['Campaign']['actualRevenue'];
+    actualSpend: FieldOutputTypes['public']['Campaign']['actualSpend'];
     budget: FieldOutputTypes['public']['Campaign']['budget'];
     companyId: FieldOutputTypes['public']['Campaign']['companyId'];
+    conversionsCount: FieldOutputTypes['public']['Campaign']['conversionsCount'];
     createdAt: FieldOutputTypes['public']['Campaign']['createdAt'];
     endDate: FieldOutputTypes['public']['Campaign']['endDate'];
     id: FieldOutputTypes['public']['Campaign']['id'];
+    leadsCount: FieldOutputTypes['public']['Campaign']['leadsCount'];
     name: FieldOutputTypes['public']['Campaign']['name'];
     promotionalTools: FieldOutputTypes['public']['Campaign']['promotionalTools'];
     startDate: FieldOutputTypes['public']['Campaign']['startDate'];
@@ -368,13 +372,35 @@ export namespace Models {
     industry: FieldOutputTypes['public']['Company']['industry'];
     name: FieldOutputTypes['public']['Company']['name'];
     campaigns: public_Campaign[];
+    feasibilityStudies: public_FeasibilityStudy[];
     goals: public_Goal[];
     macroProfile: public_MacroProfile | null;
     mesoProfile: public_MesoProfile | null;
     microProfile: public_MicroProfile | null;
     surveys: public_Survey[];
     readonly [RelationKeys]?:
-      'campaigns' | 'goals' | 'macroProfile' | 'mesoProfile' | 'microProfile' | 'surveys';
+      | 'campaigns'
+      | 'feasibilityStudies'
+      | 'goals'
+      | 'macroProfile'
+      | 'mesoProfile'
+      | 'microProfile'
+      | 'surveys';
+  };
+  export type public_FeasibilityStudy = {
+    companyId: FieldOutputTypes['public']['FeasibilityStudy']['companyId'];
+    createdAt: FieldOutputTypes['public']['FeasibilityStudy']['createdAt'];
+    description: FieldOutputTypes['public']['FeasibilityStudy']['description'];
+    expectedMonthlyUnits: FieldOutputTypes['public']['FeasibilityStudy']['expectedMonthlyUnits'];
+    fixedCosts: FieldOutputTypes['public']['FeasibilityStudy']['fixedCosts'];
+    id: FieldOutputTypes['public']['FeasibilityStudy']['id'];
+    initialInvestment: FieldOutputTypes['public']['FeasibilityStudy']['initialInvestment'];
+    sellingPricePerUnit: FieldOutputTypes['public']['FeasibilityStudy']['sellingPricePerUnit'];
+    title: FieldOutputTypes['public']['FeasibilityStudy']['title'];
+    updatedAt: FieldOutputTypes['public']['FeasibilityStudy']['updatedAt'];
+    variableCostPerUnit: FieldOutputTypes['public']['FeasibilityStudy']['variableCostPerUnit'];
+    company: public_Company;
+    readonly [RelationKeys]?: 'company';
   };
   export type public_Goal = {
     companyId: FieldOutputTypes['public']['Goal']['companyId'];
@@ -461,6 +487,7 @@ export declare const models: {
   public: {
     Campaign: Models.public_Campaign;
     Company: Models.public_Company;
+    FeasibilityStudy: Models.public_FeasibilityStudy;
     Goal: Models.public_Goal;
     MacroProfile: Models.public_MacroProfile;
     MesoProfile: Models.public_MesoProfile;
@@ -491,6 +518,20 @@ type ContractBase = Omit<
           readonly table: {
             readonly Campaign: {
               columns: {
+                readonly actualRevenue: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly actualSpend: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly budget: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -502,6 +543,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conversionsCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -523,6 +570,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly leadsCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly name: {
@@ -634,6 +687,113 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly FeasibilityStudy: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expectedMonthlyUnits: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fixedCosts: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly initialInvestment: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly sellingPricePerUnit: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly variableCostPerUnit: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'FeasibilityStudy_companyId_idx_33acc5ed';
+                  readonly prefix: 'FeasibilityStudy_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FeasibilityStudy_createdAt_idx_9575dbd7';
+                  readonly prefix: 'FeasibilityStudy_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FeasibilityStudy';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Goal: {
               columns: {
@@ -1159,6 +1319,10 @@ type ContractBase = Omit<
   readonly roots: {
     readonly Campaign: { readonly namespace: 'public' & NamespaceId; readonly model: 'Campaign' };
     readonly Company: { readonly namespace: 'public' & NamespaceId; readonly model: 'Company' };
+    readonly FeasibilityStudy: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FeasibilityStudy';
+    };
     readonly Goal: { readonly namespace: 'public' & NamespaceId; readonly model: 'Goal' };
     readonly MacroProfile: {
       readonly namespace: 'public' & NamespaceId;
@@ -1188,6 +1352,22 @@ type ContractBase = Omit<
         readonly models: {
           readonly Campaign: {
             readonly fields: {
+              readonly actualRevenue: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly actualSpend: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
               readonly budget: {
                 readonly nullable: false;
                 readonly type: {
@@ -1199,6 +1379,10 @@ type ContractBase = Omit<
               readonly companyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly conversionsCount: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -1219,6 +1403,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly leadsCount: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -1264,11 +1452,15 @@ type ContractBase = Omit<
               readonly table: 'Campaign';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly actualRevenue: { readonly column: 'actualRevenue' };
+                readonly actualSpend: { readonly column: 'actualSpend' };
                 readonly budget: { readonly column: 'budget' };
                 readonly companyId: { readonly column: 'companyId' };
+                readonly conversionsCount: { readonly column: 'conversionsCount' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly endDate: { readonly column: 'endDate' };
                 readonly id: { readonly column: 'id' };
+                readonly leadsCount: { readonly column: 'leadsCount' };
                 readonly name: { readonly column: 'name' };
                 readonly promotionalTools: { readonly column: 'promotionalTools' };
                 readonly startDate: { readonly column: 'startDate' };
@@ -1305,6 +1497,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Campaign';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly feasibilityStudies: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FeasibilityStudy';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1376,6 +1579,109 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly industry: { readonly column: 'industry' };
                 readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly FeasibilityStudy: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expectedMonthlyUnits: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fixedCosts: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly initialInvestment: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly sellingPricePerUnit: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly variableCostPerUnit: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FeasibilityStudy';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly expectedMonthlyUnits: { readonly column: 'expectedMonthlyUnits' };
+                readonly fixedCosts: { readonly column: 'fixedCosts' };
+                readonly id: { readonly column: 'id' };
+                readonly initialInvestment: { readonly column: 'initialInvestment' };
+                readonly sellingPricePerUnit: { readonly column: 'sellingPricePerUnit' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly variableCostPerUnit: { readonly column: 'variableCostPerUnit' };
               };
             };
           };
@@ -1941,6 +2247,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Company';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'FeasibilityStudy';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'FeasibilityStudy';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

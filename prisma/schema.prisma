@@ -6,12 +6,13 @@ model Company {
   industry  String
   createdAt DateTime @default(now())
 
-  macroProfile   MacroProfile?
-  mesoProfile    MesoProfile?
-  microProfile   MicroProfile?
-  campaigns      Campaign[]
-  goals          Goal[]
-  surveys        Survey[]
+  macroProfile       MacroProfile?
+  mesoProfile        MesoProfile?
+  microProfile       MicroProfile?
+  campaigns          Campaign[]
+  goals              Goal[]
+  surveys            Survey[]
+  feasibilityStudies FeasibilityStudy[]
 
   @@index([createdAt])
   @@index(expression: sql`(true)`, unique: true, name: "Company_singleton")
@@ -37,7 +38,31 @@ model Campaign {
   status           CampaignStatus
   promotionalTools String[]
 
+  actualSpend       Decimal(precision: 14, scale: 2)?
+  actualRevenue     Decimal(precision: 14, scale: 2)?
+  leadsCount        Int?
+  conversionsCount  Int?
+
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model FeasibilityStudy {
+  id        String  @id @onCreate(cuid(2))
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  title                String
+  description          String?
+  fixedCosts           Decimal(precision: 14, scale: 2)
+  variableCostPerUnit  Decimal(precision: 14, scale: 2)
+  sellingPricePerUnit  Decimal(precision: 14, scale: 2)
+  expectedMonthlyUnits Int
+  initialInvestment    Decimal(precision: 14, scale: 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
 
   @@index([createdAt])
 }

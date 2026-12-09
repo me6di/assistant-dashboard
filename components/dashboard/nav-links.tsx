@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BanknotesIcon,
   ChartBarIcon,
   ClipboardDocumentListIcon,
   FlagIcon,
@@ -14,6 +15,7 @@ const links = [
   { href: "/profile/edit", label: "ویرایش پروفایل", icon: PencilSquareIcon },
   { href: "/marketing-goals", label: "اهداف بازاریابی", icon: FlagIcon },
   { href: "/campaigns", label: "کمپین‌ها", icon: MegaphoneIcon },
+  { href: "/finance", label: "مالی و امکان‌سنجی", icon: BanknotesIcon },
   { href: "/surveys", label: "نظرسنجی‌ها", icon: ClipboardDocumentListIcon },
 ];
 

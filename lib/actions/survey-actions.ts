@@ -1,11 +1,11 @@
 "use server";
 
-import { google } from "@ai-sdk/google";
 import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
 import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
+import { getGeminiModel } from "@/lib/ai";
 import { getCurrentCompany } from "@/lib/company";
 import { parseRecordId, recordIdSchema } from "@/lib/ids";
 import { formatUtcDateOrNull, formatUtcTimestamp, isUtcCalendarBeforeToday } from "@/lib/dates";
@@ -467,7 +467,7 @@ export async function analyzeSurveyResponses(
     }
 
     const result = await generateObject({
-      model: google("gemini-3.8-flash"),
+      model: getGeminiModel(),
       schema: surveyInsightSchema,
       schemaName: "SurveyInsights",
       schemaDescription: "تحلیل فارسی پاسخ‌های پرسشنامه",

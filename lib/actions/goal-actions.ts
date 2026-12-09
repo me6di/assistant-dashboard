@@ -1,11 +1,11 @@
 "use server";
 
-import { google } from "@ai-sdk/google";
 import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
 import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
+import { getGeminiModel } from "@/lib/ai";
 import { getCurrentCompany } from "@/lib/company";
 import { formatUtcDate, parseUtcDate } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -81,7 +81,7 @@ export async function shapeRawMarketingGoal(
   let goal: SmartGoal;
   try {
     const result = await generateObject({
-      model: google("gemini-2.0-flash"),
+      model: getGeminiModel(),
       schema: smartGoalSchema,
       schemaName: "SmartMarketingGoal",
       schemaDescription: "هدف بازاریابی ساخت‌یافته با فیلدهای SMART",
