@@ -87,6 +87,7 @@ export type SavedSurvey = {
   status: SurveyStatus;
   expiresAt: string | null;
   questionCount: number;
+  responseCount: number;
   createdAt: string;
 };
 
@@ -267,3 +268,175 @@ export const publicSurveyFormSchema = (questions: SavedSurveyQuestion[]) =>
     });
 
 export type PublicSurveyFormValues = z.infer<ReturnType<typeof publicSurveyFormSchema>>;
+
+const storedResponseAnswersSchema = z.array(
+  z.object({
+    questionId: z.string(),
+    value: z.string(),
+  }),
+);
+
+export type SurveyChoiceOptionStat = {
+  label: string;
+  count: number;
+  percent: number;
+};
+
+export type SurveyChoiceResult = {
+  kind: "choice";
+  id: string;
+  prompt: string;
+  type: Exclude<SurveyQuestionType, "TEXT">;
+  mean: number | null;
+  scaleMax: number | null;
+  options: SurveyChoiceOptionStat[];
+};
+
+export type SurveyTextAnswer = {
+  value: string;
+  createdAt: string;
+};
+
+export type SurveyTextResult = {
+  kind: "text";
+  id: string;
+  prompt: string;
+  type: "TEXT";
+  answers: SurveyTextAnswer[];
+};
+
+export type SurveyQuestionResult = SurveyChoiceResult | SurveyTextResult;
+
+export type SurveyResultRow = {
+  createdAt: string;
+  values: Record<string, string>;
+};
+
+export type SurveyResultsView = {
+  survey: {
+    id: string;
+    title: string;
+    description: string | null;
+    status: SurveyStatus;
+    questionCount: number;
+    responseCount: number;
+    latestResponseAt: string | null;
+  };
+  questions: SurveyQuestionResult[];
+  rows: SurveyResultRow[];
+};
+
+function distributionPercents(counts: number[]): number[] {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (total === 0) return counts.map(() => 0);
+
+  const rounded = counts.map((count) => Math.round((count / total) * 1000) / 10);
+  const drift = Math.round((100 - rounded.reduce((sum, value) => sum + value, 0)) * 10) / 10;
+  if (drift !== 0) {
+    let largest = 0;
+    for (let index = 1; index < counts.length; index += 1) {
+      if (counts[index] > counts[largest]) largest = index;
+    }
+    if (counts[largest] > 0) {
+      rounded[largest] = Math.round((rounded[largest] + drift) * 10) / 10;
+    }
+  }
+  return rounded;
+}
+
+export function aggregateSurveyResults(
+  questions: SavedSurveyQuestion[],
+  responses: { createdAt: string; answers: unknown }[],
+): Pick<SurveyResultsView, "questions" | "rows"> {
+  const choiceCounts = new Map<string, Map<string, number>>();
+  const textAnswers = new Map<string, SurveyTextAnswer[]>();
+  for (const question of questions) {
+    if (question.type === "TEXT") textAnswers.set(question.id, []);
+    else choiceCounts.set(question.id, new Map());
+  }
+
+  const rows: SurveyResultRow[] = responses.map((response) => {
+    const parsed = storedResponseAnswersSchema.safeParse(response.answers);
+    const values: Record<string, string> = {};
+    if (!parsed.success) return { createdAt: response.createdAt, values };
+
+    for (const answer of parsed.data) {
+      if (values[answer.questionId] !== undefined) continue;
+      values[answer.questionId] = answer.value;
+      const counts = choiceCounts.get(answer.questionId);
+      if (counts) counts.set(answer.value, (counts.get(answer.value) ?? 0) + 1);
+      textAnswers.get(answer.questionId)?.push({
+        value: answer.value,
+        createdAt: response.createdAt,
+      });
+    }
+    return { createdAt: response.createdAt, values };
+  });
+
+  return {
+    rows,
+    questions: questions.map((question) => {
+      if (question.type === "TEXT") {
+        return {
+          kind: "text",
+          id: question.id,
+          prompt: question.prompt,
+          type: "TEXT",
+          answers: textAnswers.get(question.id) ?? [],
+        };
+      }
+
+      const counts = choiceCounts.get(question.id) ?? new Map<string, number>();
+      const known = question.options.map((label) => counts.get(label) ?? 0);
+      const otherCount = [...counts.entries()]
+        .filter(([label]) => !question.options.includes(label))
+        .reduce((sum, [, count]) => sum + count, 0);
+      const labels = otherCount > 0 ? [...question.options, "سایر"] : [...question.options];
+      const rawCounts = otherCount > 0 ? [...known, otherCount] : known;
+      const percents = distributionPercents(rawCounts);
+      const scored = question.options.reduce(
+        (total, label, index) => {
+          const count = counts.get(label) ?? 0;
+          return { sum: total.sum + count * (index + 1), count: total.count + count };
+        },
+        { sum: 0, count: 0 },
+      );
+      const scaled = question.type === "LIKERT" || question.type === "SEMANTIC_DIFFERENTIAL";
+
+      return {
+        kind: "choice",
+        id: question.id,
+        prompt: question.prompt,
+        type: question.type,
+        mean: scaled && scored.count > 0 ? Math.round((scored.sum / scored.count) * 10) / 10 : null,
+        scaleMax: scaled ? question.options.length : null,
+        options: labels.map((label, index) => ({
+          label,
+          count: rawCounts[index] ?? 0,
+          percent: percents[index] ?? 0,
+        })),
+      };
+    }),
+  };
+}
+
+export const surveyInsightSchema = z.object({
+  executiveSummary: z.string().describe("خلاصه اجرایی کوتاه به فارسی، حداکثر چهار جمله"),
+  keyPainPoints: z
+    .array(z.string())
+    .min(1)
+    .max(6)
+    .describe("نقاط درد و چالش‌های اصلی مشتریان به فارسی"),
+  audiencePersonaSignals: z
+    .array(z.string())
+    .min(1)
+    .max(6)
+    .describe("نشانه‌های پرسونای واقعی مخاطب به فارسی"),
+  actionableRecommendations: z
+    .array(z.string())
+    .min(1)
+    .max(6)
+    .describe("پیشنهادهای عملیاتی قابل تبدیل به هدف SMART یا کمپین، به فارسی"),
+});
+
+export type SurveyInsight = z.infer<typeof surveyInsightSchema>;

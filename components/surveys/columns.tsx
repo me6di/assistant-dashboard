@@ -47,6 +47,13 @@ export const surveyColumns = helper.columns([
         >
           ساخت سوالات
         </Link>
+        <Link
+          href={`/surveys/${row.original.id}/results`}
+          className="inline-flex h-(--control-height) items-center gap-2 rounded-md border border-input bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
+        >
+          نتایج و تحلیل
+          <span className="tabular-nums">{row.original.responseCount}</span>
+        </Link>
         <CopyPublicLinkButton surveyId={row.original.id} />
       </div>
     ),

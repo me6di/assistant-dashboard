@@ -1,23 +1,28 @@
 "use server";
 
+import { google } from "@ai-sdk/google";
+import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 
 import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
 import { getCurrentCompany } from "@/lib/company";
 import { parseRecordId, recordIdSchema } from "@/lib/ids";
-import { formatUtcDateOrNull, isUtcCalendarBeforeToday } from "@/lib/dates";
+import { formatUtcDateOrNull, formatUtcTimestamp, isUtcCalendarBeforeToday } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { logServerError } from "@/lib/server-log";
 import {
+  aggregateSurveyResults,
   normalizeSurveyAnswers,
   parseOptionsText,
   publicSurveyClosedMessages,
   readStoredOptions,
   storedOptionsSchema,
   surveyFormSchema,
+  surveyInsightSchema,
   surveyQuestionFormSchema,
   surveyQuestionIsAnswerable,
+  surveyQuestionTypeLabels,
   surveyQuestionTypeSchema,
   surveyResponseInputSchema,
   surveyStatusSchema,
@@ -25,8 +30,10 @@ import {
   type SavedSurvey,
   type SavedSurveyQuestion,
   type SurveyFormInput,
+  type SurveyInsight,
   type SurveyQuestionFormInput,
   type SurveyResponseInput,
+  type SurveyResultsView,
 } from "@/lib/survey-schema";
 
 export type { SavedSurvey, SavedSurveyQuestion };
@@ -45,6 +52,7 @@ export async function getSurveys(): Promise<SavedSurvey[]> {
     "createdAt",
   )
     .include("questions", (questions) => questions.count())
+    .include("responses", (responses) => responses.count())
     .orderBy((row) => row.createdAt.desc())
     .all();
 
@@ -61,6 +69,7 @@ export async function getSurveys(): Promise<SavedSurvey[]> {
       status: status.data,
       expiresAt: formatUtcDateOrNull(row.expiresAt),
       questionCount: row.questions,
+      responseCount: row.responses,
       createdAt: row.createdAt.toISOString(),
     };
   });
@@ -308,5 +317,165 @@ export async function submitSurveyResponse(input: SurveyResponseInput): Promise<
     return actionOk();
   } catch (error) {
     return actionFail(logServerError(error, "ثبت پاسخ پرسشنامه انجام نشد."));
+  }
+}
+
+export async function getSurveyResults(surveyId: string): Promise<SurveyResultsView | null> {
+  const id = recordIdSchema.safeParse(surveyId);
+  if (!id.success) return null;
+  await connection();
+
+  const survey = await db.orm.public.Survey.select("id", "title", "description", "status")
+    .where((row) => row.id.eq(id.data))
+    .first();
+  if (!survey) return null;
+
+  const status = surveyStatusSchema.safeParse(survey.status);
+  if (!status.success) {
+    throw new Error("وضعیت نظرسنجی ذخیره‌شده شناخته‌شده نیست.");
+  }
+
+  const questionRows = await db.orm.public.SurveyQuestion.select(
+    "id",
+    "prompt",
+    "type",
+    "options",
+    "order",
+  )
+    .where((row) => row.surveyId.eq(id.data))
+    .orderBy((row) => row.order.asc())
+    .all();
+
+  const questions: SavedSurveyQuestion[] = [];
+  for (const row of questionRows) {
+    const type = surveyQuestionTypeSchema.safeParse(row.type);
+    const options = storedOptionsSchema.safeParse(row.options);
+    if (!type.success || !options.success) {
+      throw new Error("سوال ذخیره‌شده معتبر نیست.");
+    }
+    questions.push({
+      id: row.id,
+      prompt: row.prompt,
+      type: type.data,
+      options: options.data,
+      order: row.order,
+    });
+  }
+
+  const responseRows = await db.orm.public.SurveyResponse.select("answers", "createdAt")
+    .where((row) => row.surveyId.eq(id.data))
+    .orderBy((row) => row.createdAt.desc())
+    .all();
+
+  const responses = responseRows.map((row) => ({
+    createdAt: row.createdAt.toISOString(),
+    answers: row.answers,
+  }));
+  const aggregated = aggregateSurveyResults(questions, responses);
+
+  return {
+    survey: {
+      id: survey.id,
+      title: survey.title,
+      description: survey.description,
+      status: status.data,
+      questionCount: questions.length,
+      responseCount: responses.length,
+      latestResponseAt: responses[0] ? formatUtcTimestamp(responses[0].createdAt) : null,
+    },
+    questions: aggregated.questions.map((question) =>
+      question.kind === "text"
+        ? {
+            ...question,
+            answers: question.answers.map((answer) => ({
+              ...answer,
+              createdAt: formatUtcTimestamp(answer.createdAt),
+            })),
+          }
+        : question,
+    ),
+    rows: aggregated.rows.map((row) => ({
+      ...row,
+      createdAt: formatUtcTimestamp(row.createdAt),
+    })),
+  };
+}
+
+const insightSystemPrompt = `شما تحلیل‌گر تحقیقات بازار هستید.
+ورودی، تجمیع پاسخ‌های یک پرسشنامه مشتریان است. از همین داده‌ها یک جمع‌بندی فارسی و قابل اقدام بسازید.
+
+قواعد:
+- فقط از عددها و نقل‌های موجود در ورودی نتیجه بگیرید. آمار تازه نسازید.
+- executiveSummary حداکثر چهار جمله و کوتاه باشد.
+- keyPainPoints چالش‌ها و نارضایتی‌های اصلی مشتریان است.
+- audiencePersonaSignals نشانه‌های پرسونای واقعی مخاطب است، مثل اولویت، حساسیت قیمت یا زبان نیاز.
+- actionableRecommendations پیشنهاد عملیاتی است که بشود آن را به هدف SMART یا کمپین تبدیل کرد.
+- اگر داده کم است، همین را شفاف بگویید و پیشنهاد محافظه‌کارانه بدهید.
+- همه متن‌ها فارسی باشند.`;
+
+function surveyInsightPrompt(view: SurveyResultsView): string {
+  const lines = [
+    `عنوان: ${view.survey.title}`,
+    view.survey.description ? `توضیح: ${view.survey.description}` : "",
+    `تعداد پاسخ: ${view.survey.responseCount}`,
+    `تعداد سوال: ${view.survey.questionCount}`,
+  ];
+
+  for (const question of view.questions) {
+    if (question.kind === "text") {
+      lines.push(`سوال متنی: ${question.prompt}`);
+      for (const answer of question.answers.slice(0, 20)) {
+        lines.push(`- ${answer.value.slice(0, 400)}`);
+      }
+      continue;
+    }
+
+    lines.push(`سوال ${surveyQuestionTypeLabels[question.type]}: ${question.prompt}`);
+    for (const option of question.options) {
+      lines.push(`- ${option.label}: ${option.count} (${option.percent}٪)`);
+    }
+    if (question.mean !== null && question.scaleMax !== null) {
+      lines.push(`میانگین امتیاز: ${question.mean} از ${question.scaleMax}`);
+    }
+  }
+
+  return lines.filter(Boolean).join("\n");
+}
+
+export async function analyzeSurveyResponses(
+  surveyId: string,
+): Promise<ActionResult<{ insights: SurveyInsight }>> {
+  const id = recordIdSchema.safeParse(surveyId);
+  if (!id.success) {
+    return actionFail(id.error.issues[0]?.message ?? "شناسه معتبر نیست.");
+  }
+
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return actionFail(
+      logServerError(
+        new Error("GOOGLE_GENERATIVE_AI_API_KEY is unset"),
+        "کلید GOOGLE_GENERATIVE_AI_API_KEY در محیط سرور تنظیم نشده است.",
+      ),
+    );
+  }
+
+  try {
+    const view = await getSurveyResults(id.data);
+    if (!view) return actionFail("نظرسنجی پیدا نشد.");
+    if (view.survey.responseCount === 0) {
+      return actionFail("برای تحلیل هوشمند، حداقل یک پاسخ لازم است.");
+    }
+
+    const result = await generateObject({
+      model: google("gemini-3.8-flash"),
+      schema: surveyInsightSchema,
+      schemaName: "SurveyInsights",
+      schemaDescription: "تحلیل فارسی پاسخ‌های پرسشنامه",
+      system: insightSystemPrompt,
+      prompt: surveyInsightPrompt(view),
+    });
+    return actionOk({ insights: result.object });
+  } catch (error) {
+    return actionFail(logServerError(error, "تحلیل هوشمند پاسخ‌ها انجام نشد."));
   }
 }
