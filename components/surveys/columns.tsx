@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createColumnHelper } from "@tanstack/react-table";
 
+import { CopyPublicLinkButton } from "@/components/surveys/copy-public-link";
 import { dataTableFeatures } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatUtcCalendarOrDash, formatUtcTimestamp } from "@/lib/dates";
@@ -37,14 +38,17 @@ export const surveyColumns = helper.columns([
   }),
   helper.display({
     id: "actions",
-    header: "فرم‌ساز",
+    header: "عملیات",
     cell: ({ row }) => (
-      <Link
-        href={`/surveys/${row.original.id}/build`}
-        className="inline-flex h-8 items-center rounded-md border border-input bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
-      >
-        ساخت سوالات
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link
+          href={`/surveys/${row.original.id}/build`}
+          className="inline-flex h-(--control-height) items-center rounded-md border border-input bg-secondary px-3 text-xs font-medium text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
+        >
+          ساخت سوالات
+        </Link>
+        <CopyPublicLinkButton surveyId={row.original.id} />
+      </div>
     ),
   }),
 ]);

@@ -37,6 +37,10 @@ export function formatUtcDateOrNull(value: Date | null): string | null {
   return formatUtcDate(value);
 }
 
+export function isUtcCalendarBeforeToday(value: Date, now: Date = new Date()): boolean {
+  return formatUtcDate(value) < formatUtcDate(now);
+}
+
 export function utcDateSchema(message: string) {
   return z
     .string()
