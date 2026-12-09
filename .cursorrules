@@ -25,6 +25,8 @@ Server Components are the default. Add `"use client"` only on the leaf that need
 - Pages and layouts stay Server Components. They load data and pass serializable props into client leaves (boards, dialogs, charts, pickers).
 - Mutations live in `lib/actions/*` with `"use server"`. Client code calls those actions; it never imports `db` or a Prisma runtime.
 - Props and action arguments that cross the boundary are plain serializable values. Dates cross as UTC strings.
+- Every Gemini call goes through `getGeminiModel()` in `lib/ai.ts`. Do not hardcode a model id in an action.
+- Convert every ORM `Decimal` with `decimalToNumber` in `lib/finance.ts` before it crosses to a Client Component or leaves a server action. Do not pass a Decimal object across that boundary.
 - A server read that must run per request calls `connection()` from `next/server` before touching request-time data, matching `getBusinessProfile`.
 - Do not import a client component into a module that also imports `db`.
 - Do not mark a file `"use client"` to read data that a Server Component can pass in.

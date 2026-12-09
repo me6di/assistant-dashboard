@@ -166,6 +166,52 @@ export function calculateCampaignFinance(input: CampaignActuals): CampaignFinanc
   };
 }
 
+export type FeasibilityAdjustment = {
+  pricePercent: number;
+  variablePercent: number;
+  fixedPercent: number;
+  unitsPercent: number;
+};
+
+function clampAdjustmentPercent(value: number): number {
+  assertFinite(value, "درصد معتبر نیست.");
+  const percent = Math.round(value);
+  if (percent < -50 || percent > 50) throw new Error("درصد باید بین منفی ۵۰ و مثبت ۵۰ باشد.");
+  return percent;
+}
+
+function scaleCents(cents: bigint, percent: number): bigint {
+  const factor = BigInt(100 + percent);
+  const negative = cents < ZERO;
+  const abs = negative ? -cents : cents;
+  const rounded = (abs * factor + HUNDRED / TWO) / HUNDRED;
+  return negative ? -rounded : rounded;
+}
+
+function scaleCount(count: bigint, percent: number): bigint {
+  const factor = BigInt(100 + percent);
+  return (count * factor + HUNDRED / TWO) / HUNDRED;
+}
+
+export function scaleFeasibilityInput(
+  input: FeasibilityInput,
+  adjustment: FeasibilityAdjustment,
+): FeasibilityInput {
+  return {
+    fixedCosts: centsToNumber(scaleCents(toCents(input.fixedCosts), clampAdjustmentPercent(adjustment.fixedPercent))),
+    variableCostPerUnit: centsToNumber(
+      scaleCents(toCents(input.variableCostPerUnit), clampAdjustmentPercent(adjustment.variablePercent)),
+    ),
+    sellingPricePerUnit: centsToNumber(
+      scaleCents(toCents(input.sellingPricePerUnit), clampAdjustmentPercent(adjustment.pricePercent)),
+    ),
+    expectedMonthlyUnits: Number(
+      scaleCount(toCount(input.expectedMonthlyUnits), clampAdjustmentPercent(adjustment.unitsPercent)),
+    ),
+    initialInvestment: input.initialInvestment,
+  };
+}
+
 export function buildBreakEvenSeries(
   input: FeasibilityInput,
   metrics: FeasibilityMetrics,

@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { BreakEvenChart } from "@/components/finance/break-even-chart";
+import { FeasibilityAdvisorDialog } from "@/components/finance/feasibility-advisor-dialog";
 import { FeasibilityDialog } from "@/components/finance/feasibility-dialog";
 import { FeasibilityBadge } from "@/components/finance/finance-badges";
+import { SensitivityDialog } from "@/components/finance/sensitivity-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -111,7 +113,11 @@ export function FeasibilityBoard({ studies }: { studies: FeasibilityStudyView[] 
                     {formatUtcTimestamp(study.createdAt)}
                   </p>
                 </div>
-                <DeleteStudyButton study={study} />
+                <div className="flex flex-wrap gap-2">
+                  <SensitivityDialog study={study} />
+                  <FeasibilityAdvisorDialog study={study} />
+                  <DeleteStudyButton study={study} />
+                </div>
               </div>
               <div className="grid gap-field sm:grid-cols-2 lg:grid-cols-4">
                 <Metric label="حاشیه هر واحد" value={formatMoney(study.contributionMargin)} />

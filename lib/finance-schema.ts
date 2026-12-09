@@ -128,3 +128,24 @@ export type FinancePageData = {
   campaigns: CampaignFinanceRow[];
   studies: FeasibilityStudyView[];
 };
+
+export const feasibilityAdviceSchema = z.object({
+  overallVerdict: z
+    .string()
+    .describe("جمع‌بندی اجرایی فارسی و دلیل شدنی، پرریسک یا نشدنی بودن طرح"),
+  strategicAlignment: z
+    .string()
+    .describe("هم‌خوانی طرح با شرایط کلان، رقابت صنعت و آمیخته بازاریابی، یا پیشنهاد تکمیل پروفایل"),
+  keyFinancialRisks: z
+    .array(z.string())
+    .min(3)
+    .max(5)
+    .describe("۳ تا ۵ ریسک کلیدی مالی و بازار به فارسی"),
+  optimizationLevers: z
+    .array(z.string())
+    .min(3)
+    .max(5)
+    .describe("۳ تا ۵ اهرم برای بهبود نقطه سربه‌سر، قیمت‌گذاری یا کاهش ریسک به فارسی"),
+});
+
+export type FeasibilityAdvice = z.infer<typeof feasibilityAdviceSchema>;
