@@ -3,6 +3,7 @@ import {
   BanknotesIcon,
   ChartBarIcon,
   ClipboardDocumentListIcon,
+  DocumentChartBarIcon,
   FlagIcon,
   MegaphoneIcon,
   PencilSquareIcon,
@@ -16,6 +17,7 @@ const links = [
   { href: "/marketing-goals", label: "اهداف بازاریابی", icon: FlagIcon },
   { href: "/campaigns", label: "کمپین‌ها", icon: MegaphoneIcon },
   { href: "/finance", label: "مالی و امکان‌سنجی", icon: BanknotesIcon },
+  { href: "/reports", label: "گزارش مدیریتی", icon: DocumentChartBarIcon },
   { href: "/surveys", label: "نظرسنجی‌ها", icon: ClipboardDocumentListIcon },
 ];
 

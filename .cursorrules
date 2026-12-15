@@ -218,3 +218,7 @@ The dashboard shell uses `bg-sidebar` and `text-sidebar-foreground` for the asid
 Page sections stack with `gap-section`. Form fields stack with `gap-field`. Page titles use `text-2xl font-semibold leading-title`. Section titles use `text-lg font-semibold leading-section`. Card titles use `text-base font-semibold leading-section`.
 
 Tremor charts keep Tremor's own color names. Those names build Tailwind classes dynamically, so the only safelist is the `@source inline(...)` line in `app/globals.css`. Do not repeat `blue-*`, `amber-*`, `emerald-*`, or the other funnel stage palette in components. The single-series sales bars use `--chart-1`, and the overview channel bars use `--chart-3`.
+
+### Management report
+
+The executive report at `/reports` serializes every number with `decimalToNumber` and every calendar date through `lib/dates.ts` before it reaches a Client Component. Print hides the dashboard shell and the report controls with `print:hidden`. Page size, exact badge color, and `break-inside: avoid` for report cards and table rows live only in the `@media print` block in `app/globals.css`.
