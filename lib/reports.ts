@@ -10,6 +10,10 @@ import {
   sumMoney,
 } from "@/lib/finance";
 import type { ExecutiveReport } from "@/lib/report-schema";
+import {
+  parseStoredPestelIndicators,
+  parseStoredPorterIndicators,
+} from "@/lib/strategy-frameworks";
 import { surveyStatusSchema } from "@/lib/survey-schema";
 
 function text(value: string | null): string {
@@ -33,6 +37,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
         "technological",
         "environmental",
         "legal",
+        "indicators",
       ),
     )
     .include("mesoProfile", (profile) =>
@@ -42,6 +47,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
         "substitutesThreat",
         "buyerPower",
         "supplierPower",
+        "indicators",
       ),
     )
     .include("microProfile", (profile) =>
@@ -190,6 +196,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
           technological: text(macro.technological),
           environmental: text(macro.environmental),
           legal: text(macro.legal),
+          indicators: parseStoredPestelIndicators(macro.indicators),
         }
       : null,
     porter: meso
@@ -199,6 +206,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
           substitutesThreat: meso.substitutesThreat,
           buyerPower: meso.buyerPower,
           supplierPower: meso.supplierPower,
+          indicators: parseStoredPorterIndicators(meso.indicators),
         }
       : null,
     mix: micro

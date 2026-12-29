@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'30efc376d8e2e2ab963ffa2b1155d0cb524a72cfaea8e286c188673b9c693e13'>;
+  StorageHashBase<'737a008543969fa0b830433cf46d25cddf72a8fb62fe45edd60f3347ef67ce8f'>;
 export type ExecutionHash =
   ExecutionHashBase<'c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e'>;
 export type ProfileHash =
@@ -418,6 +418,7 @@ export namespace Models {
     economic: FieldOutputTypes['public']['MacroProfile']['economic'];
     environmental: FieldOutputTypes['public']['MacroProfile']['environmental'];
     id: FieldOutputTypes['public']['MacroProfile']['id'];
+    indicators: FieldOutputTypes['public']['MacroProfile']['indicators'];
     legal: FieldOutputTypes['public']['MacroProfile']['legal'];
     political: FieldOutputTypes['public']['MacroProfile']['political'];
     social: FieldOutputTypes['public']['MacroProfile']['social'];
@@ -429,6 +430,7 @@ export namespace Models {
     buyerPower: FieldOutputTypes['public']['MesoProfile']['buyerPower'];
     companyId: FieldOutputTypes['public']['MesoProfile']['companyId'];
     id: FieldOutputTypes['public']['MesoProfile']['id'];
+    indicators: FieldOutputTypes['public']['MesoProfile']['indicators'];
     newEntrantsThreat: FieldOutputTypes['public']['MesoProfile']['newEntrantsThreat'];
     rivalry: FieldOutputTypes['public']['MesoProfile']['rivalry'];
     substitutesThreat: FieldOutputTypes['public']['MesoProfile']['substitutesThreat'];
@@ -901,6 +903,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly indicators: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly legal: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -962,6 +970,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly indicators: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly newEntrantsThreat: {
@@ -1774,6 +1788,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly indicators: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
               readonly legal: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1813,6 +1831,7 @@ type ContractBase = Omit<
                 readonly economic: { readonly column: 'economic' };
                 readonly environmental: { readonly column: 'environmental' };
                 readonly id: { readonly column: 'id' };
+                readonly indicators: { readonly column: 'indicators' };
                 readonly legal: { readonly column: 'legal' };
                 readonly political: { readonly column: 'political' };
                 readonly social: { readonly column: 'social' };
@@ -1833,6 +1852,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly indicators: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
               readonly newEntrantsThreat: {
                 readonly nullable: false;
@@ -1872,6 +1895,7 @@ type ContractBase = Omit<
                 readonly buyerPower: { readonly column: 'buyerPower' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly id: { readonly column: 'id' };
+                readonly indicators: { readonly column: 'indicators' };
                 readonly newEntrantsThreat: { readonly column: 'newEntrantsThreat' };
                 readonly rivalry: { readonly column: 'rivalry' };
                 readonly substitutesThreat: { readonly column: 'substitutesThreat' };

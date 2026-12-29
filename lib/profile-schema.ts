@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+import {
+  emptyPestelIndicatorsForm,
+  emptyPorterIndicatorsForm,
+  emptyPorterSummariesForm,
+  pestelIndicatorsFormSchema,
+  pestelIndicatorsToForm,
+  porterIndicatorsFormSchema,
+  porterIndicatorsToForm,
+  porterSummariesFormSchema,
+  porterSummariesToForm,
+  type PestelIndicatorsForm,
+  type PorterIndicatorsForm,
+  type PorterSummariesForm,
+  type StoredPestelIndicators,
+  type StoredPorterIndicators,
+} from "@/lib/strategy-frameworks";
+
 const nameText = (required: string, tooLong: string) =>
   z.string().trim().min(1, required).max(160, tooLong);
 
@@ -7,12 +24,6 @@ const noteText = z
   .string()
   .trim()
   .max(2000, "این متن نباید بیشتر از ۲۰۰۰ نویسه باشد.");
-
-const score = z
-  .number()
-  .int("امتیاز باید عدد صحیح باشد.")
-  .min(1, "حداقل امتیاز ۱ است.")
-  .max(5, "حداکثر امتیاز ۵ است.");
 
 export const companyProfileSchema = z.object({
   name: nameText(
@@ -26,11 +37,9 @@ export const companyProfileSchema = z.object({
   technological: noteText,
   environmental: noteText,
   legal: noteText,
-  rivalry: score,
-  newEntrantsThreat: score,
-  substitutesThreat: score,
-  buyerPower: score,
-  supplierPower: score,
+  pestelIndicators: pestelIndicatorsFormSchema,
+  porterIndicators: porterIndicatorsFormSchema,
+  porterSummaries: porterSummariesFormSchema,
   product: noteText,
   price: noteText,
   place: noteText,
@@ -49,6 +58,7 @@ export type PestelInput = {
   technological: string;
   environmental: string;
   legal: string;
+  indicators: StoredPestelIndicators | null;
 };
 
 export type PorterInput = {
@@ -57,6 +67,7 @@ export type PorterInput = {
   substitutesThreat: number;
   buyerPower: number;
   supplierPower: number;
+  indicators: StoredPorterIndicators | null;
 };
 
 export type MarketingMixInput = {
@@ -87,11 +98,9 @@ export const emptyProfileForm = (): CompanyProfileInput => ({
   technological: "",
   environmental: "",
   legal: "",
-  rivalry: 3,
-  newEntrantsThreat: 3,
-  substitutesThreat: 3,
-  buyerPower: 3,
-  supplierPower: 3,
+  pestelIndicators: emptyPestelIndicatorsForm(),
+  porterIndicators: emptyPorterIndicatorsForm(),
+  porterSummaries: emptyPorterSummariesForm(),
   product: "",
   price: "",
   place: "",
@@ -114,11 +123,9 @@ export function profileToForm(profile: BusinessProfile | null): CompanyProfileIn
     technological: profile.pestel?.technological ?? "",
     environmental: profile.pestel?.environmental ?? "",
     legal: profile.pestel?.legal ?? "",
-    rivalry: profile.porter?.rivalry ?? 3,
-    newEntrantsThreat: profile.porter?.newEntrantsThreat ?? 3,
-    substitutesThreat: profile.porter?.substitutesThreat ?? 3,
-    buyerPower: profile.porter?.buyerPower ?? 3,
-    supplierPower: profile.porter?.supplierPower ?? 3,
+    pestelIndicators: pestelIndicatorsToForm(profile.pestel?.indicators),
+    porterIndicators: porterIndicatorsToForm(profile.porter?.indicators),
+    porterSummaries: porterSummariesToForm(profile.porter?.indicators),
     product: profile.mix?.product ?? "",
     price: profile.mix?.price ?? "",
     place: profile.mix?.place ?? "",
@@ -128,3 +135,5 @@ export function profileToForm(profile: BusinessProfile | null): CompanyProfileIn
     physicalEvidence: profile.mix?.physicalEvidence ?? "",
   };
 }
+
+export type { PestelIndicatorsForm, PorterIndicatorsForm, PorterSummariesForm };

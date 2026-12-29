@@ -1,0 +1,323 @@
+import { Card } from "@/components/ui/card";
+import {
+  formatAverageFa,
+  hasFilledPestelIndicators,
+  hasFilledPorterIndicators,
+  pestelDimensionAverage,
+  pestelDimensionStance,
+  pestelDimensions,
+  pestelDirectionLabels,
+  pestelOverallAverage,
+  pestelOverallStance,
+  pestelScoreLabels,
+  pestelStanceLabels,
+  porterForceAverage,
+  porterForcePressure,
+  porterForces,
+  porterOverallAverage,
+  porterPressureFromAverage,
+  porterPressureLabels,
+  porterScoreLabels,
+  readStoredPestelIndicator,
+  readStoredPorterIndicator,
+  type PestelStance,
+  type PorterForceKey,
+  type PorterPressure,
+  type StoredPestelIndicators,
+  type StoredPorterIndicators,
+} from "@/lib/strategy-frameworks";
+
+const porterChartVars = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+] as const;
+
+function StanceBadge({ stance }: { stance: PestelStance }) {
+  const tone =
+    stance === "opportunity"
+      ? "bg-success-soft text-success"
+      : stance === "threat"
+        ? "bg-destructive-soft text-destructive"
+        : "bg-muted text-muted-foreground";
+  return (
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {pestelStanceLabels[stance]}
+    </span>
+  );
+}
+
+function PressureBadge({ pressure }: { pressure: PorterPressure }) {
+  const tone =
+    pressure === "low"
+      ? "bg-success-soft text-success"
+      : pressure === "high"
+        ? "bg-destructive-soft text-destructive"
+        : "bg-warning-soft text-warning";
+  return (
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {porterPressureLabels[pressure]}
+    </span>
+  );
+}
+
+function DirectionBadge({
+  direction,
+}: {
+  direction: "opportunity" | "neutral" | "threat";
+}) {
+  const tone =
+    direction === "opportunity"
+      ? "bg-success-soft text-success"
+      : direction === "threat"
+        ? "bg-destructive-soft text-destructive"
+        : "bg-muted text-muted-foreground";
+  return (
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {pestelDirectionLabels[direction]}
+    </span>
+  );
+}
+
+export function PestelProfileCard({
+  summaries,
+  indicators,
+}: {
+  summaries: {
+    political: string;
+    economic: string;
+    social: string;
+    technological: string;
+    environmental: string;
+    legal: string;
+  } | null;
+  indicators: StoredPestelIndicators | null;
+}) {
+  const filledText = summaries
+    ? Object.values(summaries).some((value) => value.trim().length > 0)
+    : false;
+  const filledIndicators = hasFilledPestelIndicators(indicators);
+
+  if (!filledText && !filledIndicators) {
+    return (
+      <Card>
+        <h2 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h2>
+        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
+      </Card>
+    );
+  }
+
+  const overall = pestelOverallAverage(indicators);
+  const stance = pestelOverallStance(indicators);
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h2>
+          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+            شاخص‌های ساخت‌یافته محیط کلان
+          </p>
+        </div>
+        {overall !== null && stance ? (
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold tabular-nums leading-body">
+              {formatAverageFa(overall)} از ۵
+            </span>
+            <StanceBadge stance={stance} />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-field flex flex-col gap-field">
+        {pestelDimensions.map((dimension) => {
+          const average = pestelDimensionAverage(indicators, dimension.key);
+          const dimensionStance = pestelDimensionStance(indicators, dimension.key);
+          const summary = summaries?.[dimension.key]?.trim() ?? "";
+          const scored = dimension.indicators.filter((indicator) =>
+            Boolean(readStoredPestelIndicator(indicators, dimension.key, indicator.key)),
+          );
+
+          return (
+            <section key={dimension.key} className="rounded-lg border border-border p-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold leading-section">{dimension.title}</h3>
+                <div className="flex items-center gap-2">
+                  {average !== null ? (
+                    <span className="text-sm font-semibold tabular-nums leading-body">
+                      {formatAverageFa(average)} از ۵
+                    </span>
+                  ) : null}
+                  {dimensionStance ? <StanceBadge stance={dimensionStance} /> : null}
+                </div>
+              </div>
+
+              {scored.length > 0 ? (
+                <ul className="mt-3 flex flex-col gap-3">
+                  {scored.map((indicator) => {
+                    const item = readStoredPestelIndicator(
+                      indicators,
+                      dimension.key,
+                      indicator.key,
+                    );
+                    if (!item) return null;
+                    return (
+                      <li key={indicator.key}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm leading-body">{indicator.title}</p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium tabular-nums leading-label text-muted-foreground">
+                              {item.score.toLocaleString("fa-IR")} ·{" "}
+                              {pestelScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
+                            </span>
+                            <DirectionBadge direction={item.direction} />
+                          </div>
+                        </div>
+                        {item.note ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            {item.note}
+                          </p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm leading-body text-muted-foreground">
+                  شاخص ساخت‌یافته برای این بُعد ثبت نشده است.
+                </p>
+              )}
+
+              {summary ? (
+                <p className="mt-3 text-sm leading-body whitespace-pre-wrap">{summary}</p>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
+export function PorterProfileCard({
+  scores,
+  indicators,
+}: {
+  scores: Record<PorterForceKey, number> | null;
+  indicators: StoredPorterIndicators | null;
+}) {
+  const filledIndicators = hasFilledPorterIndicators(indicators);
+  const filledSummaries = porterForces.some(
+    (force) => (indicators?.summaries?.[force.key]?.trim() ?? "").length > 0,
+  );
+
+  if (!scores && !filledIndicators && !filledSummaries) {
+    return (
+      <Card>
+        <h2 className="text-base font-semibold leading-section">محیط میانی (۵ نیروی پورتر)</h2>
+        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
+      </Card>
+    );
+  }
+
+  const overall = porterOverallAverage(indicators);
+  const overallPressure = porterPressureFromAverage(overall);
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold leading-section">محیط میانی (۵ نیروی پورتر)</h2>
+          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+            شاخص‌های ساخت‌یافته رقابت صنعت
+          </p>
+        </div>
+        {overall !== null && overallPressure ? (
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold tabular-nums leading-body">
+              {formatAverageFa(overall)} از ۵
+            </span>
+            <PressureBadge pressure={overallPressure} />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-field flex flex-col gap-field">
+        {porterForces.map((force, index) => {
+          const average = porterForceAverage(indicators, force.key);
+          const pressure = porterForcePressure(indicators, force.key);
+          const fallback = scores?.[force.key];
+          const displayAverage = average ?? (typeof fallback === "number" ? fallback : null);
+          const displayPressure =
+            pressure ?? porterPressureFromAverage(displayAverage);
+          const summary = indicators?.summaries?.[force.key]?.trim() ?? "";
+          const scored = force.indicators.filter((indicator) =>
+            Boolean(readStoredPorterIndicator(indicators, force.key, indicator.key)),
+          );
+          const width = displayAverage === null ? 0 : (displayAverage / 5) * 100;
+
+          return (
+            <section key={force.key} className="rounded-lg border border-border p-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold leading-section">{force.title}</h3>
+                <div className="flex items-center gap-2">
+                  {displayAverage !== null ? (
+                    <span className="text-sm font-semibold tabular-nums leading-body">
+                      {formatAverageFa(displayAverage)} از ۵
+                    </span>
+                  ) : null}
+                  {displayPressure ? <PressureBadge pressure={displayPressure} /> : null}
+                </div>
+              </div>
+
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${width}%`,
+                    backgroundColor: porterChartVars[index],
+                  }}
+                />
+              </div>
+
+              {scored.length > 0 ? (
+                <ul className="mt-3 flex flex-col gap-3">
+                  {scored.map((indicator) => {
+                    const item = readStoredPorterIndicator(indicators, force.key, indicator.key);
+                    if (!item) return null;
+                    return (
+                      <li key={indicator.key}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm leading-body">{indicator.title}</p>
+                          <span className="text-xs font-medium tabular-nums leading-label text-muted-foreground">
+                            {item.score.toLocaleString("fa-IR")} ·{" "}
+                            {porterScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
+                          </span>
+                        </div>
+                        {item.note ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            {item.note}
+                          </p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm leading-body text-muted-foreground">
+                  شاخص ساخت‌یافته برای این نیرو ثبت نشده است.
+                </p>
+              )}
+
+              {summary ? (
+                <p className="mt-3 text-sm leading-body whitespace-pre-wrap">{summary}</p>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}

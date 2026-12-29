@@ -765,6 +765,13 @@
                   "kind": "scalar"
                 }
               },
+              "indicators": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "legal": {
                 "nullable": true,
                 "type": {
@@ -826,6 +833,9 @@
                 "id": {
                   "column": "id"
                 },
+                "indicators": {
+                  "column": "indicators"
+                },
                 "legal": {
                   "column": "legal"
                 },
@@ -863,6 +873,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "indicators": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               },
@@ -923,6 +940,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "indicators": {
+                  "column": "indicators"
                 },
                 "newEntrantsThreat": {
                   "column": "newEntrantsThreat"
@@ -1861,6 +1881,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "indicators": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
                 "legal": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1936,6 +1961,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "indicators": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
                 },
                 "newEntrantsThreat": {
                   "codecId": "pg/int4@1",
@@ -2404,7 +2434,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "30efc376d8e2e2ab963ffa2b1155d0cb524a72cfaea8e286c188673b9c693e13"
+    "storageHash": "737a008543969fa0b830433cf46d25cddf72a8fb62fe45edd60f3347ef67ce8f"
   },
   "execution": {
     "executionHash": "c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e",

@@ -13,6 +13,12 @@ import {
 } from "@/lib/report-schema";
 import { getExecutiveReport } from "@/lib/reports";
 import { logServerError } from "@/lib/server-log";
+import {
+  hasFilledPestelIndicators,
+  hasFilledPorterIndicators,
+  summarizePestelIndicators,
+  summarizePorterIndicators,
+} from "@/lib/strategy-frameworks";
 import { surveyStatusLabels } from "@/lib/survey-schema";
 
 const systemPrompt = `شما دبیر هیئت‌مدیره هستید و برای مدیرعامل جمع‌بندی می‌نویسید.
@@ -42,14 +48,15 @@ function summaryPrompt(report: ExecutiveReport): string {
   const activeGoals = report.goals.filter((goal) => goal.active);
   const pestelFilled =
     report.pestel !== null &&
-    [
-      report.pestel.political,
-      report.pestel.economic,
-      report.pestel.social,
-      report.pestel.technological,
-      report.pestel.environmental,
-      report.pestel.legal,
-    ].some(filled);
+    (hasFilledPestelIndicators(report.pestel.indicators) ||
+      [
+        report.pestel.political,
+        report.pestel.economic,
+        report.pestel.social,
+        report.pestel.technological,
+        report.pestel.environmental,
+        report.pestel.legal,
+      ].some(filled));
   const mixFilled =
     report.mix !== null &&
     [
@@ -73,17 +80,34 @@ function summaryPrompt(report: ExecutiveReport): string {
     `طرح‌های شدنی: ${report.kpis.feasibleStudies} از ${report.kpis.studyCount}`,
     pestelFilled ? "محیط کلان (PESTEL) پر شده است." : "محیط کلان (PESTEL) ناقص یا ثبت نشده است.",
     report.pestel
-      ? [
-          line("سیاسی", report.pestel.political),
-          line("اقتصادی", report.pestel.economic),
-          line("اجتماعی", report.pestel.social),
-          line("فناوری", report.pestel.technological),
-          line("زیست‌محیطی", report.pestel.environmental),
-          line("قانونی", report.pestel.legal),
-        ].join("\n")
+      ? hasFilledPestelIndicators(report.pestel.indicators)
+        ? summarizePestelIndicators(report.pestel.indicators, {
+            political: report.pestel.political,
+            economic: report.pestel.economic,
+            social: report.pestel.social,
+            technological: report.pestel.technological,
+            environmental: report.pestel.environmental,
+            legal: report.pestel.legal,
+          })
+        : [
+            line("سیاسی", report.pestel.political),
+            line("اقتصادی", report.pestel.economic),
+            line("اجتماعی", report.pestel.social),
+            line("فناوری", report.pestel.technological),
+            line("زیست‌محیطی", report.pestel.environmental),
+            line("قانونی", report.pestel.legal),
+          ].join("\n")
       : "PESTEL: ثبت نشده",
     report.porter
-      ? `پورتر (مقیاس ۱ تا ۵): رقابت ${report.porter.rivalry}، تهدید تازه‌وارد ${report.porter.newEntrantsThreat}، تهدید جایگزین ${report.porter.substitutesThreat}، قدرت خریدار ${report.porter.buyerPower}، قدرت تأمین‌کننده ${report.porter.supplierPower}`
+      ? hasFilledPorterIndicators(report.porter.indicators)
+        ? summarizePorterIndicators(report.porter.indicators, {
+            rivalry: report.porter.rivalry,
+            newEntrantsThreat: report.porter.newEntrantsThreat,
+            substitutesThreat: report.porter.substitutesThreat,
+            buyerPower: report.porter.buyerPower,
+            supplierPower: report.porter.supplierPower,
+          })
+        : `پورتر (مقیاس ۱ تا ۵): رقابت ${report.porter.rivalry}، تهدید تازه‌وارد ${report.porter.newEntrantsThreat}، تهدید جایگزین ${report.porter.substitutesThreat}، قدرت خریدار ${report.porter.buyerPower}، قدرت تأمین‌کننده ${report.porter.supplierPower}`
       : "پنج نیروی پورتر: ثبت نشده",
     mixFilled ? "آمیخته بازاریابی پر شده است." : "آمیخته بازاریابی ناقص یا ثبت نشده است.",
     report.mix

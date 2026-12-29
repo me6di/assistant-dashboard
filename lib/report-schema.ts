@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import type { CampaignStatus } from "@/lib/campaign-schema";
 import type { FeasibilityStatus } from "@/lib/finance";
+import type {
+  StoredPestelIndicators,
+  StoredPorterIndicators,
+} from "@/lib/strategy-frameworks";
 import type { SurveyStatus } from "@/lib/survey-schema";
 
 export const executiveAreas = ["بازاریابی", "مالی", "تحقیقات بازار", "استراتژی"] as const;
@@ -43,6 +47,7 @@ export type ReportPestel = {
   technological: string;
   environmental: string;
   legal: string;
+  indicators: StoredPestelIndicators | null;
 };
 
 export type ReportPorter = {
@@ -51,6 +56,7 @@ export type ReportPorter = {
   substitutesThreat: number;
   buyerPower: number;
   supplierPower: number;
+  indicators: StoredPorterIndicators | null;
 };
 
 export type ReportMix = {

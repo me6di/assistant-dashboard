@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm, type FieldPath } from "react-hook-form";
+import { useForm, useWatch, type FieldPath, type UseFormReturn } from "react-hook-form";
 
 import { useServerAction } from "@/hooks/use-server-action";
 
@@ -18,7 +18,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { saveCompanyProfile } from "@/lib/actions/profile-actions";
@@ -28,6 +27,22 @@ import {
   type BusinessProfile,
   type CompanyProfileInput,
 } from "@/lib/profile-schema";
+import {
+  pestelDimensions,
+  pestelDirectionLabels,
+  pestelDirections,
+  pestelScoreLabels,
+  porterForces,
+  porterScoreLabels,
+  readPestelFormIndicator,
+  readPorterFormIndicator,
+  type PestelDimensionKey,
+  type PestelDirection,
+  type PestelIndicatorForm,
+  type PorterForceKey,
+  type PorterIndicatorForm,
+} from "@/lib/strategy-frameworks";
+import { cn } from "@/lib/utils";
 
 const steps = ["macro", "meso", "micro"] as const;
 type Step = (typeof steps)[number];
@@ -41,14 +56,12 @@ const macroFields = [
   "technological",
   "environmental",
   "legal",
+  "pestelIndicators",
 ] as const satisfies readonly FieldPath<CompanyProfileInput>[];
 
 const mesoFields = [
-  "rivalry",
-  "newEntrantsThreat",
-  "substitutesThreat",
-  "buyerPower",
-  "supplierPower",
+  "porterIndicators",
+  "porterSummaries",
 ] as const satisfies readonly FieldPath<CompanyProfileInput>[];
 
 const microFields = [
@@ -67,31 +80,6 @@ const fieldsByStep: Record<Step, readonly FieldPath<CompanyProfileInput>[]> = {
   micro: microFields,
 };
 
-const pestelFields: {
-  name: (typeof macroFields)[number];
-  label: string;
-  hint: string;
-}[] = [
-  { name: "political", label: "سیاسی", hint: "قوانین، سیاست‌های دولت و ثبات سیاسی" },
-  { name: "economic", label: "اقتصادی", hint: "تورم، نرخ ارز، قدرت خرید و رکود یا رونق" },
-  { name: "social", label: "اجتماعی", hint: "سبک زندگی، جمعیت‌شناسی و ارزش‌های فرهنگی" },
-  { name: "technological", label: "فناوری", hint: "ابزارها، اتوماسیون و زیرساخت دیجیتال" },
-  { name: "environmental", label: "زیست‌محیطی", hint: "اقلیم، پایداری و محدودیت‌های زیست‌محیطی" },
-  { name: "legal", label: "قانونی", hint: "مجوزها، مالیات، حریم داده و مقررات صنعت" },
-];
-
-const porterFields: {
-  name: (typeof mesoFields)[number];
-  label: string;
-  hint: string;
-}[] = [
-  { name: "rivalry", label: "رقابت موجود", hint: "تعداد رقبا، شدت قیمت‌گذاری و تمایز" },
-  { name: "newEntrantsThreat", label: "تهدید تازه‌واردها", hint: "موانع ورود، سرمایه و مجوزهای لازم" },
-  { name: "substitutesThreat", label: "تهدید جایگزین‌ها", hint: "روش‌هایی که نیاز را جور دیگر رفع می‌کنند" },
-  { name: "buyerPower", label: "قدرت خریداران", hint: "حساسیت به قیمت، تمرکز مشتری و هزینه تعویض" },
-  { name: "supplierPower", label: "قدرت تأمین‌کنندگان", hint: "وابستگی به تأمین‌کننده و امکان جایگزینی" },
-];
-
 const mixFields: {
   name: (typeof microFields)[number];
   label: string;
@@ -106,6 +94,125 @@ const mixFields: {
   { name: "physicalEvidence", label: "شواهد فیزیکی", group: "7P" },
 ];
 
+function ScoreButtons({
+  value,
+  labels,
+  onChange,
+}: {
+  value: number;
+  labels: Record<1 | 2 | 3 | 4 | 5, string>;
+  onChange: (score: number) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {([1, 2, 3, 4, 5] as const).map((score) => {
+        const selected = value === score;
+        return (
+          <button
+            key={score}
+            type="button"
+            aria-pressed={selected}
+            title={labels[score]}
+            onClick={() => onChange(selected ? 0 : score)}
+            className={cn(
+              "inline-flex h-(--control-height) min-w-10 items-center justify-center rounded-md px-3 text-sm font-semibold tabular-nums transition-colors duration-(--duration-fast) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              selected
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+            )}
+          >
+            {score.toLocaleString("fa-IR")}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function DirectionButtons({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (direction: PestelDirection) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {pestelDirections.map((direction) => {
+        const selected = value === direction;
+        const tone =
+          direction === "opportunity"
+            ? selected
+              ? "bg-success-soft text-success"
+              : "bg-muted text-muted-foreground hover:bg-muted/80"
+            : direction === "threat"
+              ? selected
+                ? "bg-destructive-soft text-destructive"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+              : selected
+                ? "bg-secondary text-secondary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80";
+        return (
+          <button
+            key={direction}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(direction)}
+            className={cn(
+              "inline-flex h-(--control-height) items-center rounded-full px-3 text-xs font-medium transition-colors duration-(--duration-fast) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              tone,
+            )}
+          >
+            {pestelDirectionLabels[direction]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function updatePestelIndicator(
+  form: UseFormReturn<CompanyProfileInput>,
+  dimension: PestelDimensionKey,
+  key: string,
+  patch: Partial<PestelIndicatorForm>,
+) {
+  const current = form.getValues("pestelIndicators");
+  const item = readPestelFormIndicator(current, dimension, key);
+  form.setValue(
+    "pestelIndicators",
+    {
+      ...current,
+      [dimension]: {
+        ...current[dimension],
+        [key]: { ...item, ...patch },
+      },
+    } as CompanyProfileInput["pestelIndicators"],
+    { shouldDirty: true, shouldValidate: true },
+  );
+}
+
+function updatePorterIndicator(
+  form: UseFormReturn<CompanyProfileInput>,
+  force: PorterForceKey,
+  key: string,
+  patch: Partial<PorterIndicatorForm>,
+) {
+  const current = form.getValues("porterIndicators");
+  const item = readPorterFormIndicator(current, force, key);
+  form.setValue(
+    "porterIndicators",
+    {
+      ...current,
+      [force]: {
+        ...current[force],
+        [key]: { ...item, ...patch },
+      },
+    } as CompanyProfileInput["porterIndicators"],
+    { shouldDirty: true, shouldValidate: true },
+  );
+}
+
 export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("macro");
@@ -114,6 +221,8 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
     resolver: zodResolver(companyProfileSchema),
     defaultValues: profileToForm(profile),
   });
+  const pestelIndicators = useWatch({ control: form.control, name: "pestelIndicators" });
+  const porterIndicators = useWatch({ control: form.control, name: "porterIndicators" });
 
   const stepIndex = steps.indexOf(step);
 
@@ -134,8 +243,25 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
   }
 
   function onInvalid(errors: Partial<Record<keyof CompanyProfileInput, unknown>>) {
-    const firstInvalid = steps.find((item) => fieldsByStep[item].some((field) => errors[field]));
-    if (firstInvalid) setStep(firstInvalid);
+    if (
+      errors.name ||
+      errors.industry ||
+      errors.political ||
+      errors.economic ||
+      errors.social ||
+      errors.technological ||
+      errors.environmental ||
+      errors.legal ||
+      errors.pestelIndicators
+    ) {
+      setStep("macro");
+      return;
+    }
+    if (errors.porterIndicators || errors.porterSummaries) {
+      setStep("meso");
+      return;
+    }
+    setStep("micro");
   }
 
   function onSubmit(values: CompanyProfileInput) {
@@ -196,59 +322,187 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
                 )}
               />
             </div>
-            {pestelFields.map((item) => (
-              <FormField
-                key={item.name}
-                control={form.control}
-                name={item.name}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{item.label}</FormLabel>
-                    <FormDescription>{item.hint}</FormDescription>
-                    <FormControl>
-                      <Textarea rows={3} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <p className="text-xs font-medium leading-label text-muted-foreground">
+              هر شاخص را از ۱ (اثر ناچیز) تا ۵ (اثر بسیار زیاد) امتیاز دهید و جهت اثر را مشخص کنید.
+              جمع‌بندی هر بُعد اختیاری است.
+            </p>
+            {pestelDimensions.map((dimension, index) => (
+              <details
+                key={dimension.key}
+                className="rounded-lg border border-border bg-background p-card"
+                open={index === 0}
+              >
+                <summary className="cursor-pointer text-base font-semibold leading-section">
+                  {dimension.title}
+                </summary>
+                <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
+                  {dimension.hint}
+                </p>
+                <div className="mt-field flex flex-col gap-field">
+                  {dimension.indicators.map((indicator) => {
+                    const item = readPestelFormIndicator(
+                      pestelIndicators,
+                      dimension.key,
+                      indicator.key,
+                    );
+                    const directionError = (
+                      form.formState.errors.pestelIndicators?.[dimension.key] as
+                        | Record<string, { direction?: { message?: string } } | undefined>
+                        | undefined
+                    )?.[indicator.key]?.direction?.message;
+                    return (
+                      <div key={indicator.key} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                        <div>
+                          <p className="text-sm font-medium leading-label">{indicator.title}</p>
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            {indicator.hint}
+                          </p>
+                        </div>
+                        <ScoreButtons
+                          value={item.score}
+                          labels={pestelScoreLabels}
+                          onChange={(score) =>
+                            updatePestelIndicator(form, dimension.key, indicator.key, { score })
+                          }
+                        />
+                        {item.score > 0 ? (
+                          <p className="text-xs font-medium leading-label text-muted-foreground">
+                            {pestelScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
+                          </p>
+                        ) : null}
+                        <div>
+                          <p className="text-sm font-medium leading-label">جهت اثر</p>
+                          <div className="mt-2">
+                            <DirectionButtons
+                              value={item.direction}
+                              onChange={(direction) =>
+                                updatePestelIndicator(form, dimension.key, indicator.key, {
+                                  direction,
+                                })
+                              }
+                            />
+                          </div>
+                          {directionError ? (
+                            <p className="mt-1 text-sm text-destructive">{directionError}</p>
+                          ) : null}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium leading-label">یادداشت اختیاری</p>
+                          <Textarea
+                            className="mt-2"
+                            rows={2}
+                            value={item.note}
+                            onChange={(event) =>
+                              updatePestelIndicator(form, dimension.key, indicator.key, {
+                                note: event.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <FormField
+                    control={form.control}
+                    name={dimension.key}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>جمع‌بندی {dimension.title}</FormLabel>
+                        <FormDescription>توضیح تکمیلی اختیاری برای این بُعد</FormDescription>
+                        <FormControl>
+                          <Textarea
+                            rows={3}
+                            name={field.name}
+                            ref={field.ref}
+                            onBlur={field.onBlur}
+                            value={typeof field.value === "string" ? field.value : ""}
+                            onChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </details>
             ))}
           </TabsContent>
 
-          <TabsContent value="meso" className="flex flex-col gap-section">
+          <TabsContent value="meso" className="flex flex-col gap-field">
             <p className="text-xs font-medium leading-label text-muted-foreground">
-              هر نیرو را از ۱ (ضعیف) تا ۵ (شدید) امتیاز بدهید.
+              هر شاخص را از ۱ (فشار خیلی کم) تا ۵ (فشار خیلی زیاد) امتیاز دهید. جمع‌بندی هر نیرو اختیاری است.
             </p>
-            {porterFields.map((item) => (
-              <FormField
-                key={item.name}
-                control={form.control}
-                name={item.name}
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex items-center justify-between gap-3">
-                      <FormLabel>{item.label}</FormLabel>
-                      <span className="text-sm font-bold tabular-nums leading-body">
-                        {Number(field.value).toLocaleString("fa-IR")} از ۵
-                      </span>
-                    </div>
-                    <FormDescription>{item.hint}</FormDescription>
-                    <FormControl>
-                      <Slider
-                        min={1}
-                        max={5}
-                        step={1}
-                        value={[field.value]}
-                        onValueChange={(values) => field.onChange(values[0] ?? 1)}
-                        onBlur={field.onBlur}
-                        name={field.name}
-                        ref={field.ref}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {porterForces.map((force, index) => (
+              <details
+                key={force.key}
+                className="rounded-lg border border-border bg-background p-card"
+                open={index === 0}
+              >
+                <summary className="cursor-pointer text-base font-semibold leading-section">
+                  {force.title}
+                </summary>
+                <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
+                  {force.hint}
+                </p>
+                <div className="mt-field flex flex-col gap-field">
+                  {force.indicators.map((indicator) => {
+                    const item = readPorterFormIndicator(
+                      porterIndicators,
+                      force.key,
+                      indicator.key,
+                    );
+                    return (
+                      <div key={indicator.key} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                        <div>
+                          <p className="text-sm font-medium leading-label">{indicator.title}</p>
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            {indicator.hint}
+                          </p>
+                        </div>
+                        <ScoreButtons
+                          value={item.score}
+                          labels={porterScoreLabels}
+                          onChange={(score) =>
+                            updatePorterIndicator(form, force.key, indicator.key, { score })
+                          }
+                        />
+                        {item.score > 0 ? (
+                          <p className="text-xs font-medium leading-label text-muted-foreground">
+                            {porterScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
+                          </p>
+                        ) : null}
+                        <div>
+                          <p className="text-sm font-medium leading-label">یادداشت اختیاری</p>
+                          <Textarea
+                            className="mt-2"
+                            rows={2}
+                            value={item.note}
+                            onChange={(event) =>
+                              updatePorterIndicator(form, force.key, indicator.key, {
+                                note: event.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <FormField
+                    control={form.control}
+                    name={`porterSummaries.${force.key as PorterForceKey}`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>جمع‌بندی {force.title}</FormLabel>
+                        <FormDescription>توضیح تکمیلی اختیاری برای این نیرو</FormDescription>
+                        <FormControl>
+                          <Textarea rows={3} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </details>
             ))}
           </TabsContent>
 

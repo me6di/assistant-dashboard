@@ -27,6 +27,14 @@ import {
 } from "@/lib/finance-schema";
 import { recordIdSchema } from "@/lib/ids";
 import { logServerError } from "@/lib/server-log";
+import {
+  hasFilledPestelIndicators,
+  hasFilledPorterIndicators,
+  parseStoredPestelIndicators,
+  parseStoredPorterIndicators,
+  summarizePestelIndicators,
+  summarizePorterIndicators,
+} from "@/lib/strategy-frameworks";
 
 export type { FinancePageData };
 
@@ -286,14 +294,20 @@ function advicePrompt(
   const macro = company.macroProfile;
   const meso = company.mesoProfile;
   const micro = company.microProfile;
-  const macroFilled = macro !== null && anyText([
-    macro.political,
-    macro.economic,
-    macro.social,
-    macro.technological,
-    macro.environmental,
-    macro.legal,
-  ]);
+  const pestelIndicators = parseStoredPestelIndicators(macro?.indicators);
+  const porterIndicators = parseStoredPorterIndicators(meso?.indicators);
+  const macroFilled =
+    macro !== null &&
+    (hasFilledPestelIndicators(pestelIndicators) ||
+      anyText([
+        macro.political,
+        macro.economic,
+        macro.social,
+        macro.technological,
+        macro.environmental,
+        macro.legal,
+      ]));
+  const mesoFilled = meso !== null;
   const microFilled =
     micro !== null &&
     anyText([
@@ -307,7 +321,7 @@ function advicePrompt(
     ]);
   const profileState = [
     macroFilled ? "کلان پر شده" : "کلان خالی",
-    meso ? "رقابت پر شده" : "رقابت خالی",
+    mesoFilled ? "رقابت پر شده" : "رقابت خالی",
     microFilled ? "آمیخته پر شده" : "آمیخته خالی",
   ].join("، ");
 
@@ -331,15 +345,34 @@ function advicePrompt(
     `نرخ بازگشت سرمایه سالانه درصد: ${numberText(metrics.annualRoiPercent)}`,
     `وضعیت امکان‌سنجی: ${feasibilityStatusLabels[metrics.status]}`,
     "محیط کلان (PESTEL):",
-    `سیاسی: ${textOrMissing(macro?.political)}`,
-    `اقتصادی: ${textOrMissing(macro?.economic)}`,
-    `اجتماعی: ${textOrMissing(macro?.social)}`,
-    `فناوری: ${textOrMissing(macro?.technological)}`,
-    `زیست‌محیطی: ${textOrMissing(macro?.environmental)}`,
-    `قانونی: ${textOrMissing(macro?.legal)}`,
+    hasFilledPestelIndicators(pestelIndicators)
+      ? summarizePestelIndicators(pestelIndicators, {
+          political: macro?.political,
+          economic: macro?.economic,
+          social: macro?.social,
+          technological: macro?.technological,
+          environmental: macro?.environmental,
+          legal: macro?.legal,
+        })
+      : [
+          `سیاسی: ${textOrMissing(macro?.political)}`,
+          `اقتصادی: ${textOrMissing(macro?.economic)}`,
+          `اجتماعی: ${textOrMissing(macro?.social)}`,
+          `فناوری: ${textOrMissing(macro?.technological)}`,
+          `زیست‌محیطی: ${textOrMissing(macro?.environmental)}`,
+          `قانونی: ${textOrMissing(macro?.legal)}`,
+        ].join("\n"),
     "رقابت صنعت (پورتر):",
     meso
-      ? `رقابت ${meso.rivalry}، تهدید تازه‌وارد ${meso.newEntrantsThreat}، تهدید جایگزین ${meso.substitutesThreat}، قدرت خریدار ${meso.buyerPower}، قدرت تأمین‌کننده ${meso.supplierPower} (مقیاس ۱ تا ۵)`
+      ? hasFilledPorterIndicators(porterIndicators)
+        ? summarizePorterIndicators(porterIndicators, {
+            rivalry: meso.rivalry,
+            newEntrantsThreat: meso.newEntrantsThreat,
+            substitutesThreat: meso.substitutesThreat,
+            buyerPower: meso.buyerPower,
+            supplierPower: meso.supplierPower,
+          })
+        : `رقابت ${meso.rivalry}، تهدید تازه‌وارد ${meso.newEntrantsThreat}، تهدید جایگزین ${meso.substitutesThreat}، قدرت خریدار ${meso.buyerPower}، قدرت تأمین‌کننده ${meso.supplierPower} (مقیاس ۱ تا ۵)`
       : "ثبت نشده",
     "آمیخته بازاریابی:",
     `محصول: ${textOrMissing(micro?.product)}`,

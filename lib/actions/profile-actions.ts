@@ -15,6 +15,15 @@ import {
   type PestelInput,
   type PorterInput,
 } from "@/lib/profile-schema";
+import {
+  compactPestelIndicators,
+  compactPorterIndicators,
+  parseStoredPestelIndicators,
+  parseStoredPorterIndicators,
+  indicatorsToJson,
+  porterForceAverage,
+  roundForceScore,
+} from "@/lib/strategy-frameworks";
 
 export type { BusinessProfile, CompanyProfileInput, MarketingMixInput, PestelInput, PorterInput };
 
@@ -52,6 +61,7 @@ export async function getBusinessProfile(): Promise<BusinessProfile | null> {
           technological: text(macro.technological),
           environmental: text(macro.environmental),
           legal: text(macro.legal),
+          indicators: parseStoredPestelIndicators(macro.indicators),
         }
       : null,
     porter: meso
@@ -61,6 +71,7 @@ export async function getBusinessProfile(): Promise<BusinessProfile | null> {
           substitutesThreat: meso.substitutesThreat,
           buyerPower: meso.buyerPower,
           supplierPower: meso.supplierPower,
+          indicators: parseStoredPorterIndicators(meso.indicators),
         }
       : null,
     mix: micro
@@ -84,6 +95,8 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
   }
 
   const data = parsed.data;
+  const pestelIndicators = compactPestelIndicators(data.pestelIndicators);
+  const porterIndicators = compactPorterIndicators(data.porterIndicators, data.porterSummaries);
   const macro = {
     political: optionalText(data.political),
     economic: optionalText(data.economic),
@@ -91,13 +104,7 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
     technological: optionalText(data.technological),
     environmental: optionalText(data.environmental),
     legal: optionalText(data.legal),
-  };
-  const meso = {
-    rivalry: data.rivalry,
-    newEntrantsThreat: data.newEntrantsThreat,
-    substitutesThreat: data.substitutesThreat,
-    buyerPower: data.buyerPower,
-    supplierPower: data.supplierPower,
+    indicators: indicatorsToJson(pestelIndicators),
   };
   const micro = {
     product: optionalText(data.product),
@@ -115,6 +122,40 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
         name: data.name,
         industry: data.industry,
       });
+
+      const existingMeso = await tx.orm.public.MesoProfile.where({ companyId: company.id })
+        .select(
+          "rivalry",
+          "newEntrantsThreat",
+          "substitutesThreat",
+          "buyerPower",
+          "supplierPower",
+        )
+        .first();
+
+      const meso = {
+        rivalry: roundForceScore(
+          porterForceAverage(porterIndicators, "rivalry"),
+          existingMeso?.rivalry ?? 3,
+        ),
+        newEntrantsThreat: roundForceScore(
+          porterForceAverage(porterIndicators, "newEntrantsThreat"),
+          existingMeso?.newEntrantsThreat ?? 3,
+        ),
+        substitutesThreat: roundForceScore(
+          porterForceAverage(porterIndicators, "substitutesThreat"),
+          existingMeso?.substitutesThreat ?? 3,
+        ),
+        buyerPower: roundForceScore(
+          porterForceAverage(porterIndicators, "buyerPower"),
+          existingMeso?.buyerPower ?? 3,
+        ),
+        supplierPower: roundForceScore(
+          porterForceAverage(porterIndicators, "supplierPower"),
+          existingMeso?.supplierPower ?? 3,
+        ),
+        indicators: indicatorsToJson(porterIndicators),
+      };
 
       await tx.orm.public.MacroProfile.select("id").upsert({
         create: { companyId: company.id, ...macro },
@@ -134,6 +175,7 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
     });
     revalidatePath("/profile");
     revalidatePath("/profile/edit");
+    revalidatePath("/reports");
     return actionOk();
   } catch (error) {
     return actionFail(logServerError(error, "ذخیره در پایگاه داده انجام نشد."));

@@ -20,6 +20,7 @@ export async function getCurrentCompanyWithProfiles() {
         "technological",
         "environmental",
         "legal",
+        "indicators",
       ),
     )
     .include("mesoProfile", (profile) =>
@@ -29,6 +30,7 @@ export async function getCurrentCompanyWithProfiles() {
         "substitutesThreat",
         "buyerPower",
         "supplierPower",
+        "indicators",
       ),
     )
     .include("microProfile", (profile) =>

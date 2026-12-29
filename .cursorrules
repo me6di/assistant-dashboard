@@ -222,3 +222,7 @@ Tremor charts keep Tremor's own color names. Those names build Tailwind classes 
 ### Management report
 
 The executive report at `/reports` serializes every number with `decimalToNumber` and every calendar date through `lib/dates.ts` before it reaches a Client Component. Print hides the dashboard shell and the report controls with `print:hidden`. Page size, exact badge color, and `break-inside: avoid` for report cards and table rows live only in the `@media print` block in `app/globals.css`.
+
+### Strategy indicators
+
+PESTEL and Porter Five Forces catalogs, Zod schemas, averages, Persian status labels, and AI-readable summaries live only in `lib/strategy-frameworks.ts`. Persist scored indicators in `MacroProfile.indicators` and `MesoProfile.indicators` as jsonb. Keep the existing PESTEL text columns as optional dimension summaries, and keep the MesoProfile integer scores as rounded force averages for older readers. When indicators are present, `/reports` and Gemini prompts use the structured summary; when they are empty, fall back to the previous text fields and integer scores.

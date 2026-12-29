@@ -93,6 +93,7 @@ model MacroProfile {
   technological String?
   environmental String?
   legal         String?
+  indicators    Json(storage: jsonb)?
 }
 
 model MesoProfile {
@@ -105,6 +106,7 @@ model MesoProfile {
   substitutesThreat Int
   buyerPower        Int
   supplierPower     Int
+  indicators        Json(storage: jsonb)?
 }
 
 model MicroProfile {

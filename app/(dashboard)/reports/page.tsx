@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { PestelProfileCard, PorterProfileCard } from "@/components/profile/strategy-profile-cards";
 import { PrintReportButton } from "@/components/reports/print-report-button";
 import {
   ExecutiveSummarySection,
@@ -23,6 +24,10 @@ import { formatUtcCalendar, formatUtcCalendarOrDash, formatUtcDate } from "@/lib
 import { formatCount, formatMoney, formatPercent, formatRatio } from "@/lib/finance-format";
 import type { ExecutiveReport, ReportMix, ReportPestel, ReportPorter } from "@/lib/report-schema";
 import { getExecutiveReport } from "@/lib/reports";
+import {
+  hasFilledPestelIndicators,
+  hasFilledPorterIndicators,
+} from "@/lib/strategy-frameworks";
 import { surveyStatusLabels } from "@/lib/survey-schema";
 
 function KpiCard({ label, value }: { label: string; value: string }) {
@@ -61,6 +66,24 @@ function ProfileFields({ rows }: { rows: Array<{ label: string; value: string }>
 }
 
 function PestelCard({ pestel }: { pestel: ReportPestel | null }) {
+  if (pestel && hasFilledPestelIndicators(pestel.indicators)) {
+    return (
+      <div className="report-card">
+        <PestelProfileCard
+          summaries={{
+            political: pestel.political,
+            economic: pestel.economic,
+            social: pestel.social,
+            technological: pestel.technological,
+            environmental: pestel.environmental,
+            legal: pestel.legal,
+          }}
+          indicators={pestel.indicators}
+        />
+      </div>
+    );
+  }
+
   return (
     <Card className="report-card">
       <h3 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h3>
@@ -83,6 +106,23 @@ function PestelCard({ pestel }: { pestel: ReportPestel | null }) {
 }
 
 function PorterCard({ porter }: { porter: ReportPorter | null }) {
+  if (porter && hasFilledPorterIndicators(porter.indicators)) {
+    return (
+      <div className="report-card">
+        <PorterProfileCard
+          scores={{
+            rivalry: porter.rivalry,
+            newEntrantsThreat: porter.newEntrantsThreat,
+            substitutesThreat: porter.substitutesThreat,
+            buyerPower: porter.buyerPower,
+            supplierPower: porter.supplierPower,
+          }}
+          indicators={porter.indicators}
+        />
+      </div>
+    );
+  }
+
   return (
     <Card className="report-card">
       <h3 className="text-base font-semibold leading-section">پنج نیروی پورتر</h3>
@@ -172,7 +212,7 @@ function ReportDocument({ report, generatedOn }: { report: ExecutiveReport; gene
 
         <section className="flex flex-col gap-field">
           <h2 className="text-lg font-semibold leading-section">چکیده تحلیل استراتژیک</h2>
-          <div className="grid gap-field lg:grid-cols-3">
+          <div className="flex flex-col gap-field">
             <PestelCard pestel={report.pestel} />
             <PorterCard porter={report.porter} />
             <MixCard mix={report.mix} />

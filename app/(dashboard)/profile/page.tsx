@@ -1,13 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
+import { PestelProfileCard, PorterProfileCard } from "@/components/profile/strategy-profile-cards";
 import { Card } from "@/components/ui/card";
 import { getBusinessProfile, type BusinessProfile } from "@/lib/actions/profile-actions";
 import { formatUtcTimestamp } from "@/lib/dates";
-
-function scoreLabel(value: number | undefined) {
-  if (value == null) return "";
-  return `${value.toLocaleString("fa-IR")} از ۵`;
-}
 
 function Section({
   title,
@@ -73,26 +70,34 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
           ویرایش
         </Link>
       </div>
-      <Section
-        title="محیط کلان (PESTEL)"
-        rows={[
-          { label: "سیاسی", value: profile.pestel?.political ?? "" },
-          { label: "اقتصادی", value: profile.pestel?.economic ?? "" },
-          { label: "اجتماعی", value: profile.pestel?.social ?? "" },
-          { label: "فناوری", value: profile.pestel?.technological ?? "" },
-          { label: "زیست‌محیطی", value: profile.pestel?.environmental ?? "" },
-          { label: "قانونی", value: profile.pestel?.legal ?? "" },
-        ]}
+      <PestelProfileCard
+        summaries={
+          profile.pestel
+            ? {
+                political: profile.pestel.political,
+                economic: profile.pestel.economic,
+                social: profile.pestel.social,
+                technological: profile.pestel.technological,
+                environmental: profile.pestel.environmental,
+                legal: profile.pestel.legal,
+              }
+            : null
+        }
+        indicators={profile.pestel?.indicators ?? null}
       />
-      <Section
-        title="صنعت (پنج نیروی پورتر)"
-        rows={[
-          { label: "رقابت موجود", value: scoreLabel(profile.porter?.rivalry) },
-          { label: "تازه‌واردها", value: scoreLabel(profile.porter?.newEntrantsThreat) },
-          { label: "جایگزین‌ها", value: scoreLabel(profile.porter?.substitutesThreat) },
-          { label: "قدرت خریداران", value: scoreLabel(profile.porter?.buyerPower) },
-          { label: "قدرت تأمین‌کنندگان", value: scoreLabel(profile.porter?.supplierPower) },
-        ]}
+      <PorterProfileCard
+        scores={
+          profile.porter
+            ? {
+                rivalry: profile.porter.rivalry,
+                newEntrantsThreat: profile.porter.newEntrantsThreat,
+                substitutesThreat: profile.porter.substitutesThreat,
+                buyerPower: profile.porter.buyerPower,
+                supplierPower: profile.porter.supplierPower,
+              }
+            : null
+        }
+        indicators={profile.porter?.indicators ?? null}
       />
       <Section
         title="سطح خرد (۴پی / ۷پی)"
@@ -111,6 +116,7 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
 }
 
 export default async function ProfilePage() {
+  await connection();
   const profile = await getBusinessProfile();
   return <ProfileView profile={profile} />;
 }
