@@ -13,9 +13,11 @@ import {
 
 export function IndicatorDefinition({
   title,
+  englishTitle,
   definition,
 }: {
   title: string;
+  englishTitle?: string;
   definition: string;
 }) {
   return (
@@ -33,6 +35,9 @@ export function IndicatorDefinition({
         <DialogHeader>
           <DialogTitle>تعریف و نقش شاخص</DialogTitle>
           <DialogDescription>{title}</DialogDescription>
+          {englishTitle ? (
+            <p className="text-xs font-medium leading-label text-muted-foreground">{englishTitle}</p>
+          ) : null}
         </DialogHeader>
         <p className="text-sm leading-body text-foreground">{definition}</p>
       </DialogContent>

@@ -140,85 +140,85 @@ function money(value: number): string {
 function pestelIndicators(): StoredPestelIndicators {
   const stored: StoredPestelIndicators = {
     political: {
-      foreignTradeSanctions: {
+      foreign_trade_risks: {
         level: 2,
         note: "ترخیص دانه سبز با تأخیر گمرکی همراه است و موجودی ایمنی شش‌هفته‌ای لازم دارد.",
       },
-      taxTariffPolicies: {
+      tariffs: {
         level: 2,
         note: "تعرفه واردات دانه و ماشین برشته‌کاری هزینه تمام‌شده هر کیلو را بالا نگه داشته است.",
       },
-      subsidiesIncentives: {
+      government_subsidies: {
         level: 2,
         note: "یارانه انرژی برای کارگاه برشته‌کاری ناپایدار است و قبض گاز در زمستان جهش می‌کند.",
       },
     },
     economic: {
-      inflationRate: {
+      inflation_rate: {
         level: 1,
         note: "تورم بالای ۵۰ درصد فاصله به‌روزرسانی منو را به کمتر از یک ماه رسانده است.",
       },
-      fxVolatility: {
+      exchange_rates: {
         level: 2,
         note: "نوسان ارز قیمت دانه اتیوپی و برزیل را در هر محموله جابه‌جا می‌کند.",
       },
-      purchasingPower: {
+      disposable_income: {
         level: 2,
         note: "مشتری وفادار هنوز می‌خرد، اما تعداد شات اضافه و شیرینی کنار قهوه کم شده است.",
       },
     },
     social: {
-      lifestyleConsumption: {
+      lifestyle_consumption: {
         level: 4,
         note: "فرهنگ کافه‌نشینی در محله‌های مرکزی تهران رشد کرده و قرار کاری روی میز کافه عادی شده است.",
       },
-      qualityHealthAttitude: {
+      health_work_attitudes: {
         level: 4,
         note: "بخشی از مشتری‌ها خاستگاه دانه، تاریخ برشته‌کاری و گزینه کم‌قند را جدی می‌پرسند.",
       },
-      customerAwareness: {
+      education_awareness: {
         level: 4,
         note: "مخاطب اینستاگرام قیمت و نت طعمی را قبل از آمدن با دو کافه دیگر مقایسه می‌کند.",
       },
     },
     technological: {
-      digitalizationOnline: {
+      digital_ecommerce_infra: {
         level: 4,
         note: "سفارش آنلاین دانه و نوشیدنی از سایت و اسنپ‌فود سهم رو به رشدی از فروش دارد.",
       },
-      digitalInfrastructure: {
+      ict_connectivity: {
         level: 3,
         note: "پرداخت آنلاین پایدار است، اما قطعی گاه‌به‌گاه اینترنت صندوق را کند می‌کند.",
       },
-      processAutomation: {
+      production_automation: {
         level: 2,
         note: "موجودی دانه و برنامه برشته‌کاری هنوز در دفتر و فایل جدا ثبت می‌شود.",
       },
     },
     environmental: {
-      energyWaterMaterials: {
+      energy_renewables: {
         level: 2,
         note: "هزینه گاز رستر و برق دستگاه اسپرسو حاشیه نوشیدنی گرم را فشرده کرده است.",
       },
-      wastePackaging: {
+      waste_recycling: {
         level: 3,
         note: "پاکت سوپاپ‌دار و لیوان بیرون‌بر هزینه دارد، اما هنوز قابل مدیریت است.",
       },
-      climateSeasonal: {
+      weather_seasonality: {
         level: 3,
         note: "تابستان فروش نوشیدنی سرد را بالا می‌برد و زمستان مصرف اسپرسو و دمنوش را.",
       },
     },
     legal: {
-      laborInsuranceWage: {
+      labor_laws: {
         level: 2,
         note: "حداقل دستمزد و بیمه باریستا و کمک‌کار رستری هر سال بودجه نیرو را جابه‌جا می‌کند.",
       },
-      licensesHealthSafety: {
+      industry_licensing_regs: {
         level: 2,
         note: "تمدید پروانه بهداشت و بازدید کارگاه برشته‌کاری زمان‌بر و وابسته به رفع نقص جزئی است.",
       },
-      consumerProtection: {
+      consumer_protection_laws: {
         level: 3,
         note: "برچسب قیمت و تاریخ انقضای بسته باید دقیق باشد تا ریسک تعزیرات کنترل شود.",
       },

@@ -30,6 +30,7 @@ import {
 } from "@/lib/profile-schema";
 import {
   pestelDimensions,
+  pestelIndicatorMatchesQuery,
   pestelLevels,
   porterForces,
   porterScoreLabels,
@@ -225,6 +226,16 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
   });
   const pestelIndicators = useWatch({ control: form.control, name: "pestelIndicators" });
   const porterIndicators = useWatch({ control: form.control, name: "porterIndicators" });
+  const [pestelQuery, setPestelQuery] = useState("");
+  const pestelSearchActive = pestelQuery.trim().length > 0;
+  const pestelMatchCount = pestelDimensions.reduce(
+    (count, dimension) =>
+      count +
+      dimension.indicators.filter((indicator) =>
+        pestelIndicatorMatchesQuery(indicator, pestelQuery),
+      ).length,
+    0,
+  );
 
   const stepIndex = steps.indexOf(step);
 
@@ -328,16 +339,42 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
               فقط شاخص‌هایی را انتخاب کنید که برای این کسب‌وکار معنا دارند. پس از انتخاب، وضعیت را
               نسبت به حالت نرمال مشخص کنید. جمع‌بندی هر بُعد اختیاری است.
             </p>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="pestel-indicator-search" className="text-sm font-medium leading-label">
+                جستجوی سریع شاخص
+              </label>
+              <Input
+                id="pestel-indicator-search"
+                value={pestelQuery}
+                onChange={(event) => setPestelQuery(event.target.value)}
+                placeholder="مثلاً تورم یا مالیات"
+                autoComplete="off"
+              />
+              {pestelSearchActive ? (
+                <p className="text-xs font-medium leading-label text-muted-foreground tabular-nums">
+                  {pestelMatchCount.toLocaleString("fa-IR")} شاخص مطابق جستجو
+                </p>
+              ) : null}
+            </div>
+            {pestelSearchActive && pestelMatchCount === 0 ? (
+              <p className="text-sm leading-body text-muted-foreground">
+                شاخصی با این عبارت پیدا نشد.
+              </p>
+            ) : null}
             {pestelDimensions.map((dimension, index) => {
               const selectedCount = dimension.indicators.filter(
                 (indicator) =>
                   readPestelFormIndicator(pestelIndicators, dimension.key, indicator.key).selected,
               ).length;
+              const visibleIndicators = dimension.indicators.filter((indicator) =>
+                pestelIndicatorMatchesQuery(indicator, pestelQuery),
+              );
+              if (pestelSearchActive && visibleIndicators.length === 0) return null;
               return (
               <details
                 key={dimension.key}
                 className="rounded-lg border border-border bg-background p-card"
-                open={index === 0}
+                open={pestelSearchActive || index === 0}
               >
                 <summary className="cursor-pointer text-base font-semibold leading-section">
                   <span className="inline-flex flex-wrap items-baseline gap-2">
@@ -352,7 +389,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
                   {dimension.hint}
                 </p>
                 <div className="mt-field flex flex-col gap-field">
-                  {dimension.indicators.map((indicator) => {
+                  {visibleIndicators.map((indicator) => {
                     const item = readPestelFormIndicator(
                       pestelIndicators,
                       dimension.key,
@@ -381,6 +418,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
                           </label>
                           <IndicatorDefinition
                             title={indicator.title}
+                            englishTitle={indicator.englishTitle}
                             definition={indicator.definitionAndRole}
                           />
                         </div>

@@ -154,6 +154,7 @@ export function PestelProfileCard({
                             <p className="text-sm leading-body">{indicator.title}</p>
                             <IndicatorDefinition
                               title={indicator.title}
+                              englishTitle={indicator.englishTitle}
                               definition={indicator.definitionAndRole}
                             />
                           </div>
