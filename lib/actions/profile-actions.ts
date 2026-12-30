@@ -109,16 +109,6 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
     legal: optionalText(data.legal),
     indicators: indicatorsToJson(pestelIndicators),
   };
-  const micro = {
-    product: optionalText(data.product),
-    price: optionalText(data.price),
-    place: optionalText(data.place),
-    promotion: optionalText(data.promotion),
-    people: optionalText(data.people),
-    process: optionalText(data.process),
-    physicalEvidence: optionalText(data.physicalEvidence),
-  };
-
   try {
     await db.transaction(async (tx) => {
       const company = await upsertCurrentCompany(tx, {
@@ -170,15 +160,12 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
         update: meso,
         conflictOn: { companyId: company.id },
       });
-      await tx.orm.public.MicroProfile.select("id").upsert({
-        create: { companyId: company.id, ...micro },
-        update: micro,
-        conflictOn: { companyId: company.id },
-      });
     });
     revalidatePath("/profile");
     revalidatePath("/profile/edit");
+    revalidatePath("/micro-environment");
     revalidatePath("/reports");
+    revalidatePath("/");
     return actionOk();
   } catch (error) {
     return actionFail(logServerError(error, "ذخیره در پایگاه داده انجام نشد."));

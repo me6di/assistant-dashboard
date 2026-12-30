@@ -121,6 +121,7 @@ model MicroProfile {
   people           String?
   process          String?
   physicalEvidence String?
+  structuredData   Json(storage: jsonb)?
 }
 
 enum SurveyStatus {

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { CampaignStatus } from "@/lib/campaign-schema";
 import type { FeasibilityStatus } from "@/lib/finance";
+import type { StoredMicroData } from "@/lib/micro-framework";
 import type {
   StoredPestelIndicators,
   StoredPorterIndicators,
@@ -67,6 +68,7 @@ export type ReportMix = {
   people: string;
   process: string;
   physicalEvidence: string;
+  structuredData: StoredMicroData | null;
 };
 
 export type ReportGoal = {

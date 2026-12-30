@@ -6,42 +6,13 @@ import { Card } from "@/components/ui/card";
 import { getBusinessProfile, type BusinessProfile } from "@/lib/actions/profile-actions";
 import { formatUtcTimestamp } from "@/lib/dates";
 
-function Section({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { label: string; value: string }[];
-}) {
-  const filled = rows.some((row) => row.value.trim().length > 0);
-  return (
-    <Card>
-      <h2 className="text-base font-semibold leading-section">{title}</h2>
-      {filled ? (
-        <dl className="mt-field flex flex-col gap-3">
-          {rows.map((row) => (
-            <div key={row.label}>
-              <dt className="text-xs font-medium leading-label text-muted-foreground">{row.label}</dt>
-              <dd className="mt-1 text-sm leading-body whitespace-pre-wrap tabular-nums">
-                {row.value.trim() || "—"}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
-      )}
-    </Card>
-  );
-}
-
 function ProfileView({ profile }: { profile: BusinessProfile | null }) {
   if (!profile) {
     return (
       <Card>
         <h1 className="text-2xl font-semibold leading-title">محیط کلان</h1>
         <p className="mt-2 text-sm leading-body text-muted-foreground">
-          هنوز محیط کلانی ذخیره نشده است. از فرم چندمرحله‌ای، کشور، صنعت، شاخص‌های کلان و آمیختهٔ بازاریابی را وارد کنید.
+          هنوز محیط کلانی ذخیره نشده است. از فرم چندمرحله‌ای، کشور، صنعت و شاخص‌های کلان و میانی را وارد کنید.
         </p>
         <Link
           href="/profile/edit"
@@ -100,18 +71,18 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
         }
         indicators={profile.porter?.indicators ?? null}
       />
-      <Section
-        title="سطح خرد (۴پی / ۷پی)"
-        rows={[
-          { label: "محصول", value: profile.mix?.product ?? "" },
-          { label: "قیمت", value: profile.mix?.price ?? "" },
-          { label: "مکان", value: profile.mix?.place ?? "" },
-          { label: "ترویج", value: profile.mix?.promotion ?? "" },
-          { label: "افراد", value: profile.mix?.people ?? "" },
-          { label: "فرآیند", value: profile.mix?.process ?? "" },
-          { label: "شواهد فیزیکی", value: profile.mix?.physicalEvidence ?? "" },
-        ]}
-      />
+      <Card>
+        <h2 className="text-base font-semibold leading-section">محیط خرد</h2>
+        <p className="mt-2 text-sm leading-body text-muted-foreground">
+          سوالات، شاخص‌ها و مدل‌های محیط خرد در تب مستقل ثبت و مشاهده می‌شوند.
+        </p>
+        <Link
+          href="/micro-environment"
+          className="mt-field inline-flex h-(--control-height) items-center rounded-md bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
+        >
+          رفتن به محیط خرد
+        </Link>
+      </Card>
     </div>
   );
 }

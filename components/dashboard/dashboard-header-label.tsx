@@ -6,6 +6,8 @@ const pageLabels: { href: string; label: string; prefix?: boolean }[] = [
   { href: "/", label: "نمای کلی" },
   { href: "/profile/edit", label: "ویرایش محیط کلان" },
   { href: "/profile", label: "محیط کلان" },
+  { href: "/micro-environment/edit", label: "ویرایش محیط خرد" },
+  { href: "/micro-environment", label: "محیط خرد" },
   { href: "/marketing-goals", label: "اهداف بازاریابی" },
   { href: "/campaigns", label: "کمپین‌ساز و جدول هدف‌گذاری فروش" },
   { href: "/finance", label: "مالی و امکان‌سنجی" },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { MicroEnvironmentView } from "@/components/micro/micro-environment-view";
 import { PestelProfileCard, PorterProfileCard } from "@/components/profile/strategy-profile-cards";
 import { PrintReportButton } from "@/components/reports/print-report-button";
 import {
@@ -24,6 +25,7 @@ import { formatUtcCalendar, formatUtcCalendarOrDash, formatUtcDate } from "@/lib
 import { formatCount, formatMoney, formatPercent, formatRatio } from "@/lib/finance-format";
 import type { ExecutiveReport, ReportMix, ReportPestel, ReportPorter } from "@/lib/report-schema";
 import { getExecutiveReport } from "@/lib/reports";
+import { hasFilledMicroData } from "@/lib/micro-framework";
 import { hasFilledPestelIndicators } from "@/lib/strategy-frameworks";
 import { surveyStatusLabels } from "@/lib/survey-schema";
 
@@ -135,10 +137,22 @@ function PorterCard({ porter }: { porter: ReportPorter | null }) {
   );
 }
 
-function MixCard({ mix }: { mix: ReportMix | null }) {
+function MixCard({ mix, industry }: { mix: ReportMix | null; industry: string }) {
+  if (mix && hasFilledMicroData(mix.structuredData)) {
+    return (
+      <div className="report-card">
+        <MicroEnvironmentView
+          stored={mix.structuredData}
+          fallbackIndustry={industry}
+          fallbackMix={mix}
+        />
+      </div>
+    );
+  }
+
   return (
     <Card className="report-card">
-      <h3 className="text-base font-semibold leading-section">آمیخته بازاریابی (۴پی/۷پی)</h3>
+      <h3 className="text-base font-semibold leading-section">محیط خرد</h3>
       {mix ? (
         <ProfileFields
           rows={[
@@ -202,7 +216,7 @@ function ReportDocument({ report, generatedOn }: { report: ExecutiveReport; gene
           <div className="flex flex-col gap-field">
             <PestelCard pestel={report.pestel} industry={report.industry} />
             <PorterCard porter={report.porter} />
-            <MixCard mix={report.mix} />
+            <MixCard mix={report.mix} industry={report.industry} />
           </div>
         </section>
 

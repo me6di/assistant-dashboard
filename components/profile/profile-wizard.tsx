@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { saveCompanyProfile } from "@/lib/actions/profile-actions";
 import {
   companyProfileSchema,
@@ -29,7 +28,7 @@ import {
   type CompanyProfileInput,
 } from "@/lib/profile-schema";
 
-const steps = ["macro", "meso", "micro"] as const;
+const steps = ["macro", "meso"] as const;
 type Step = (typeof steps)[number];
 
 const macroFields = [
@@ -50,35 +49,10 @@ const mesoFields = [
   "porterSummaries",
 ] as const satisfies readonly FieldPath<CompanyProfileInput>[];
 
-const microFields = [
-  "product",
-  "price",
-  "place",
-  "promotion",
-  "people",
-  "process",
-  "physicalEvidence",
-] as const satisfies readonly FieldPath<CompanyProfileInput>[];
-
 const fieldsByStep: Record<Step, readonly FieldPath<CompanyProfileInput>[]> = {
   macro: macroFields,
   meso: mesoFields,
-  micro: microFields,
 };
-
-const mixFields: {
-  name: (typeof microFields)[number];
-  label: string;
-  group: "4P" | "7P";
-}[] = [
-  { name: "product", label: "محصول", group: "4P" },
-  { name: "price", label: "قیمت", group: "4P" },
-  { name: "place", label: "مکان / توزیع", group: "4P" },
-  { name: "promotion", label: "ترویج", group: "4P" },
-  { name: "people", label: "افراد", group: "7P" },
-  { name: "process", label: "فرآیند", group: "7P" },
-  { name: "physicalEvidence", label: "شواهد فیزیکی", group: "7P" },
-];
 
 export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) {
   const router = useRouter();
@@ -123,11 +97,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
       setStep("macro");
       return;
     }
-    if (errors.porterIndicators || errors.porterSummaries) {
-      setStep("meso");
-      return;
-    }
-    setStep("micro");
+    setStep("meso");
   }
 
   function onSubmit(values: CompanyProfileInput) {
@@ -145,7 +115,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
         className="flex flex-col gap-section"
         onSubmit={(event) => {
           event.preventDefault();
-          if (step !== "micro") {
+          if (step !== "meso") {
             void goNext();
             return;
           }
@@ -156,7 +126,6 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
           <TabsList>
             <TabsTrigger value="macro">کلان · PESTEL</TabsTrigger>
             <TabsTrigger value="meso">میانی · پورتر</TabsTrigger>
-            <TabsTrigger value="micro">خرد · ۴پی / ۷پی</TabsTrigger>
           </TabsList>
 
           <TabsContent value="macro" className="flex flex-col gap-field">
@@ -194,34 +163,6 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
           <TabsContent value="meso" className="flex flex-col gap-field">
             <PorterMesoFields form={form} />
           </TabsContent>
-
-          <TabsContent value="micro" className="flex flex-col gap-section">
-            {(["4P", "7P"] as const).map((group) => (
-              <fieldset key={group} className="flex flex-col gap-field">
-                <legend className="text-sm font-semibold leading-section text-muted-foreground">
-                  {group === "4P" ? "آمیخته بازاریابی ۴پی" : "سه پی تکمیلی (۷پی)"}
-                </legend>
-                {mixFields
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <FormField
-                      key={item.name}
-                      control={form.control}
-                      name={item.name}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{item.label}</FormLabel>
-                          <FormControl>
-                            <Textarea rows={3} {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  ))}
-              </fieldset>
-            ))}
-          </TabsContent>
         </Tabs>
 
         {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
@@ -235,7 +176,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
           >
             بازگشت
           </Button>
-          {step === "micro" ? (
+          {step === "meso" ? (
             <Button type="submit" disabled={pending}>
               {pending ? "در حال ذخیره…" : "ذخیره محیط کلان"}
             </Button>

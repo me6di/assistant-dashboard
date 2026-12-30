@@ -1025,6 +1025,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "structuredData": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1073,6 +1080,9 @@
                 },
                 "promotion": {
                   "column": "promotion"
+                },
+                "structuredData": {
+                  "column": "structuredData"
                 }
               },
               "namespaceId": "public",
@@ -2072,6 +2082,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "structuredData": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -2434,7 +2449,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "737a008543969fa0b830433cf46d25cddf72a8fb62fe45edd60f3347ef67ce8f"
+    "storageHash": "682ece0834a0bd7df9b5a3e66333d50900f236c72cc54be5c65551374109ab01"
   },
   "execution": {
     "executionHash": "c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e",

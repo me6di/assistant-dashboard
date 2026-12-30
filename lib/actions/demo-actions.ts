@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import {
   buildSepidarDemoDataset,
   demoMacroIndicatorsJson,
+  demoMicroDataJson,
   demoPorterIndicatorsJson,
 } from "@/lib/demo-data";
 import { logServerError } from "@/lib/server-log";
@@ -19,6 +20,8 @@ const demoPaths = [
   "/",
   "/profile",
   "/profile/edit",
+  "/micro-environment",
+  "/micro-environment/edit",
   "/marketing-goals",
   "/campaigns",
   "/surveys",
@@ -97,6 +100,7 @@ export async function seedRealisticDemoData(): Promise<ActionResult> {
         people: dataset.micro.people,
         process: dataset.micro.process,
         physicalEvidence: dataset.micro.physicalEvidence,
+        structuredData: demoMicroDataJson(dataset.micro.structuredData),
       });
 
       for (const goal of dataset.goals) {

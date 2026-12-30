@@ -28,6 +28,11 @@ import {
 import { recordIdSchema } from "@/lib/ids";
 import { logServerError } from "@/lib/server-log";
 import {
+  hasFilledMicroData,
+  parseStoredMicroData,
+  summarizeMicroData,
+} from "@/lib/micro-framework";
+import {
   hasFilledPestelIndicators,
   hasFilledPorterIndicators,
   parseStoredPestelIndicators,
@@ -267,7 +272,7 @@ function numberText(value: number | null): string {
 }
 
 const adviceSystemPrompt = `شما مشاور امکان‌سنجی کسب‌وکار هستید.
-ورودی شامل اعداد مالی یک طرح و، در صورت وجود، تحلیل استراتژیک شرکت است: محیط کلان (PESTEL) همراه با کشور، صنعت و منبع شاخص‌ها، رقابت صنعت (پورتر) و آمیخته بازاریابی (۴پی/۷پی).
+ورودی شامل اعداد مالی یک طرح و، در صورت وجود، تحلیل استراتژیک شرکت است: محیط کلان (PESTEL) همراه با کشور، صنعت و منبع شاخص‌ها، رقابت صنعت (پورتر) و محیط خرد.
 
 قواعد خروجی:
 - همهٔ متن‌ها فارسی، مشخص و قابل اقدام باشند.
@@ -296,6 +301,7 @@ function advicePrompt(
   const micro = company.microProfile;
   const pestelIndicators = parseStoredPestelIndicators(macro?.indicators);
   const porterIndicators = parseStoredPorterIndicators(meso?.indicators);
+  const microData = parseStoredMicroData(micro?.structuredData);
   const macroFilled =
     macro !== null &&
     (hasFilledPestelIndicators(pestelIndicators) ||
@@ -310,19 +316,20 @@ function advicePrompt(
   const mesoFilled = meso !== null;
   const microFilled =
     micro !== null &&
-    anyText([
-      micro.product,
-      micro.price,
-      micro.place,
-      micro.promotion,
-      micro.people,
-      micro.process,
-      micro.physicalEvidence,
-    ]);
+    (hasFilledMicroData(microData) ||
+      anyText([
+        micro.product,
+        micro.price,
+        micro.place,
+        micro.promotion,
+        micro.people,
+        micro.process,
+        micro.physicalEvidence,
+      ]));
   const profileState = [
     macroFilled ? "کلان پر شده" : "کلان خالی",
     mesoFilled ? "رقابت پر شده" : "رقابت خالی",
-    microFilled ? "آمیخته پر شده" : "آمیخته خالی",
+    microFilled ? "خرد پر شده" : "خرد خالی",
   ].join("، ");
 
   return [
@@ -376,14 +383,18 @@ function advicePrompt(
           })
         : `رقابت ${meso.rivalry}، تهدید تازه‌وارد ${meso.newEntrantsThreat}، تهدید جایگزین ${meso.substitutesThreat}، قدرت خریدار ${meso.buyerPower}، قدرت تأمین‌کننده ${meso.supplierPower} (مقیاس ۱ تا ۵)`
       : "ثبت نشده",
-    "آمیخته بازاریابی:",
-    `محصول: ${textOrMissing(micro?.product)}`,
-    `قیمت: ${textOrMissing(micro?.price)}`,
-    `مکان: ${textOrMissing(micro?.place)}`,
-    `ترویج: ${textOrMissing(micro?.promotion)}`,
-    `افراد: ${textOrMissing(micro?.people)}`,
-    `فرآیند: ${textOrMissing(micro?.process)}`,
-    `شواهد فیزیکی: ${textOrMissing(micro?.physicalEvidence)}`,
+    "محیط خرد:",
+    hasFilledMicroData(microData)
+      ? summarizeMicroData(microData, micro)
+      : [
+          `محصول: ${textOrMissing(micro?.product)}`,
+          `قیمت: ${textOrMissing(micro?.price)}`,
+          `مکان: ${textOrMissing(micro?.place)}`,
+          `ترویج: ${textOrMissing(micro?.promotion)}`,
+          `افراد: ${textOrMissing(micro?.people)}`,
+          `فرآیند: ${textOrMissing(micro?.process)}`,
+          `شواهد فیزیکی: ${textOrMissing(micro?.physicalEvidence)}`,
+        ].join("\n"),
   ].join("\n");
 }
 

@@ -13,6 +13,7 @@ import {
 } from "@/lib/report-schema";
 import { getExecutiveReport } from "@/lib/reports";
 import { logServerError } from "@/lib/server-log";
+import { hasFilledMicroData, summarizeMicroData } from "@/lib/micro-framework";
 import {
   hasFilledPestelIndicators,
   hasFilledPorterIndicators,
@@ -59,15 +60,16 @@ function summaryPrompt(report: ExecutiveReport): string {
       ].some(filled));
   const mixFilled =
     report.mix !== null &&
-    [
-      report.mix.product,
-      report.mix.price,
-      report.mix.place,
-      report.mix.promotion,
-      report.mix.people,
-      report.mix.process,
-      report.mix.physicalEvidence,
-    ].some(filled);
+    (hasFilledMicroData(report.mix.structuredData) ||
+      [
+        report.mix.product,
+        report.mix.price,
+        report.mix.place,
+        report.mix.promotion,
+        report.mix.people,
+        report.mix.process,
+        report.mix.physicalEvidence,
+      ].some(filled));
 
   return [
     `شرکت: ${report.name}`,
@@ -111,18 +113,20 @@ function summaryPrompt(report: ExecutiveReport): string {
           })
         : `پورتر (مقیاس ۱ تا ۵): رقابت ${report.porter.rivalry}، تهدید تازه‌وارد ${report.porter.newEntrantsThreat}، تهدید جایگزین ${report.porter.substitutesThreat}، قدرت خریدار ${report.porter.buyerPower}، قدرت تأمین‌کننده ${report.porter.supplierPower}`
       : "پنج نیروی پورتر: ثبت نشده",
-    mixFilled ? "آمیخته بازاریابی پر شده است." : "آمیخته بازاریابی ناقص یا ثبت نشده است.",
+    mixFilled ? "محیط خرد پر شده است." : "محیط خرد ناقص یا ثبت نشده است.",
     report.mix
-      ? [
-          line("محصول", report.mix.product),
-          line("قیمت", report.mix.price),
-          line("مکان", report.mix.place),
-          line("ترویج", report.mix.promotion),
-          line("افراد", report.mix.people),
-          line("فرآیند", report.mix.process),
-          line("شواهد فیزیکی", report.mix.physicalEvidence),
-        ].join("\n")
-      : "آمیخته بازاریابی: ثبت نشده",
+      ? hasFilledMicroData(report.mix.structuredData)
+        ? summarizeMicroData(report.mix.structuredData, report.mix)
+        : [
+            line("محصول", report.mix.product),
+            line("قیمت", report.mix.price),
+            line("مکان", report.mix.place),
+            line("ترویج", report.mix.promotion),
+            line("افراد", report.mix.people),
+            line("فرآیند", report.mix.process),
+            line("شواهد فیزیکی", report.mix.physicalEvidence),
+          ].join("\n")
+      : "محیط خرد: ثبت نشده",
     activeGoals.length === 0
       ? "هدف فعال: هیچ"
       : [

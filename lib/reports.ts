@@ -10,6 +10,7 @@ import {
   sumMoney,
 } from "@/lib/finance";
 import type { ExecutiveReport } from "@/lib/report-schema";
+import { parseStoredMicroData } from "@/lib/micro-framework";
 import {
   parseStoredPestelIndicators,
   parseStoredPorterIndicators,
@@ -59,6 +60,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
         "people",
         "process",
         "physicalEvidence",
+        "structuredData",
       ),
     )
     .include("goals", (goals) =>
@@ -218,6 +220,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
           people: text(micro.people),
           process: text(micro.process),
           physicalEvidence: text(micro.physicalEvidence),
+          structuredData: parseStoredMicroData(micro.structuredData),
         }
       : null,
     goals,

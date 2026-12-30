@@ -42,6 +42,7 @@ export async function getCurrentCompanyWithProfiles() {
         "people",
         "process",
         "physicalEvidence",
+        "structuredData",
       ),
     )
     .orderBy((row) => row.createdAt.asc())

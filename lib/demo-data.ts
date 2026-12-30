@@ -10,6 +10,10 @@ import {
   type FeasibilityStatus,
 } from "@/lib/finance";
 import {
+  parseStoredMicroData,
+  type StoredMicroData,
+} from "@/lib/micro-framework";
+import {
   indicatorsToJson,
   porterForceAverage,
   roundForceScore,
@@ -56,6 +60,7 @@ export type DemoMicroProfile = {
   people: string;
   process: string;
   physicalEvidence: string;
+  structuredData: StoredMicroData;
 };
 
 export type DemoGoal = {
@@ -438,6 +443,231 @@ function porterIndicators(now: Date): StoredPorterIndicators {
   return parsed.data;
 }
 
+function microStructuredData(now: Date): StoredMicroData {
+  const researchedAt = now.toISOString();
+  const stored: StoredMicroData = {
+    microContext: {
+      country: "ایران",
+      industry: "کافه و برشته‌کاری قهوه",
+    },
+    questions: {
+      customers: {
+        buyer_mix_count: {
+          level: 4,
+          answer:
+            "حدود ۶۵ درصد فروش از مراجعان ثابت محله و کارمندان اطراف است. خریداران خانگی دانه ۲۵۰ گرمی نزدیک ۳۰ درصد و کافه‌های همکار حدود ۵ درصد حجم را می‌سازند.",
+          sourceType: "manual",
+          sourceNote: "شمارش صندوق و سفارش سایت در سه ماه اخیر.",
+          updatedAtUtc: researchedAt,
+        },
+        purchase_criteria: {
+          level: 4,
+          answer:
+            "مشتری اول طعم ثابت فنجان و تاریخ رست را می‌پرسد، بعد سرعت سرو صبح و در آخر قیمت نوشیدنی سرد را مقایسه می‌کند.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        target_persona: {
+          level: 3,
+          answer:
+            "پرسونای اصلی کارمند ۲۵ تا ۴۰ ساله یوسف‌آباد است که صبح اسپرسو می‌گیرد و آخر هفته بسته دانه برای خانه می‌خرد. پرسونای دوم دانشجوی حساس به قیمت نوشیدنی سرد است.",
+          sourceType: "ai_research",
+          sourceNote: "دیپ ریسرچ پرسونای کافه تخصصی تهران.",
+          updatedAtUtc: researchedAt,
+        },
+      },
+      competitors: {
+        competitor_identification: {
+          level: 3,
+          answer:
+            "در شعاع دو کیلومتری بیش از دوازده کافه تخصصی فعال‌اند. دو رستری محلی بیشترین سهم دانه خانگی محله را دارند.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        competitor_brand_power: {
+          level: 3,
+          answer:
+            "برندهای زنجیره‌ای آگاهی بالاتری دارند، اما مشتری محلی برای کیفیت فنجان هنوز رستری کوچک را امتحان می‌کند.",
+          sourceType: "web_report",
+          sourceUrls: ["https://www.amar.org.ir/"],
+          sourceNote: "الگوی مصرف خدمات خوراکی شهری.",
+          updatedAtUtc: researchedAt,
+        },
+      },
+      product: {
+        expected_priority_features: {
+          level: 4,
+          answer:
+            "مشتری طعم شیرین و تمیز اسپرسو، تاریخ رست خوانا و گزینه شیر گیاهی را اولویت می‌داند. حجم لیوان برای نوشیدنی سرد هم مهم شده است.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        packaging_importance: {
+          level: 4,
+          answer:
+            "پاکت سوپاپ‌دار با برچسب خاستگاه برای خرید خانگی ضروری است. کافه‌های همکار بسته یک کیلویی با تاریخ رست می‌خواهند.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+      },
+      pricing: {
+        price_elasticity_segments: {
+          level: 2,
+          answer:
+            "مشتری روزانه بعد از هر اصلاح منو حجم سفارش را کم می‌کند. خریدار دانه خانگی حساسیت کمتری دارد اگر تاریخ رست تازه باشد.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+      },
+      branding: {
+        aided_unaided_top_of_mind: {
+          level: 3,
+          answer:
+            "در محله، نام سپیدار با کمک به یاد می‌آید، اما اولین برند ذهن هنوز برای بسیاری یکی از کافه‌های زنجیره‌ای است.",
+          sourceType: "ai_research",
+          sourceNote: "دیپ ریسرچ آگاهی برند کافه در تهران.",
+          updatedAtUtc: researchedAt,
+        },
+      },
+    },
+    indicators: {
+      market_customer: {
+        som_market: {
+          value: "حدود ۱٫۸ درصد فروش کافه تخصصی محدوده مرکزی تهران",
+          level: 3,
+          note: "سهم محلی بالاتر از سهم شهری است و هنوز جای رشد در فروش دانه خانگی هست.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        market_share: {
+          value: "سهم محلی تقریبی ۴ درصد در شعاع دو کیلومتری",
+          level: 3,
+          note: "رقابت محله شدید است و سهم با کیفیت ثابت فنجان حفظ شده است.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        customer_satisfaction: {
+          value: "۴٫۳ از ۵ در نظرسنجی داخلی",
+          level: 4,
+          note: "رضایت از طعم بالاست، اما صف صبح امتیاز را پایین می‌آورد.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        rfm: {
+          value: "مشتری وفادار: خرید کمتر از ۷ روز، بیش از ۸ بار در ماه، میانگین سبد ۲۱۰ هزار تومان",
+          level: 4,
+          note: "گروه پربسامد صبحگاهی بیشترین ارزش مالی را دارد و به صف حساس است.",
+          sourceType: "manual",
+          sourceNote: "خروجی صندوق و باشگاه پیامکی.",
+          updatedAtUtc: researchedAt,
+        },
+        aarrr: {
+          value: "جذب اینستاگرام قوی، فعال‌سازی سفارش اول متوسط، نگهداری باشگاه پیامکی قابل قبول",
+          level: 3,
+          note: "گلوگاه فعلی تبدیل بازدید منو به خرید دانه خانگی است.",
+          sourceType: "ai_research",
+          updatedAtUtc: researchedAt,
+        },
+      },
+      retail_audit: {
+        osa: {
+          value: "۹۲ درصد موجودی قابل مشاهده دانه روی قفسه کافه",
+          level: 4,
+          note: "کمبود معمولاً مربوط به یک خاستگاه فصلی است نه کل سبد.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        rrp: {
+          value: "بسته ۲۵۰ گرمی بین ۴۸۰ تا ۵۶۰ هزار تومان",
+          level: 3,
+          note: "قیمت توصیه‌شده با هزینه محموله ماهانه بازنگری می‌شود.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+      },
+    },
+    models: {
+      four_p_four_c: {
+        enabled: true,
+        fields: {
+          product: "اسپرسو، فیلتر، کلدبرو و بسته ۲۵۰ گرمی با تاریخ رست",
+          customerNeed: "فنجان ثابت، سرو سریع صبح و دانه تازه برای خانه",
+          price: "اسپرسو از ۱۲۸ هزار تومان و بسته ۲۵۰ گرمی از ۴۸۰ هزار تومان",
+          customerCost: "هزینه روزانه نوشیدنی به‌علاوه زمان انتظار صف صبح",
+          place: "شعبه یوسف‌آباد، سایت و ارسال پیک در محدوده مرکزی",
+          convenience: "سفارش حضوری سریع و دریافت بسته تا عصر روز بعد",
+          promotion: "اینستاگرام رست هفته و پیامک باشگاه مشتریان",
+          communication: "توضیح نت طعمی و تاریخ رست به‌جای تخفیف دائمی",
+        },
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
+      },
+      swot: {
+        enabled: true,
+        fields: {
+          strengths: "رستری داخلی، تاریخ رست شفاف و کیفیت ثابت فنجان",
+          weaknesses: "صف صبح، موجودی دستی و وابستگی به یک شعبه",
+          opportunities: "رشد خرید دانه خانگی و سفارش آنلاین در محدوده مرکزی",
+          threats: "تورم، حساسیت قیمت نوشیدنی سرد و ورود کافه‌های تازه",
+        },
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
+      },
+      product_layers_fab_kano: {
+        enabled: true,
+        fields: {
+          core: "قهوه تازه با عصاره‌گیری پایدار",
+          expected: "تاریخ رست، طعم ثابت و سرو تمیز",
+          augmented: "باشگاه پیامکی و پیشنهاد دانه مناسب ذائقه",
+          feature: "برشته‌کاری داخلی در کارگاه یوسف‌آباد",
+          advantage: "فاصله کوتاه میان رست و فنجان یا پاکت",
+          benefit: "طعم شیرین‌تر و اطمینان از تازگی",
+          threshold: "بهداشت، دمای مناسب و قیمت خوانا",
+          performance: "سرعت سرو و ثبات عصاره میان شیفت‌ها",
+          excitement: "معرفی خاستگاه فصلی و کارگاه آموزشی کوتاه",
+        },
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
+      },
+      van_westendorp: {
+        enabled: true,
+        fields: {
+          tooCheap: 90000,
+          cheap: 128000,
+          expensive: 185000,
+          tooExpensive: 230000,
+        },
+        sourceType: "manual",
+        sourceNote: "برداشت مدیر از گفت‌وگوی صندوق درباره قیمت لاته و کلدبرو.",
+        updatedAtUtc: researchedAt,
+      },
+      positioning: {
+        enabled: true,
+        fields: {
+          demographic: "کارمند و ساکن ۲۵ تا ۴۰ ساله با قدرت خرید متوسط رو به بالا",
+          geographic: "یوسف‌آباد و محدوده مرکزی تهران",
+          psychographic: "علاقه‌مند به طعم تمیز و خرید آگاهانه دانه",
+          behavioral: "مراجعه صبحگاهی تکراری و خرید ماهانه بسته خانگی",
+          ourPriceScore: 6,
+          ourQualityScore: 8,
+          competitors: [
+            { name: "کافه زنجیره‌ای نزدیک", priceScore: 7, qualityScore: 6 },
+            { name: "رستری محلی رقیب", priceScore: 5, qualityScore: 7 },
+          ],
+        },
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
+      },
+    },
+  };
+
+  const parsed = parseStoredMicroData(stored);
+  if (!parsed) {
+    throw new Error("داده ساخت‌یافته محیط خرد نمونه معتبر نیست.");
+  }
+  return parsed;
+}
+
 function publishedSurveyResponses(now: Date): DemoSurveyResponse[] {
   return [
     {
@@ -663,6 +893,7 @@ function assertDataset(dataset: DemoDataset): void {
 export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
   const pestel = pestelIndicators(now);
   const porter = porterIndicators(now);
+  const micro = microStructuredData(now);
 
   const dataset: DemoDataset = {
     company: {
@@ -707,6 +938,7 @@ export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
         "سفارش حضوری روی صندوق ثبت می‌شود. سفارش سایت صبح روز بعد برشته و عصر ارسال می‌شود. موجودی دانه سبز و تاریخ رست در دفتر کارگاه نوشته می‌شود. گلوگاه فعلی صف اسپرسو بین ساعت ۸ تا ۹:۳۰ صبح است.",
       physicalEvidence:
         "پاکت کرافت با برچسب خاستگاه و تاریخ رست، فنجان سرامیکی دست‌ساز، تخته منوی چوبی و بوی رست تازه در فضای کافه. در سایت، عکس همان پاکت و توضیح نت طعمی کنار هر محصول آمده است.",
+      structuredData: micro,
     },
     goals: [
       {
@@ -914,4 +1146,8 @@ export function demoMacroIndicatorsJson(indicators: StoredPestelIndicators) {
 
 export function demoPorterIndicatorsJson(indicators: StoredPorterIndicators) {
   return indicatorsToJson(indicators);
+}
+
+export function demoMicroDataJson(data: StoredMicroData) {
+  return JSON.parse(JSON.stringify(data));
 }

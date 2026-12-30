@@ -46,13 +46,6 @@ export const companyProfileSchema = z.object({
   pestelIndicators: pestelIndicatorsFormSchema,
   porterIndicators: porterIndicatorsFormSchema,
   porterSummaries: porterSummariesFormSchema,
-  product: noteText,
-  price: noteText,
-  place: noteText,
-  promotion: noteText,
-  people: noteText,
-  process: noteText,
-  physicalEvidence: noteText,
 });
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;
@@ -108,13 +101,6 @@ export const emptyProfileForm = (): CompanyProfileInput => ({
   pestelIndicators: emptyPestelIndicatorsForm(),
   porterIndicators: emptyPorterIndicatorsForm(),
   porterSummaries: emptyPorterSummariesForm(),
-  product: "",
-  price: "",
-  place: "",
-  promotion: "",
-  people: "",
-  process: "",
-  physicalEvidence: "",
 });
 
 export function profileToForm(profile: BusinessProfile | null): CompanyProfileInput {
@@ -134,13 +120,6 @@ export function profileToForm(profile: BusinessProfile | null): CompanyProfileIn
     pestelIndicators: pestelIndicatorsToForm(profile.pestel?.indicators),
     porterIndicators: porterIndicatorsToForm(profile.porter?.indicators),
     porterSummaries: porterSummariesToForm(profile.porter?.indicators),
-    product: profile.mix?.product ?? "",
-    price: profile.mix?.price ?? "",
-    place: profile.mix?.place ?? "",
-    promotion: profile.mix?.promotion ?? "",
-    people: profile.mix?.people ?? "",
-    process: profile.mix?.process ?? "",
-    physicalEvidence: profile.mix?.physicalEvidence ?? "",
   };
 }
 

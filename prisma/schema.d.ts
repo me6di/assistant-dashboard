@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'737a008543969fa0b830433cf46d25cddf72a8fb62fe45edd60f3347ef67ce8f'>;
+  StorageHashBase<'682ece0834a0bd7df9b5a3e66333d50900f236c72cc54be5c65551374109ab01'>;
 export type ExecutionHash =
   ExecutionHashBase<'c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e'>;
 export type ProfileHash =
@@ -448,6 +448,7 @@ export namespace Models {
     process: FieldOutputTypes['public']['MicroProfile']['process'];
     product: FieldOutputTypes['public']['MicroProfile']['product'];
     promotion: FieldOutputTypes['public']['MicroProfile']['promotion'];
+    structuredData: FieldOutputTypes['public']['MicroProfile']['structuredData'];
     company: public_Company;
     readonly [RelationKeys]?: 'company';
   };
@@ -1074,6 +1075,12 @@ type ContractBase = Omit<
                 readonly promotion: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly structuredData: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -1941,6 +1948,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly structuredData: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
             };
             readonly relations: {
               readonly company: {
@@ -1969,6 +1980,7 @@ type ContractBase = Omit<
                 readonly process: { readonly column: 'process' };
                 readonly product: { readonly column: 'product' };
                 readonly promotion: { readonly column: 'promotion' };
+                readonly structuredData: { readonly column: 'structuredData' };
               };
             };
           };

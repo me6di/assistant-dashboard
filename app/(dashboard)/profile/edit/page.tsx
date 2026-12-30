@@ -12,7 +12,7 @@ export default async function EditProfilePage() {
       <div>
         <h1 className="text-2xl font-semibold leading-title">ویرایش محیط کلان</h1>
         <p className="mt-1 text-sm leading-body text-muted-foreground">
-          سه تب: شاخص‌های محیط کلان، نیروهای رقابتی، و آمیخته بازاریابی. ذخیره در پایان، هر سه لایه را یکجا می‌نویسد.
+          دو تب: شاخص‌های محیط کلان و نیروهای رقابتی. ذخیره در پایان، هر دو لایه را یکجا می‌نویسد. محیط خرد در تب مستقل ثبت می‌شود.
         </p>
       </div>
       <Card>
