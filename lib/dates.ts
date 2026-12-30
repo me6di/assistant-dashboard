@@ -45,6 +45,42 @@ export function formatUtcToday(now: Date = new Date()): string {
   return formatUtcDate(now);
 }
 
+export function addUtcCalendarDays(isoDate: string, days: number): string {
+  const date = parseUtcDate(isoDate);
+  if (!date || !Number.isInteger(days)) {
+    throw new Error("تاریخ معتبر نیست.");
+  }
+
+  return formatUtcDate(
+    new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)),
+  );
+}
+
+export function utcCalendarFromToday(days: number, now: Date = new Date()): string {
+  return addUtcCalendarDays(formatUtcToday(now), days);
+}
+
+export function utcDateFromToday(days: number, now: Date = new Date()): Date {
+  const date = parseUtcDate(utcCalendarFromToday(days, now));
+  if (!date) {
+    throw new Error("تاریخ معتبر نیست.");
+  }
+  return date;
+}
+
+export function utcInstantFromToday(
+  days: number,
+  hourUtc = 10,
+  now: Date = new Date(),
+): Date {
+  if (!Number.isInteger(hourUtc) || hourUtc < 0 || hourUtc > 23) {
+    throw new Error("ساعت معتبر نیست.");
+  }
+
+  const date = utcDateFromToday(days, now);
+  return new Date(date.getTime() + hourUtc * 60 * 60 * 1000);
+}
+
 export function isUtcCalendarAfterToday(value: Date, now: Date = new Date()): boolean {
   return formatUtcDate(value) > formatUtcDate(now);
 }

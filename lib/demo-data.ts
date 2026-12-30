@@ -1,0 +1,824 @@
+import {
+  parseUtcDate,
+  utcCalendarFromToday,
+  utcDateFromToday,
+  utcInstantFromToday,
+} from "@/lib/dates";
+import {
+  calculateCampaignFinance,
+  calculateFeasibilityMetrics,
+  type FeasibilityStatus,
+} from "@/lib/finance";
+import {
+  indicatorsToJson,
+  porterForceAverage,
+  roundForceScore,
+  storedPestelIndicatorsSchema,
+  storedPorterIndicatorsSchema,
+  type StoredPestelIndicators,
+  type StoredPorterIndicators,
+} from "@/lib/strategy-frameworks";
+import type { CampaignStatus } from "@/lib/campaign-schema";
+import type { SurveyQuestionType, SurveyStatus } from "@/lib/survey-schema";
+
+export const DEMO_COMPANY_NAME = "کافه و برشته‌کاری سپیدار";
+export const DEMO_COMPANY_INDUSTRY = "کافه، رستری و فروش آنلاین قهوه";
+
+export type DemoCompany = {
+  name: string;
+  industry: string;
+};
+
+export type DemoMacroProfile = {
+  political: string;
+  economic: string;
+  social: string;
+  technological: string;
+  environmental: string;
+  legal: string;
+  indicators: StoredPestelIndicators;
+};
+
+export type DemoMesoProfile = {
+  rivalry: number;
+  newEntrantsThreat: number;
+  substitutesThreat: number;
+  buyerPower: number;
+  supplierPower: number;
+  indicators: StoredPorterIndicators;
+};
+
+export type DemoMicroProfile = {
+  product: string;
+  price: string;
+  place: string;
+  promotion: string;
+  people: string;
+  process: string;
+  physicalEvidence: string;
+};
+
+export type DemoGoal = {
+  smartGoal: string;
+  metric: string;
+  targetValue: string;
+  deadline: Date;
+};
+
+export type DemoCampaign = {
+  name: string;
+  targetAudience: string;
+  budget: string;
+  startDate: Date;
+  endDate: Date;
+  status: CampaignStatus;
+  promotionalTools: string[];
+  actualSpend: string | null;
+  actualRevenue: string | null;
+  leadsCount: number | null;
+  conversionsCount: number | null;
+};
+
+export type DemoSurveyQuestion = {
+  prompt: string;
+  type: SurveyQuestionType;
+  options: string[];
+  order: number;
+};
+
+export type DemoSurveyResponse = {
+  createdAt: Date;
+  answers: Array<{ order: number; value: string }>;
+};
+
+export type DemoSurvey = {
+  title: string;
+  description: string;
+  status: SurveyStatus;
+  expiresAt: Date | null;
+  questions: DemoSurveyQuestion[];
+  responses: DemoSurveyResponse[];
+};
+
+export type DemoFeasibilityStudy = {
+  title: string;
+  description: string;
+  fixedCosts: string;
+  variableCostPerUnit: string;
+  sellingPricePerUnit: string;
+  expectedMonthlyUnits: number;
+  initialInvestment: string;
+  expectedStatus: FeasibilityStatus;
+};
+
+export type DemoDataset = {
+  company: DemoCompany;
+  macro: DemoMacroProfile;
+  meso: DemoMesoProfile;
+  micro: DemoMicroProfile;
+  goals: DemoGoal[];
+  campaigns: DemoCampaign[];
+  surveys: DemoSurvey[];
+  studies: DemoFeasibilityStudy[];
+};
+
+const likertQuality = ["خیلی ضعیف", "ضعیف", "متوسط", "خوب", "عالی"] as const;
+const likertWait = ["خیلی طولانی", "طولانی", "قابل قبول", "کوتاه", "خیلی کوتاه"] as const;
+
+function requireUtcDate(isoDate: string): Date {
+  const date = parseUtcDate(isoDate);
+  if (!date) {
+    throw new Error("تاریخ نمونه معتبر نیست.");
+  }
+  return date;
+}
+
+function money(value: number): string {
+  return String(value);
+}
+
+function pestelIndicators(): StoredPestelIndicators {
+  const stored: StoredPestelIndicators = {
+    political: {
+      foreignTradeSanctions: {
+        level: 2,
+        note: "ترخیص دانه سبز با تأخیر گمرکی همراه است و موجودی ایمنی شش‌هفته‌ای لازم دارد.",
+      },
+      taxTariffPolicies: {
+        level: 2,
+        note: "تعرفه واردات دانه و ماشین برشته‌کاری هزینه تمام‌شده هر کیلو را بالا نگه داشته است.",
+      },
+      subsidiesIncentives: {
+        level: 2,
+        note: "یارانه انرژی برای کارگاه برشته‌کاری ناپایدار است و قبض گاز در زمستان جهش می‌کند.",
+      },
+    },
+    economic: {
+      inflationRate: {
+        level: 1,
+        note: "تورم بالای ۵۰ درصد فاصله به‌روزرسانی منو را به کمتر از یک ماه رسانده است.",
+      },
+      fxVolatility: {
+        level: 2,
+        note: "نوسان ارز قیمت دانه اتیوپی و برزیل را در هر محموله جابه‌جا می‌کند.",
+      },
+      purchasingPower: {
+        level: 2,
+        note: "مشتری وفادار هنوز می‌خرد، اما تعداد شات اضافه و شیرینی کنار قهوه کم شده است.",
+      },
+    },
+    social: {
+      lifestyleConsumption: {
+        level: 4,
+        note: "فرهنگ کافه‌نشینی در محله‌های مرکزی تهران رشد کرده و قرار کاری روی میز کافه عادی شده است.",
+      },
+      qualityHealthAttitude: {
+        level: 4,
+        note: "بخشی از مشتری‌ها خاستگاه دانه، تاریخ برشته‌کاری و گزینه کم‌قند را جدی می‌پرسند.",
+      },
+      customerAwareness: {
+        level: 4,
+        note: "مخاطب اینستاگرام قیمت و نت طعمی را قبل از آمدن با دو کافه دیگر مقایسه می‌کند.",
+      },
+    },
+    technological: {
+      digitalizationOnline: {
+        level: 4,
+        note: "سفارش آنلاین دانه و نوشیدنی از سایت و اسنپ‌فود سهم رو به رشدی از فروش دارد.",
+      },
+      digitalInfrastructure: {
+        level: 3,
+        note: "پرداخت آنلاین پایدار است، اما قطعی گاه‌به‌گاه اینترنت صندوق را کند می‌کند.",
+      },
+      processAutomation: {
+        level: 2,
+        note: "موجودی دانه و برنامه برشته‌کاری هنوز در دفتر و فایل جدا ثبت می‌شود.",
+      },
+    },
+    environmental: {
+      energyWaterMaterials: {
+        level: 2,
+        note: "هزینه گاز رستر و برق دستگاه اسپرسو حاشیه نوشیدنی گرم را فشرده کرده است.",
+      },
+      wastePackaging: {
+        level: 3,
+        note: "پاکت سوپاپ‌دار و لیوان بیرون‌بر هزینه دارد، اما هنوز قابل مدیریت است.",
+      },
+      climateSeasonal: {
+        level: 3,
+        note: "تابستان فروش نوشیدنی سرد را بالا می‌برد و زمستان مصرف اسپرسو و دمنوش را.",
+      },
+    },
+    legal: {
+      laborInsuranceWage: {
+        level: 2,
+        note: "حداقل دستمزد و بیمه باریستا و کمک‌کار رستری هر سال بودجه نیرو را جابه‌جا می‌کند.",
+      },
+      licensesHealthSafety: {
+        level: 2,
+        note: "تمدید پروانه بهداشت و بازدید کارگاه برشته‌کاری زمان‌بر و وابسته به رفع نقص جزئی است.",
+      },
+      consumerProtection: {
+        level: 3,
+        note: "برچسب قیمت و تاریخ انقضای بسته باید دقیق باشد تا ریسک تعزیرات کنترل شود.",
+      },
+    },
+  };
+
+  const parsed = storedPestelIndicatorsSchema.safeParse(stored);
+  if (!parsed.success) {
+    throw new Error("شاخص‌های PESTEL نمونه معتبر نیست.");
+  }
+  return parsed.data;
+}
+
+function porterIndicators(): StoredPorterIndicators {
+  const stored: StoredPorterIndicators = {
+    rivalry: {
+      competitorCount: {
+        score: 5,
+        note: "در شعاع دو کیلومتری بیش از دوازده کافه تخصصی و دو رستری فعال هستند.",
+      },
+      marketGrowth: {
+        score: 3,
+        note: "بازار کافه هنوز رشد دارد، اما رشد با تورم و افت قدرت خرید کند شده است.",
+      },
+      productDifferentiation: {
+        score: 4,
+        note: "بسیاری از کافه‌ها منوی مشابه لاته و کلدبرو دارند و تمایز سخت دیده می‌شود.",
+      },
+      priceWarFixedCosts: {
+        score: 4,
+        note: "اجاره و حقوق ثابت است و چند رقیب با تخفیف صبحگاهی جنگ قیمت راه انداخته‌اند.",
+      },
+    },
+    newEntrantsThreat: {
+      entryCapital: {
+        score: 3,
+        note: "کافه کوچک با سرمایه متوسط باز می‌شود، اما رستری استاندارد سرمایه بیشتری می‌خواهد.",
+      },
+      distributionAccess: {
+        score: 4,
+        note: "پیدا کردن ملک پرتردد سخت است، ولی فروش آنلاین ورود برند تازه را آسان کرده است.",
+      },
+      brandLoyalty: {
+        score: 3,
+        note: "مشتری قهوه تخصصی تا حدی وفادار است، اما برای تنوع به‌راحتی کافه عوض می‌کند.",
+      },
+      legalBarriers: {
+        score: 3,
+        note: "مجوز بهداشت لازم است، اما مانع ورود جدی برای رقیب تازه‌کار محسوب نمی‌شود.",
+      },
+    },
+    substitutesThreat: {
+      cheaperEasier: {
+        score: 4,
+        note: "قهوه فوری، نسکافه خانگی و چای ارزان همیشه در دسترس مشتری هستند.",
+      },
+      priceValue: {
+        score: 4,
+        note: "با تورم، فاصله قیمت یک لاته با نوشیدنی خانگی برای مشتری حساس‌تر شده است.",
+      },
+      switchingCost: {
+        score: 5,
+        note: "عوض کردن کافه یا برند دانه هزینه خاصی ندارد و فقط عادت طعمی است.",
+      },
+      trialWillingness: {
+        score: 4,
+        note: "مخاطب جوان مرتب کافه و برند دانه جدید را در اینستاگرام امتحان می‌کند.",
+      },
+    },
+    supplierPower: {
+      supplierConcentration: {
+        score: 4,
+        note: "واردکننده دانه سبز باکیفیت کم است و چند تأمین‌کننده اصلی بازار را در دست دارند.",
+      },
+      scarceInputs: {
+        score: 5,
+        note: "دانه تخصصی وابسته به واردات است و کمبود محموله بلافاصله منو را محدود می‌کند.",
+      },
+      supplierSwitchCost: {
+        score: 4,
+        note: "تعویض تأمین‌کننده یعنی تغییر پروفایل برشته و ریسک نارضایتی مشتری ثابت.",
+      },
+      noInputSubstitute: {
+        score: 4,
+        note: "جایگزین داخلی برای عربیکای تخصصی محدود است و کیفیت فنجان افت می‌کند.",
+      },
+    },
+    buyerPower: {
+      priceSensitivity: {
+        score: 5,
+        note: "مشتری بعد از هر افزایش قیمت، حجم سفارش یا تعداد مراجعه را کم می‌کند.",
+      },
+      buyerInformation: {
+        score: 4,
+        note: "قیمت منو و دانه در اینستاگرام و اپ‌های ارسال غذا سریع مقایسه می‌شود.",
+      },
+      buyerSwitchCost: {
+        score: 4,
+        note: "رفتن به کافه یا فروشگاه آنلاین دیگر تقریباً هزینه‌ای برای مشتری ندارد.",
+      },
+      buyerConcentration: {
+        score: 2,
+        note: "فروش عمدتاً خرد است؛ فقط چند کافه همکار خرید عمده ماهانه دارند.",
+      },
+    },
+    summaries: {
+      rivalry:
+        "رقابت کافه‌های تخصصی در محله شدید است و هزینه ثابت بالا، جنگ تخفیف را محتمل می‌کند.",
+      newEntrantsThreat:
+        "ورود کافه تازه نسبتاً آسان است؛ مزیت سپیدار در رستری داخلی و کیفیت ثابت فنجان است.",
+      substitutesThreat:
+        "قهوه خانگی و نوشیدنی ارزان جایگزین جدی هستند، مخصوصاً وقتی قدرت خرید افت می‌کند.",
+      supplierPower:
+        "تأمین‌کننده دانه سبز قدرت بالایی دارد چون واردات متمرکز و وابسته به ارز است.",
+      buyerPower:
+        "خریدار نهایی حساس به قیمت است و به‌راحتی برند را عوض می‌کند؛ عمده‌فروشی هنوز محدود است.",
+    },
+  };
+
+  const parsed = storedPorterIndicatorsSchema.safeParse(stored);
+  if (!parsed.success) {
+    throw new Error("شاخص‌های پورتر نمونه معتبر نیست.");
+  }
+  return parsed.data;
+}
+
+function publishedSurveyResponses(now: Date): DemoSurveyResponse[] {
+  return [
+    {
+      createdAt: utcInstantFromToday(-12, 8, now),
+      answers: [
+        { order: 1, value: "تقریباً هر روز" },
+        { order: 2, value: "عالی" },
+        { order: 3, value: "خیلی طولانی" },
+        { order: 4, value: "سرعت سرو در ساعت شلوغ صبح" },
+        {
+          order: 5,
+          value:
+            "قهوه عالی است، اما صبح‌ها پشت دستگاه می‌مانم و چند بار دیر به جلسه رسیده‌ام. اگر صف اسپرسو جدا شود خیلی بهتر می‌شود.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-11, 9, now),
+      answers: [
+        { order: 1, value: "چند بار در هفته" },
+        { order: 2, value: "خوب" },
+        { order: 3, value: "طولانی" },
+        { order: 4, value: "قیمت نوشیدنی سرد" },
+        {
+          order: 5,
+          value:
+            "کلدبرو و آیس‌لاته نسبت به حجم لیوان گران شده. کیفیت خوب است ولی برای خرید روزانه مردد می‌شوم.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-10, 11, now),
+      answers: [
+        { order: 1, value: "هفته‌ای یک بار" },
+        { order: 2, value: "عالی" },
+        { order: 3, value: "قابل قبول" },
+        { order: 4, value: "گزینه بدون قند یا شیر گیاهی" },
+        {
+          order: 5,
+          value:
+            "لطفاً سیروپ بدون قند و شیر جو دوسر را ثابت در منو بگذارید. الان هر بار باید جدا بپرسم و گاهی موجود نیست.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-9, 16, now),
+      answers: [
+        { order: 1, value: "چند بار در هفته" },
+        { order: 2, value: "عالی" },
+        { order: 3, value: "کوتاه" },
+        { order: 4, value: "تنوع دانه برای خرید خانه" },
+        {
+          order: 5,
+          value:
+            "اسپرسوی سپیدار تمیز و شیرین است. همان دانه‌ای که در فنجان می‌خورم را دوست دارم بسته ۲۵۰ گرمی هم بخرم.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-8, 10, now),
+      answers: [
+        { order: 1, value: "تقریباً هر روز" },
+        { order: 2, value: "خوب" },
+        { order: 3, value: "خیلی طولانی" },
+        { order: 4, value: "سرعت سرو در ساعت شلوغ صبح" },
+        {
+          order: 5,
+          value:
+            "ساعت ۸ تا ۹ صبح فقط یک باریستا پشت بار است. کیفیت فنجان خوب می‌ماند ولی انتظار اذیت‌کننده است.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-7, 18, now),
+      answers: [
+        { order: 1, value: "ماهی چند بار" },
+        { order: 2, value: "متوسط" },
+        { order: 3, value: "قابل قبول" },
+        { order: 4, value: "قیمت نوشیدنی سرد" },
+        {
+          order: 5,
+          value:
+            "برای قرار عصر می‌آیم. فضای کافه خوب است، اما قیمت آیس‌امریکانو از دو کافه نزدیک بالاتر است.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-6, 14, now),
+      answers: [
+        { order: 1, value: "هفته‌ای یک بار" },
+        { order: 2, value: "عالی" },
+        { order: 3, value: "کوتاه" },
+        { order: 4, value: "گزینه بدون قند یا شیر گیاهی" },
+        {
+          order: 5,
+          value:
+            "من دیابت دارم و نوشیدنی بدون قند می‌خواهم. اگر کنار هر آیتم مشخص شود بدون قند قابل سفارش است، بیشتر می‌آیم.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-5, 12, now),
+      answers: [
+        { order: 1, value: "چند بار در هفته" },
+        { order: 2, value: "عالی" },
+        { order: 3, value: "قابل قبول" },
+        { order: 4, value: "تنوع دانه برای خرید خانه" },
+        {
+          order: 5,
+          value:
+            "برشته‌کاری داخلی نقطه قوت سپیدار است. تاریخ رست روی پاکت مشخص است و عطر دانه تا خانه حفظ می‌شود.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-3, 8, now),
+      answers: [
+        { order: 1, value: "تقریباً هر روز" },
+        { order: 2, value: "خوب" },
+        { order: 3, value: "طولانی" },
+        { order: 4, value: "سرعت سرو در ساعت شلوغ صبح" },
+        {
+          order: 5,
+          value:
+            "کیفیت قهوه را دوست دارم و به‌خاطر همین می‌مانم. فقط صف صبح باید کوتاه‌تر شود وگرنه بعضی روزها از کنار کافه رد می‌شوم.",
+        },
+      ],
+    },
+    {
+      createdAt: utcInstantFromToday(-2, 17, now),
+      answers: [
+        { order: 1, value: "ماهی چند بار" },
+        { order: 2, value: "خوب" },
+        { order: 3, value: "قابل قبول" },
+        { order: 4, value: "قیمت نوشیدنی سرد" },
+        {
+          order: 5,
+          value:
+            "لاته گرم ارزش خرید دارد. نوشیدنی سرد را کمتر می‌گیرم چون قیمتش با بودجه دانشجویی جور نیست. اگر سایز کوچک‌تر باشد امتحان می‌کنم.",
+        },
+      ],
+    },
+  ];
+}
+
+function assertDataset(dataset: DemoDataset): void {
+  if (dataset.goals.length !== 4) {
+    throw new Error("مجموعه نمونه باید چهار هدف SMART داشته باشد.");
+  }
+  if (dataset.campaigns.length !== 4) {
+    throw new Error("مجموعه نمونه باید چهار کمپین داشته باشد.");
+  }
+  if (dataset.surveys.length !== 2) {
+    throw new Error("مجموعه نمونه باید دو نظرسنجی داشته باشد.");
+  }
+  const published = dataset.surveys[0];
+  const draft = dataset.surveys[1];
+  if (!published || published.responses.length !== 10) {
+    throw new Error("نظرسنجی منتشرشده باید ده پاسخ داشته باشد.");
+  }
+  if (!draft || draft.responses.length !== 0) {
+    throw new Error("نظرسنجی پیش‌نویس نباید پاسخ داشته باشد.");
+  }
+
+  for (const campaign of dataset.campaigns) {
+    if (campaign.actualSpend === null || campaign.actualRevenue === null) continue;
+    const finance = calculateCampaignFinance({
+      actualSpend: Number(campaign.actualSpend),
+      actualRevenue: Number(campaign.actualRevenue),
+      leadsCount: campaign.leadsCount,
+      conversionsCount: campaign.conversionsCount,
+    });
+    if (campaign.name.includes("باشگاه مشتریان") && (finance.roiPercent ?? 0) <= 0) {
+      throw new Error("کمپین باشگاه مشتریان باید ROI مثبت داشته باشد.");
+    }
+    if (campaign.name.includes("اینفلوئنسر") && (finance.roiPercent ?? 0) >= 0) {
+      throw new Error("کمپین اینفلوئنسر باید ROI منفی داشته باشد.");
+    }
+  }
+
+  const planned = dataset.campaigns.find((campaign) => campaign.status === "DRAFT");
+  if (
+    !planned ||
+    planned.actualSpend !== null ||
+    planned.actualRevenue !== null ||
+    planned.leadsCount !== null ||
+    planned.conversionsCount !== null
+  ) {
+    throw new Error("کمپین برنامه‌ریزی‌شده نباید عملکرد واقعی داشته باشد.");
+  }
+
+  const statuses = dataset.studies.map((study) => {
+    const metrics = calculateFeasibilityMetrics({
+      fixedCosts: Number(study.fixedCosts),
+      variableCostPerUnit: Number(study.variableCostPerUnit),
+      sellingPricePerUnit: Number(study.sellingPricePerUnit),
+      expectedMonthlyUnits: study.expectedMonthlyUnits,
+      initialInvestment: Number(study.initialInvestment),
+    });
+    if (metrics.status !== study.expectedStatus) {
+      throw new Error(`وضعیت امکان‌سنجی «${study.title}» با انتظار هم‌خوان نیست.`);
+    }
+    return metrics;
+  });
+
+  const feasible = statuses[0];
+  const risky = statuses[1];
+  const blocked = statuses[2];
+  if (!feasible || feasible.marginOfSafetyPercent === null || feasible.marginOfSafetyPercent < 40) {
+    throw new Error("طرح شدنی باید حاشیه ایمنی بالا داشته باشد.");
+  }
+  if (!feasible.paybackMonths || feasible.paybackMonths > 12) {
+    throw new Error("طرح شدنی باید بازگشت سرمایه سریع داشته باشد.");
+  }
+  if (!risky || (risky.marginOfSafetyPercent ?? 100) >= 20) {
+    throw new Error("طرح پرریسک باید حاشیه ایمنی پایین داشته باشد.");
+  }
+  if (!blocked || blocked.monthlyNetProfit >= 0) {
+    throw new Error("طرح نشدنی باید سود ماهانه منفی داشته باشد.");
+  }
+}
+
+export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
+  const pestel = pestelIndicators();
+  const porter = porterIndicators();
+
+  const dataset: DemoDataset = {
+    company: {
+      name: DEMO_COMPANY_NAME,
+      industry: DEMO_COMPANY_INDUSTRY,
+    },
+    macro: {
+      political:
+        "واردات دانه سبز و قطعات رستر به ترخیص وابسته است. سیاست تجاری و تعرفه، برنامه خرید فصلی سپیدار را کوتاه‌مدت کرده است.",
+      economic:
+        "تورم بالا، نوسان ارز و افت قدرت خرید فاصله اصلاح منو را کم کرده و مشتری را نسبت به قیمت نوشیدنی سرد حساس کرده است.",
+      social:
+        "فرهنگ کافه‌نشینی و سفارش آنلاین رشد کرده است. مشتری کیفیت دانه را می‌فهمد، اما برای مصرف روزانه هنوز قیمت را چک می‌کند.",
+      technological:
+        "فروش سایت و اپ‌های ارسال غذا جدی شده، ولی موجودی رستری و صندوق هنوز یکپارچه نیست و صف صبح به نیروی انسانی وابسته است.",
+      environmental:
+        "هزینه گاز و برق رستری بالاست. الگوی فصلی تقاضا مشخص است و بسته‌بندی پایدار هنوز هزینه قابل مدیریتی دارد.",
+      legal:
+        "مجوز بهداشت کافه و کارگاه، بیمه نیرو و برچسب قیمت مهم‌ترین الزام‌های جاری هستند و تمدید مجوز زمان‌بر است.",
+      indicators: pestel,
+    },
+    meso: {
+      rivalry: roundForceScore(porterForceAverage(porter, "rivalry"), 4),
+      newEntrantsThreat: roundForceScore(porterForceAverage(porter, "newEntrantsThreat"), 3),
+      substitutesThreat: roundForceScore(porterForceAverage(porter, "substitutesThreat"), 4),
+      buyerPower: roundForceScore(porterForceAverage(porter, "buyerPower"), 4),
+      supplierPower: roundForceScore(porterForceAverage(porter, "supplierPower"), 4),
+      indicators: porter,
+    },
+    micro: {
+      product:
+        "کافه و برشته‌کاری سپیدار از سال ۱۳۹۸ در تهران کار می‌کند. دانه سبز را در کارگاه کوچک یوسف‌آباد برشته می‌کند و همان پروفایل را در بار کافه و فروش آنلاین عرضه می‌کند. منو روی اسپرسو، فیلتر، کلدبرو و سه ترکیب شیر تمرکز دارد. بسته‌های ۲۵۰ گرمی عربیکا با تاریخ رست برای مصرف خانگی و چند کافه همکار فرستاده می‌شود. معرفی کسب‌وکار: سپیدار یک رستری محلی است که می‌خواهد کیفیت فنجان را ثابت نگه دارد و سهم فروش دانه خانگی را بالا ببرد.",
+      price:
+        "اسپرسو از ۱۲۸ هزار تومان، لاته ۱۶۸ هزار تومان و کلدبرو ۱۸۵ هزار تومان است. بسته ۲۵۰ گرمی بین ۴۸۰ تا ۵۶۰ هزار تومان قیمت می‌خورد. اصلاح قیمت معمولاً ماهانه و هم‌زمان با خرید محموله جدید انجام می‌شود. برای باشگاه مشتریان، هر هشتمین نوشیدنی گرم با پیامک تخفیف دارد.",
+      place:
+        "یک شعبه حضوری با ۲۸ صندلی در یوسف‌آباد، فروش تلفنی و سایت برای بسته دانه، و ارسال با پیک شهری در محدوده مرکزی تهران. عمده محدود به چهار کافه همکار است که هر دو هفته یک بار دانه تازه می‌گیرند.",
+      promotion:
+        "اینستاگرام کانال اصلی معرفی رست هفته است. پیامک باشگاه برای مشتری ثابت استفاده می‌شود. همکاری اینفلوئنسری فصل گذشته پرهزینه بود و فعلاً متوقف است. تخفیف صبحانه روزهای شنبه تا دوشنبه برای پر کردن ساعت خلوت قبل از ظهر اجرا می‌شود.",
+      people:
+        "دو باریستای تمام‌وقت، یک کمک‌کار عصر، یک مسئول رستری و یک پیک پاره‌وقت. مدیر کافه شیفت صبح را خودش می‌ایستد. آموزش عصاره‌گیری هر ماه یک بار تکرار می‌شود تا طعم فنجان بین شیفت‌ها جابه‌جا نشود.",
+      process:
+        "سفارش حضوری روی صندوق ثبت می‌شود. سفارش سایت صبح روز بعد برشته و عصر ارسال می‌شود. موجودی دانه سبز و تاریخ رست در دفتر کارگاه نوشته می‌شود. گلوگاه فعلی صف اسپرسو بین ساعت ۸ تا ۹:۳۰ صبح است.",
+      physicalEvidence:
+        "پاکت کرافت با برچسب خاستگاه و تاریخ رست، فنجان سرامیکی دست‌ساز، تخته منوی چوبی و بوی رست تازه در فضای کافه. در سایت، عکس همان پاکت و توضیح نت طعمی کنار هر محصول آمده است.",
+    },
+    goals: [
+      {
+        smartGoal:
+          "تا مهلت تعیین‌شده، بازدید ماهانه صفحه منو و فروشگاه آنلاین سپیدار از طریق سئو و اینستاگرام به ۱۲۰۰۰ بازدید برسد تا آگاهی برند در میان مخاطب خانگی بیشتر شود.",
+        metric: "بازدید ماهانه صفحه منو و فروشگاه",
+        targetValue: "12000",
+        deadline: utcDateFromToday(45, now),
+      },
+      {
+        smartGoal:
+          "تا مهلت تعیین‌شده، تعداد لید باشگاه پیامکی از مراجعان ثابت کافه به ۸۵۰ نفر برسد تا علاقه و ثبت‌نام در برنامه وفاداری رشد کند.",
+        metric: "تعداد لید باشگاه پیامکی",
+        targetValue: "850",
+        deadline: utcDateFromToday(75, now),
+      },
+      {
+        smartGoal:
+          "تا مهلت تعیین‌شده، تعداد سرنخ مشاوره تأمین عمده دانه برای کافه‌های همکار به ۴۰ سرنخ برسد تا مرحله بررسی و مقایسه پیشنهاد عمده کامل شود.",
+        metric: "تعداد سرنخ تأمین عمده دانه",
+        targetValue: "40",
+        deadline: utcDateFromToday(110, now),
+      },
+      {
+        smartGoal:
+          "تا مهلت تعیین‌شده، فروش ماهانه بسته ۲۵۰ گرمی دانه به ۴۲۰ سفارش برسد و نرخ تبدیل فروشگاه آنلاین حداقل ۱۸ درصد شود.",
+        metric: "تعداد سفارش فروش بسته ۲۵۰ گرمی",
+        targetValue: "420",
+        deadline: utcDateFromToday(150, now),
+      },
+    ],
+    campaigns: [
+      {
+        name: "باشگاه مشتریان پیامکی پاییز",
+        targetAudience: "مشتریان ثابت کافه و خریداران قبلی بسته دانه در تهران",
+        budget: money(18_000_000),
+        startDate: utcDateFromToday(-70, now),
+        endDate: utcDateFromToday(-14, now),
+        status: "COMPLETED",
+        promotionalTools: ["پیامک"],
+        actualSpend: money(16_500_000),
+        actualRevenue: money(74_200_000),
+        leadsCount: 436,
+        conversionsCount: 188,
+      },
+      {
+        name: "کمپین اینفلوئنسر معرفی رست فصل",
+        targetAudience: "دنبال‌کنندگان سبک زندگی و قهوه تخصصی در اینستاگرام تهران",
+        budget: money(85_000_000),
+        startDate: utcDateFromToday(-55, now),
+        endDate: utcDateFromToday(-20, now),
+        status: "COMPLETED",
+        promotionalTools: ["اینفلوئنسر", "اینستاگرام"],
+        actualSpend: money(91_800_000),
+        actualRevenue: money(39_400_000),
+        leadsCount: 274,
+        conversionsCount: 41,
+      },
+      {
+        name: "تخفیف صبحانه روزهای ابتدای هفته",
+        targetAudience: "کارمندان و دانشجویان مسیر صبح یوسف‌آباد و فاطمی",
+        budget: money(22_000_000),
+        startDate: utcDateFromToday(-18, now),
+        endDate: utcDateFromToday(24, now),
+        status: "ACTIVE",
+        promotionalTools: ["اینستاگرام", "پیامک"],
+        actualSpend: money(12_400_000),
+        actualRevenue: money(17_100_000),
+        leadsCount: 163,
+        conversionsCount: 72,
+      },
+      {
+        name: "راهنمای خرید دانه خانگی و ایمیل خوشامد",
+        targetAudience: "بازدیدکنندگان سایت که هنوز اولین بسته را نخریده‌اند",
+        budget: money(14_500_000),
+        startDate: utcDateFromToday(21, now),
+        endDate: utcDateFromToday(63, now),
+        status: "DRAFT",
+        promotionalTools: ["سئو و محتوا", "ایمیل"],
+        actualSpend: null,
+        actualRevenue: null,
+        leadsCount: null,
+        conversionsCount: null,
+      },
+    ],
+    surveys: [
+      {
+        title: "نظرسنجی تجربه مشتریان و کیفیت منو",
+        description:
+          "نظر مشتریان حضوری و آنلاین درباره کیفیت قهوه، زمان انتظار صبح، قیمت نوشیدنی سرد و پیشنهادهای منو.",
+        status: "ACTIVE",
+        expiresAt: requireUtcDate(utcCalendarFromToday(40, now)),
+        questions: [
+          {
+            prompt: "معمولاً چند وقت یک‌بار از سپیدار خرید می‌کنید؟",
+            type: "MULTIPLE_CHOICE",
+            options: ["تقریباً هر روز", "چند بار در هفته", "هفته‌ای یک بار", "ماهی چند بار"],
+            order: 1,
+          },
+          {
+            prompt: "کیفیت قهوه و نوشیدنی‌های منو را چگونه ارزیابی می‌کنید؟",
+            type: "LIKERT",
+            options: [...likertQuality],
+            order: 2,
+          },
+          {
+            prompt: "زمان انتظار دریافت سفارش در ساعت‌های شلوغ را چگونه دیدید؟",
+            type: "LIKERT",
+            options: [...likertWait],
+            order: 3,
+          },
+          {
+            prompt: "کدام مورد بیشتر باید بهتر شود؟",
+            type: "MULTIPLE_CHOICE",
+            options: [
+              "سرعت سرو در ساعت شلوغ صبح",
+              "قیمت نوشیدنی سرد",
+              "گزینه بدون قند یا شیر گیاهی",
+              "تنوع دانه برای خرید خانه",
+            ],
+            order: 4,
+          },
+          {
+            prompt: "اگر یک پیشنهاد برای منو یا خدمت سپیدار دارید، بنویسید.",
+            type: "TEXT",
+            options: [],
+            order: 5,
+          },
+        ],
+        responses: publishedSurveyResponses(now),
+      },
+      {
+        title: "پیش‌نویس نظرسنجی ارسال آنلاین و بسته‌بندی دانه",
+        description:
+          "پیش‌نویس داخلی برای سنجش رضایت از ارسال پیک و کیفیت پاکت ۲۵۰ گرمی. هنوز منتشر نشده و پاسخی ندارد.",
+        status: "INACTIVE",
+        expiresAt: null,
+        questions: [
+          {
+            prompt: "آخرین بسته دانه را از کدام کانال خریدید؟",
+            type: "MULTIPLE_CHOICE",
+            options: ["سایت سپیدار", "اینستاگرام", "خرید حضوری از کافه"],
+            order: 1,
+          },
+          {
+            prompt: "وضعیت ظاهری پاکت هنگام تحویل را چگونه ارزیابی می‌کنید؟",
+            type: "LIKERT",
+            options: [...likertQuality],
+            order: 2,
+          },
+          {
+            prompt: "اگر نکته‌ای درباره ارسال یا بسته‌بندی دارید، بنویسید.",
+            type: "TEXT",
+            options: [],
+            order: 3,
+          },
+        ],
+        responses: [],
+      },
+    ],
+    studies: [
+      {
+        title: "فروش آنلاین بسته ۲۵۰ گرمی دانه قهوه",
+        description:
+          "فروش بسته خانگی از سایت با برشته‌کاری داخلی. حاشیه هر بسته بالاست و هزینه ثابت بیشتر مربوط به محتوا، بسته‌بندی و پشتیبانی سفارش است.",
+        fixedCosts: money(24_000_000),
+        variableCostPerUnit: money(285_000),
+        sellingPricePerUnit: money(520_000),
+        expectedMonthlyUnits: 380,
+        initialInvestment: money(165_000_000),
+        expectedStatus: "FEASIBLE",
+      },
+      {
+        title: "راه‌اندازی منوی برانچ و صبحانه گرم",
+        description:
+          "افزودن صبحانه گرم آخر هفته با سرآشپز پاره‌وقت. فروش پیش‌بینی‌شده کمی بالاتر از نقطه سربه‌سر است و حاشیه ایمنی پایین می‌ماند.",
+        fixedCosts: money(56_000_000),
+        variableCostPerUnit: money(210_000),
+        sellingPricePerUnit: money(395_000),
+        expectedMonthlyUnits: 340,
+        initialInvestment: money(480_000_000),
+        expectedStatus: "RISKY",
+      },
+      {
+        title: "ارسال رایگان پیک اختصاصی برای سفارش‌های خرد",
+        description:
+          "حذف هزینه ارسال برای سفارش زیر ۳۵۰ هزار تومان با پیک اختصاصی. حاشیه هر ارسال هزینه پیک و حقوق نیرو را پوشش نمی‌دهد.",
+        fixedCosts: money(32_000_000),
+        variableCostPerUnit: money(78_000),
+        sellingPricePerUnit: money(90_000),
+        expectedMonthlyUnits: 220,
+        initialInvestment: money(95_000_000),
+        expectedStatus: "NOT_FEASIBLE",
+      },
+    ],
+  };
+
+  assertDataset(dataset);
+  return dataset;
+}
+
+export function demoMacroIndicatorsJson(indicators: StoredPestelIndicators) {
+  return indicatorsToJson(indicators);
+}
+
+export function demoPorterIndicatorsJson(indicators: StoredPorterIndicators) {
+  return indicatorsToJson(indicators);
+}
