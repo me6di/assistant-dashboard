@@ -14,6 +14,7 @@ import {
 import { getExecutiveReport } from "@/lib/reports";
 import { logServerError } from "@/lib/server-log";
 import { hasFilledMicroData, summarizeMicroData } from "@/lib/micro-framework";
+import { hasFilledStrategyData, summarizeStrategyData } from "@/lib/strategy-module-framework";
 import {
   hasFilledPestelIndicators,
   hasFilledPorterIndicators,
@@ -127,6 +128,9 @@ function summaryPrompt(report: ExecutiveReport): string {
             line("شواهد فیزیکی", report.mix.physicalEvidence),
           ].join("\n")
       : "محیط خرد: ثبت نشده",
+    hasFilledStrategyData(report.strategy)
+      ? summarizeStrategyData(report.strategy)
+      : "استراتژی ساخت‌یافته: ثبت نشده",
     activeGoals.length === 0
       ? "هدف فعال: هیچ"
       : [

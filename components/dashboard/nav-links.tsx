@@ -5,22 +5,21 @@ import {
   ClipboardDocumentListIcon,
   DocumentChartBarIcon,
   FlagIcon,
+  LightBulbIcon,
   MegaphoneIcon,
-  PencilSquareIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
 
 const links = [
   { href: "/", label: "داشبورد", icon: ChartBarIcon },
   { href: "/profile", label: "محیط کلان", icon: UserCircleIcon },
-  { href: "/profile/edit", label: "ویرایش محیط کلان", icon: PencilSquareIcon },
   { href: "/micro-environment", label: "محیط خرد", icon: UserCircleIcon },
-  { href: "/micro-environment/edit", label: "ویرایش محیط خرد", icon: PencilSquareIcon },
+  { href: "/strategy", label: "استراتژی", icon: LightBulbIcon },
   { href: "/marketing-goals", label: "اهداف بازاریابی", icon: FlagIcon },
   { href: "/campaigns", label: "کمپین‌ها", icon: MegaphoneIcon },
+  { href: "/surveys", label: "نظرسنجی‌ها", icon: ClipboardDocumentListIcon },
   { href: "/finance", label: "مالی و امکان‌سنجی", icon: BanknotesIcon },
   { href: "/reports", label: "گزارش مدیریتی", icon: DocumentChartBarIcon },
-  { href: "/surveys", label: "نظرسنجی‌ها", icon: ClipboardDocumentListIcon },
 ];
 
 export function DashboardNavLinks({ pathname }: { pathname: string }) {
@@ -32,7 +31,11 @@ export function DashboardNavLinks({ pathname }: { pathname: string }) {
             ? pathname === "/"
             : link.href === "/surveys"
               ? pathname === "/surveys" || pathname.startsWith("/surveys/")
-              : pathname === link.href;
+              : link.href === "/profile"
+                ? pathname === "/profile" || pathname.startsWith("/profile/")
+                : link.href === "/micro-environment"
+                  ? pathname === "/micro-environment" || pathname.startsWith("/micro-environment/")
+                  : pathname === link.href;
         const Icon = link.icon;
         return (
           <Link

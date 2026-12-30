@@ -6,7 +6,8 @@ import { connection } from "next/server";
 
 import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
 import { getGeminiModel } from "@/lib/ai";
-import { getCurrentCompany } from "@/lib/company";
+import { getCurrentCompany, getCurrentCompanyWithProfiles } from "@/lib/company";
+import { hasFilledStrategyData, parseStoredStrategyData, summarizeStrategyData } from "@/lib/strategy-module-framework";
 import {
   formatUtcDate,
   formatUtcToday,
@@ -62,6 +63,7 @@ function smartGoalSystemPrompt(today: string): string {
 - deadline فقط تاریخ میلادی با قالب YYYY-MM-DD باشد.
 - deadline باید همیشه بعد از تاریخ امروز (${today}) باشد؛ تاریخ امروز یا گذشته مجاز نیست. مهلت حداکثر ۱۸ ماه بعد از ${today} باشد.
 - اگر ورودی ناقص است، فرض معقول بازاریابی را داخل smartGoal شفاف کنید.
+- اگر چکیده استراتژی شرکت آمده است، هدف را با USP، جهت رقابتی و مکتب استراتژی هم‌راستا کنید.
 - فقط فیلدهای خواسته‌شده را برگردانید.`;
 }
 
@@ -119,6 +121,11 @@ export async function shapeRawMarketingGoal(
   }
 
   const today = formatUtcToday();
+  await connection();
+  const profiles = await getCurrentCompanyWithProfiles();
+  const strategySummary = summarizeStrategyData(
+    parseStoredStrategyData(profiles?.strategyProfile?.structuredData),
+  );
   let generated: unknown;
   try {
     const result = await generateObject({
@@ -127,7 +134,13 @@ export async function shapeRawMarketingGoal(
       schemaName: "SmartMarketingGoal",
       schemaDescription: "هدف بازاریابی ساخت‌یافته با فیلدهای SMART یا رد ورودی نامرتبط",
       system: smartGoalSystemPrompt(today),
-      prompt: `تاریخ امروز UTC: ${today}\nهدف اولیه مدیر:\n${parsed.data.prompt}`,
+      prompt: [
+        `تاریخ امروز UTC: ${today}`,
+        `هدف اولیه مدیر:\n${parsed.data.prompt}`,
+        hasFilledStrategyData(parseStoredStrategyData(profiles?.strategyProfile?.structuredData))
+          ? strategySummary
+          : "استراتژی ساخت‌یافته ثبت نشده است.",
+      ].join("\n\n"),
       abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       maxRetries: 0,
     });

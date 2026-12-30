@@ -9,6 +9,7 @@ model Company {
   macroProfile       MacroProfile?
   mesoProfile        MesoProfile?
   microProfile       MicroProfile?
+  strategyProfile    StrategyProfile?
   campaigns          Campaign[]
   goals              Goal[]
   surveys            Survey[]
@@ -122,6 +123,16 @@ model MicroProfile {
   process          String?
   physicalEvidence String?
   structuredData   Json(storage: jsonb)?
+}
+
+model StrategyProfile {
+  id        String  @id @onCreate(cuid(2))
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  structuredData Json(storage: jsonb)?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
 }
 
 enum SurveyStatus {

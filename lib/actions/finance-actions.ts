@@ -40,6 +40,7 @@ import {
   summarizePestelIndicators,
   summarizePorterIndicators,
 } from "@/lib/strategy-frameworks";
+import { hasFilledStrategyData, parseStoredStrategyData, summarizeStrategyData } from "@/lib/strategy-module-framework";
 
 export type { FinancePageData };
 
@@ -279,6 +280,7 @@ const adviceSystemPrompt = `شما مشاور امکان‌سنجی کسب‌و�
 - overallVerdict جمع‌بندی اجرایی است و باید دلیل شدنی، پرریسک یا نشدنی بودن را به اعداد طرح وصل کند.
 - اگر هر سه بخش تحلیل «ثبت نشده» است، strategicAlignment را فقط بر پایهٔ اعداد مالی بنویسید و تکمیل محیط کلان شرکت را پیشنهاد دهید.
 - اگر فقط بعضی بخش‌ها پر است، هم‌خوانی را با همان بخش‌ها بسنجید و برای بخش خالی تکمیل محیط کلان را پیشنهاد دهید.
+- اگر چکیده استراتژی آمده است، توصیه مالی را با USP، سه‌گانه رقابتی و نتیجه SPACE/IE/GSM هم‌راستا کنید.
 - keyFinancialRisks بین ۳ تا ۵ ریسک مالی و بازار باشد.
 - optimizationLevers بین ۳ تا ۵ اهرم برای بهبود نقطه سربه‌سر، قیمت‌گذاری یا کاهش ریسک باشد.
 - فقط فیلدهای خواسته‌شده را برگردانید.`;
@@ -302,6 +304,7 @@ function advicePrompt(
   const pestelIndicators = parseStoredPestelIndicators(macro?.indicators);
   const porterIndicators = parseStoredPorterIndicators(meso?.indicators);
   const microData = parseStoredMicroData(micro?.structuredData);
+  const strategyData = parseStoredStrategyData(company.strategyProfile?.structuredData);
   const macroFilled =
     macro !== null &&
     (hasFilledPestelIndicators(pestelIndicators) ||
@@ -395,6 +398,8 @@ function advicePrompt(
           `فرآیند: ${textOrMissing(micro?.process)}`,
           `شواهد فیزیکی: ${textOrMissing(micro?.physicalEvidence)}`,
         ].join("\n"),
+    "استراتژی و جایگاه‌یابی:",
+    hasFilledStrategyData(strategyData) ? summarizeStrategyData(strategyData) : "ثبت نشده",
   ].join("\n");
 }
 

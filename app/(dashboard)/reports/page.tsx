@@ -27,6 +27,20 @@ import type { ExecutiveReport, ReportMix, ReportPestel, ReportPorter } from "@/l
 import { getExecutiveReport } from "@/lib/reports";
 import { hasFilledMicroData } from "@/lib/micro-framework";
 import { hasFilledPestelIndicators } from "@/lib/strategy-frameworks";
+import {
+  calculateSpace,
+  genericDirectionLabels,
+  gsmQuadrant,
+  gsmQuadrantStrategies,
+  hasFilledStrategyData,
+  ieCell,
+  ieZoneLabels,
+  mintzbergSchools,
+  resolveIeScores,
+  spaceQuadrantLabels,
+  strategyClockCatalog,
+  type StoredStrategyData,
+} from "@/lib/strategy-module-framework";
 import { surveyStatusLabels } from "@/lib/survey-schema";
 
 function KpiCard({ label, value }: { label: string; value: string }) {
@@ -172,6 +186,80 @@ function MixCard({ mix, industry }: { mix: ReportMix | null; industry: string })
   );
 }
 
+function StrategySummaryCard({ strategy }: { strategy: StoredStrategyData | null }) {
+  if (!hasFilledStrategyData(strategy) || !strategy) {
+    return (
+      <Card className="report-card">
+        <h3 className="text-base font-semibold leading-section">چکیده استراتژی و جایگاه‌یابی</h3>
+        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
+      </Card>
+    );
+  }
+
+  const space = strategy.space ? calculateSpace(strategy.space.factors) : null;
+  const ieScores = strategy.ie ? resolveIeScores(strategy.ie) : null;
+  const ie =
+    ieScores && ieScores.ife !== null && ieScores.efe !== null
+      ? ieCell(ieScores.ife, ieScores.efe)
+      : null;
+  const gsm =
+    strategy.gsm?.growth && strategy.gsm.position
+      ? gsmQuadrant(strategy.gsm.growth, strategy.gsm.position)
+      : null;
+
+  return (
+    <Card className="report-card">
+      <h3 className="text-base font-semibold leading-section">چکیده استراتژی و جایگاه‌یابی</h3>
+      <dl className="mt-field flex flex-col gap-3">
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">USP</dt>
+          <dd className="mt-1 text-sm leading-body">{strategy.positioning?.usp || "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">سه‌گانه رقابتی</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {strategy.generic?.direction ? genericDirectionLabels[strategy.generic.direction] : "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">ساعت استراتژی</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {strategy.positioning?.strategyClock
+              ? strategyClockCatalog[strategy.positioning.strategyClock].title
+              : "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">SPACE</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {space?.quadrant ? spaceQuadrantLabels[space.quadrant] : "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">IE</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {ie ? `خانه ${ie.cell} · ${ieZoneLabels[ie.zone]}` : "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">GSM</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {gsm ? `ربع ${gsm} · ${gsmQuadrantStrategies[gsm].join("، ")}` : "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium leading-label text-muted-foreground">مکاتب مینتزبرگ</dt>
+          <dd className="mt-1 text-sm leading-body">
+            {strategy.schools?.items.length
+              ? strategy.schools.items.map((item) => mintzbergSchools[item.key].title).join("، ")
+              : "—"}
+          </dd>
+        </div>
+      </dl>
+    </Card>
+  );
+}
+
 function EmptyBlock({ children }: { children: string }) {
   return (
     <Card className="report-card">
@@ -217,6 +305,7 @@ function ReportDocument({ report, generatedOn }: { report: ExecutiveReport; gene
             <PestelCard pestel={report.pestel} industry={report.industry} />
             <PorterCard porter={report.porter} />
             <MixCard mix={report.mix} industry={report.industry} />
+            <StrategySummaryCard strategy={report.strategy} />
           </div>
         </section>
 

@@ -11,6 +11,7 @@ import {
 } from "@/lib/finance";
 import type { ExecutiveReport } from "@/lib/report-schema";
 import { parseStoredMicroData } from "@/lib/micro-framework";
+import { parseStoredStrategyData } from "@/lib/strategy-module-framework";
 import {
   parseStoredPestelIndicators,
   parseStoredPorterIndicators,
@@ -63,6 +64,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
         "structuredData",
       ),
     )
+    .include("strategyProfile", (profile) => profile.select("structuredData"))
     .include("goals", (goals) =>
       goals.select("id", "smartGoal", "metric", "targetValue", "deadline"),
     )
@@ -223,6 +225,7 @@ export async function getExecutiveReport(): Promise<ExecutiveReport | null> {
           structuredData: parseStoredMicroData(micro.structuredData),
         }
       : null,
+    strategy: parseStoredStrategyData(company.strategyProfile?.structuredData),
     goals,
     campaigns,
     surveys,

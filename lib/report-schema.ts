@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CampaignStatus } from "@/lib/campaign-schema";
 import type { FeasibilityStatus } from "@/lib/finance";
 import type { StoredMicroData } from "@/lib/micro-framework";
+import type { StoredStrategyData } from "@/lib/strategy-module-framework";
 import type {
   StoredPestelIndicators,
   StoredPorterIndicators,
@@ -123,6 +124,7 @@ export type ExecutiveReport = {
   pestel: ReportPestel | null;
   porter: ReportPorter | null;
   mix: ReportMix | null;
+  strategy: StoredStrategyData | null;
   goals: ReportGoal[];
   campaigns: ReportCampaign[];
   surveys: ReportSurvey[];

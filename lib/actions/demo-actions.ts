@@ -10,6 +10,7 @@ import {
   demoMacroIndicatorsJson,
   demoMicroDataJson,
   demoPorterIndicatorsJson,
+  demoStrategyDataJson,
 } from "@/lib/demo-data";
 import { logServerError } from "@/lib/server-log";
 
@@ -19,9 +20,8 @@ type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 const demoPaths = [
   "/",
   "/profile",
-  "/profile/edit",
   "/micro-environment",
-  "/micro-environment/edit",
+  "/strategy",
   "/marketing-goals",
   "/campaigns",
   "/surveys",
@@ -54,6 +54,7 @@ async function clearCompanyRecords(
   await tx.orm.public.MacroProfile.where({ companyId }).deleteAll();
   await tx.orm.public.MesoProfile.where({ companyId }).deleteAll();
   await tx.orm.public.MicroProfile.where({ companyId }).deleteAll();
+  await tx.orm.public.StrategyProfile.where({ companyId }).deleteAll();
 
   if (options.deleteCompany) {
     await tx.orm.public.Company.where({ id: companyId }).delete();
@@ -101,6 +102,10 @@ export async function seedRealisticDemoData(): Promise<ActionResult> {
         process: dataset.micro.process,
         physicalEvidence: dataset.micro.physicalEvidence,
         structuredData: demoMicroDataJson(dataset.micro.structuredData),
+      });
+      await tx.orm.public.StrategyProfile.create({
+        companyId: company.id,
+        structuredData: demoStrategyDataJson(dataset.strategy),
       });
 
       for (const goal of dataset.goals) {

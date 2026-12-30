@@ -22,6 +22,14 @@ import {
   type StoredPestelIndicators,
   type StoredPorterIndicators,
 } from "@/lib/strategy-frameworks";
+import {
+  calculateSpace,
+  ieCell,
+  parseStoredStrategyData,
+  resolveIeScores,
+  strategyDataToJson,
+  type StoredStrategyData,
+} from "@/lib/strategy-module-framework";
 import type { CampaignStatus } from "@/lib/campaign-schema";
 import type { SurveyQuestionType, SurveyStatus } from "@/lib/survey-schema";
 
@@ -121,6 +129,7 @@ export type DemoDataset = {
   macro: DemoMacroProfile;
   meso: DemoMesoProfile;
   micro: DemoMicroProfile;
+  strategy: StoredStrategyData;
   goals: DemoGoal[];
   campaigns: DemoCampaign[];
   surveys: DemoSurvey[];
@@ -813,6 +822,239 @@ function publishedSurveyResponses(now: Date): DemoSurveyResponse[] {
   ];
 }
 
+function strategyStructuredData(now: Date): StoredStrategyData {
+  const researchedAt = now.toISOString();
+  const stored: StoredStrategyData = {
+    enabledTools: [
+      "foundations",
+      "segmentation",
+      "targeting",
+      "positioning",
+      "generic",
+      "competitive",
+      "swot",
+      "space",
+      "ie",
+      "gsm",
+      "five_p",
+      "deliberate_emergent",
+      "schools",
+    ],
+    foundations: {
+      vision: "سپیدار تا سه سال آینده مرجع محلی قهوه تازه برای خانه و کافه‌های همکار در تهران مرکزی باشد.",
+      mission:
+        "رست روزانه دانه باکیفیت و سرو فنجان ثابت برای مشتری خانگی و کافه همکار، با قیمت قابل دفاع و تجربه خرید ساده.",
+      values: "تازگی رست، صداقت خاستگاه، ثبات طعم بین شیفت‌ها، و احترام به زمان مشتری صبح.",
+      goals: "افزایش سهم فروش بسته خانگی و حفظ کیفیت فنجان در ساعت اوج صبح.",
+      planningLevel: "marketing",
+      timeHorizon: "medium_2_3",
+      sourceType: "manual",
+      sourceNote: "جمع‌بندی مدیر کارگاه پس از مرور فروش فصل گذشته.",
+      updatedAtUtc: researchedAt,
+    },
+    segmentation: {
+      segments: [
+        {
+          id: "home_brew",
+          name: "مصرف‌کننده خانگی دانه تخصصی",
+          scores: {
+            differentiation: 8,
+            competitive_intensity: 6,
+            entry_barriers: 7,
+            market_size: 7,
+            growth_rate: 8,
+            profitability: 8,
+            strategic_fit: 9,
+            capabilities: 8,
+            maturity_timing: 7,
+          },
+          note: "خریدار بسته ۲۵۰ گرمی که تاریخ رست و خاستگاه را می‌پرسد.",
+        },
+        {
+          id: "morning_cafe",
+          name: "مراجع ثابت کافه در ساعت صبح",
+          scores: {
+            differentiation: 7,
+            competitive_intensity: 5,
+            entry_barriers: 6,
+            market_size: 8,
+            growth_rate: 6,
+            profitability: 6,
+            strategic_fit: 8,
+            capabilities: 7,
+            maturity_timing: 8,
+          },
+          note: "صف ۸ تا ۹:۳۰ گلوگاه این بخش است.",
+        },
+        {
+          id: "partner_cafes",
+          name: "کافه‌های همکار عمده",
+          scores: {
+            differentiation: 7,
+            competitive_intensity: 6,
+            entry_barriers: 7,
+            market_size: 5,
+            growth_rate: 7,
+            profitability: 7,
+            strategic_fit: 8,
+            capabilities: 6,
+            maturity_timing: 6,
+          },
+          note: "چهار کافه فعلی ظرفیت آموزش و ارسال دو هفته یک‌بار دارند.",
+        },
+      ],
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    targeting: {
+      coveragePattern: "selective_specialization",
+      coverageApproach: "differentiated",
+      geScores: [
+        { segmentId: "home_brew", attractiveness: 5, strength: 4 },
+        { segmentId: "morning_cafe", attractiveness: 4, strength: 4 },
+        { segmentId: "partner_cafes", attractiveness: 3, strength: 3 },
+      ],
+      pvp: { personal: 8, value: 8, profitability: 7 },
+      bcgProducts: [
+        { name: "بسته ۲۵۰ گرمی عربیکا", quadrant: "star", note: "رشد سفارش آنلاین بالاتر از منوی حضوری است." },
+        { name: "اسپرسو و شیرمحور کافه", quadrant: "cash_cow", note: "جریان نقد روزانه شعبه را نگه می‌دارد." },
+        { name: "کلدبرو فصل گرم", quadrant: "question", note: "حساسیت قیمت بالاست و باید سایز کوچک آزموده شود." },
+        { name: "همکاری اینفلوئنسر فصل گذشته", quadrant: "dog", note: "هزینه جذب با حاشیه فعلی جور نبود." },
+      ],
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    positioning: {
+      usp: "رست همان روز کارگاه یوسف‌آباد با تاریخ مشخص روی پاکت و فنجان ثابت در بار کافه.",
+      statement:
+        "برای مصرف‌کننده خانگی و کافه همکاری که تازگی و خاستگاه برایش مهم است، سپیدار رستری محلی است که دانه را نزدیک مصرف برشته می‌کند؛ برخلاف قهوه بسته‌بندی صنعتی، تاریخ رست و پروفایل طعمی شفاف است.",
+      valuePrice: "more_for_more",
+      strategyClock: "4",
+      clockNote: "تمایز روی تازگی رست و ثبات فنجان است، نه ارزان‌ترین نوشیدنی محله.",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    generic: {
+      direction: "differentiation",
+      narrative:
+        "سپیدار با رهبری هزینه رقابت نمی‌کند. تمایز روی رست تازه، آموزش باریستا و شفافیت خاستگاه است و برای بخش خانگی و کافه همکار قیمت ممتاز قابل دفاع می‌ماند.",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    competitive: {
+      role: "nicher",
+      offensive: ["flank", "guerrilla"],
+      defensive: ["position", "mobile"],
+      note: "تمرکز روی نیچ کیفیت محلی است؛ حمله از اطراف روی بسته خانگی و دفاع از موقعیت با باشگاه مشتریان.",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    swot: {
+      strengths: ["رست داخلی و کنترل پروفایل", "رابطه مستقیم با مشتری ثابت", "پاکت با تاریخ رست"],
+      weaknesses: ["صف صبح", "موجودی دستی کارگاه", "ظرفیت محدود عمده"],
+      opportunities: ["رشد خرید خانگی دانه", "کافه‌های همکار جدید", "سفارش سایت"],
+      threats: ["نوسان ارز دانه سبز", "رقابت کافه‌های زنجیره‌ای", "حساسیت قیمت نوشیدنی سرد"],
+      so: "بسته خانگی را با محتوای تاریخ رست و ارسال منظم رشد دهید.",
+      wo: "صف صبح را با پیش‌سفارش و موجودی ایمنی کوتاه کنید.",
+      st: "تمایز تازگی را در برابر جنگ قیمت زنجیره‌ای حفظ کنید.",
+      wt: "هزینه اینفلوئنسر را تکرار نکنید و خرید دانه را فصلی قفل کنید.",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    space: {
+      factors: {
+        fs: [
+          { key: "roi", score: 4 },
+          { key: "liquidity", score: 3 },
+          { key: "cash_flow", score: 4 },
+        ],
+        is: [
+          { key: "growth_potential", score: 5 },
+          { key: "profit_potential", score: 4 },
+          { key: "financial_stability", score: 3 },
+        ],
+        es: [
+          { key: "inflation", score: -4 },
+          { key: "demand_variability", score: -3 },
+          { key: "competitive_pressure", score: -4 },
+        ],
+        ca: [
+          { key: "product_quality", score: -4 },
+          { key: "customer_loyalty", score: -3 },
+          { key: "knowhow", score: -4 },
+        ],
+      },
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    ie: {
+      ifeScore: null,
+      efeScore: null,
+      ifeFactors: [
+        { name: "کیفیت رست و فنجان", weight: 0.4, rating: 3.5 },
+        { name: "وفاداری مشتری ثابت", weight: 0.3, rating: 3.2 },
+        { name: "عملیات کارگاه و صف", weight: 0.3, rating: 2.8 },
+      ],
+      efeFactors: [
+        { name: "رشد مصرف خانگی", weight: 0.4, rating: 3.4 },
+        { name: "شدت رقابت محلی", weight: 0.3, rating: 2.4 },
+        { name: "قدرت خرید مشتری", weight: 0.3, rating: 2.2 },
+      ],
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    gsm: {
+      growth: "fast",
+      position: "strong",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    fiveP: {
+      selected: ["plan", "pattern", "position", "perspective"],
+      notes: {
+        plan: "برنامه میان‌مدت روی بسته خانگی و ثبات فنجان صبح است.",
+        pattern: "الگوی واقعی، رست نزدیک به روز فروش و اصلاح قیمت همراه محموله است.",
+        position: "موضع برند، رستری محلی با تاریخ رست شفاف است.",
+        perspective: "دیدگاه تیم، کیفیت قابل تکرار مهم‌تر از تخفیف کوتاه است.",
+      },
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    deliberateEmergent: {
+      level: 4,
+      note: "بازار قهوه و ارز متلاطم است؛ برنامه میان‌مدت لازم است اما منو و خرید باید از یادگیری ماهانه اصلاح شود.",
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+    schools: {
+      items: [
+        {
+          key: "entrepreneurial",
+          fit: 5,
+          note: "جهت برند هنوز از چشم‌انداز مدیر کارگاه می‌آید و باید مکتوب بماند.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+        {
+          key: "learning",
+          fit: 4,
+          note: "اصلاح صف صبح و قیمت کلدبرو باید با آزمون کوچک ماهانه انجام شود.",
+          sourceType: "manual",
+          updatedAtUtc: researchedAt,
+        },
+      ],
+      sourceType: "manual",
+      updatedAtUtc: researchedAt,
+    },
+  };
+
+  const parsed = parseStoredStrategyData(stored);
+  if (!parsed) {
+    throw new Error("پروفایل استراتژی نمونه معتبر نیست.");
+  }
+  return parsed;
+}
+
 function assertDataset(dataset: DemoDataset): void {
   if (dataset.goals.length !== 4) {
     throw new Error("مجموعه نمونه باید چهار هدف SMART داشته باشد.");
@@ -888,12 +1130,30 @@ function assertDataset(dataset: DemoDataset): void {
   if (!blocked || blocked.monthlyNetProfit >= 0) {
     throw new Error("طرح نشدنی باید سود ماهانه منفی داشته باشد.");
   }
+
+  const space = dataset.strategy.space ? calculateSpace(dataset.strategy.space.factors) : null;
+  if (!space || space.x === null || space.y === null || space.quadrant !== "aggressive") {
+    throw new Error("نمونه استراتژی باید مختصات SPACE تهاجمی واقعی داشته باشد.");
+  }
+  const ieScores = dataset.strategy.ie ? resolveIeScores(dataset.strategy.ie) : null;
+  if (!ieScores || ieScores.ife === null || ieScores.efe === null) {
+    throw new Error("نمونه استراتژی باید امتیاز IE قابل محاسبه داشته باشد.");
+  }
+  const ie = ieCell(ieScores.ife, ieScores.efe);
+  if (ie.zone !== "grow") {
+    throw new Error("نمونه استراتژی باید در ناحیه ساخت و رشد IE باشد.");
+  }
+  const schools = dataset.strategy.schools?.items.map((item) => item.key) ?? [];
+  if (!schools.includes("entrepreneurial") || !schools.includes("learning")) {
+    throw new Error("نمونه استراتژی باید مکاتب کارآفرینانه و یادگیری را داشته باشد.");
+  }
 }
 
 export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
   const pestel = pestelIndicators(now);
   const porter = porterIndicators(now);
   const micro = microStructuredData(now);
+  const strategy = strategyStructuredData(now);
 
   const dataset: DemoDataset = {
     company: {
@@ -940,6 +1200,7 @@ export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
         "پاکت کرافت با برچسب خاستگاه و تاریخ رست، فنجان سرامیکی دست‌ساز، تخته منوی چوبی و بوی رست تازه در فضای کافه. در سایت، عکس همان پاکت و توضیح نت طعمی کنار هر محصول آمده است.",
       structuredData: micro,
     },
+    strategy,
     goals: [
       {
         smartGoal:
@@ -1150,4 +1411,8 @@ export function demoPorterIndicatorsJson(indicators: StoredPorterIndicators) {
 
 export function demoMicroDataJson(data: StoredMicroData) {
   return JSON.parse(JSON.stringify(data));
+}
+
+export function demoStrategyDataJson(data: StoredStrategyData) {
+  return strategyDataToJson(data);
 }

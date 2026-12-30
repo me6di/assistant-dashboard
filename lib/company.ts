@@ -45,6 +45,7 @@ export async function getCurrentCompanyWithProfiles() {
         "structuredData",
       ),
     )
+    .include("strategyProfile", (profile) => profile.select("structuredData", "updatedAt"))
     .orderBy((row) => row.createdAt.asc())
     .first();
 }

@@ -153,7 +153,7 @@ export async function saveMicroEnvironment(
       });
     });
     revalidatePath("/micro-environment");
-    revalidatePath("/micro-environment/edit");
+    revalidatePath("/strategy");
     revalidatePath("/reports");
     revalidatePath("/");
     return actionOk();

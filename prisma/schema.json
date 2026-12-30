@@ -32,6 +32,10 @@
       "model": "MicroProfile",
       "namespace": "public"
     },
+    "StrategyProfile": {
+      "model": "StrategyProfile",
+      "namespace": "public"
+    },
     "Survey": {
       "model": "Survey",
       "namespace": "public"
@@ -429,6 +433,22 @@
                 },
                 "to": {
                   "model": "MicroProfile",
+                  "namespace": "public"
+                }
+              },
+              "strategyProfile": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "StrategyProfile",
                   "namespace": "public"
                 }
               },
@@ -1087,6 +1107,90 @@
               },
               "namespaceId": "public",
               "table": "MicroProfile"
+            }
+          },
+          "StrategyProfile": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "structuredData": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "structuredData": {
+                  "column": "structuredData"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StrategyProfile"
             }
           },
           "Survey": {
@@ -2127,6 +2231,82 @@
                 }
               ]
             },
+            "StrategyProfile": {
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "structuredData": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "companyId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StrategyProfile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId"
+                  ]
+                }
+              ]
+            },
             "Survey": {
               "checks": [
                 {
@@ -2449,10 +2629,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "682ece0834a0bd7df9b5a3e66333d50900f236c72cc54be5c65551374109ab01"
+    "storageHash": "057df53a97ecab06f97b29aa9fe0290e9eb5fd7b6e613546e630edcdfcff0cf9"
   },
   "execution": {
-    "executionHash": "c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e",
+    "executionHash": "75d0b7934d186d7479c3ec0dc32d199559824a90466b3fdec89bf7d63818ffe5",
     "mutations": {
       "defaults": [
         {
@@ -2550,6 +2730,38 @@
           "ref": {
             "entry": "MicroProfile",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "StrategyProfile",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "StrategyProfile",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

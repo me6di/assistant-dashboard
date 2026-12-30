@@ -162,8 +162,8 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
       });
     });
     revalidatePath("/profile");
-    revalidatePath("/profile/edit");
     revalidatePath("/micro-environment");
+    revalidatePath("/strategy");
     revalidatePath("/reports");
     revalidatePath("/");
     return actionOk();

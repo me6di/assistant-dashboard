@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'682ece0834a0bd7df9b5a3e66333d50900f236c72cc54be5c65551374109ab01'>;
+  StorageHashBase<'057df53a97ecab06f97b29aa9fe0290e9eb5fd7b6e613546e630edcdfcff0cf9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'c76b147b09c61caa70e7d4d55d958658b5f7bc6b5fcf000cda8f431a2c55b02e'>;
+  ExecutionHashBase<'75d0b7934d186d7479c3ec0dc32d199559824a90466b3fdec89bf7d63818ffe5'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -377,6 +377,7 @@ export namespace Models {
     macroProfile: public_MacroProfile | null;
     mesoProfile: public_MesoProfile | null;
     microProfile: public_MicroProfile | null;
+    strategyProfile: public_StrategyProfile | null;
     surveys: public_Survey[];
     readonly [RelationKeys]?:
       | 'campaigns'
@@ -385,6 +386,7 @@ export namespace Models {
       | 'macroProfile'
       | 'mesoProfile'
       | 'microProfile'
+      | 'strategyProfile'
       | 'surveys';
   };
   export type public_FeasibilityStudy = {
@@ -452,6 +454,15 @@ export namespace Models {
     company: public_Company;
     readonly [RelationKeys]?: 'company';
   };
+  export type public_StrategyProfile = {
+    companyId: FieldOutputTypes['public']['StrategyProfile']['companyId'];
+    createdAt: FieldOutputTypes['public']['StrategyProfile']['createdAt'];
+    id: FieldOutputTypes['public']['StrategyProfile']['id'];
+    structuredData: FieldOutputTypes['public']['StrategyProfile']['structuredData'];
+    updatedAt: FieldOutputTypes['public']['StrategyProfile']['updatedAt'];
+    company: public_Company;
+    readonly [RelationKeys]?: 'company';
+  };
   export type public_Survey = {
     companyId: FieldOutputTypes['public']['Survey']['companyId'];
     createdAt: FieldOutputTypes['public']['Survey']['createdAt'];
@@ -495,6 +506,7 @@ export declare const models: {
     MacroProfile: Models.public_MacroProfile;
     MesoProfile: Models.public_MesoProfile;
     MicroProfile: Models.public_MicroProfile;
+    StrategyProfile: Models.public_StrategyProfile;
     Survey: Models.public_Survey;
     SurveyQuestion: Models.public_SurveyQuestion;
     SurveyResponse: Models.public_SurveyResponse;
@@ -1103,6 +1115,60 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly StrategyProfile: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly structuredData: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['companyId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'StrategyProfile';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Survey: {
               columns: {
                 readonly companyId: {
@@ -1357,6 +1423,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MicroProfile';
     };
+    readonly StrategyProfile: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StrategyProfile';
+    };
     readonly Survey: { readonly namespace: 'public' & NamespaceId; readonly model: 'Survey' };
     readonly SurveyQuestion: {
       readonly namespace: 'public' & NamespaceId;
@@ -1572,6 +1642,18 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'MicroProfile';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly strategyProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StrategyProfile';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -1984,6 +2066,63 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly StrategyProfile: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly structuredData: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'StrategyProfile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly structuredData: { readonly column: 'structuredData' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly Survey: {
             readonly fields: {
               readonly companyId: {
@@ -2340,6 +2479,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'MicroProfile';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'StrategyProfile';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'StrategyProfile';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
