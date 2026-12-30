@@ -24,10 +24,7 @@ import { formatUtcCalendar, formatUtcCalendarOrDash, formatUtcDate } from "@/lib
 import { formatCount, formatMoney, formatPercent, formatRatio } from "@/lib/finance-format";
 import type { ExecutiveReport, ReportMix, ReportPestel, ReportPorter } from "@/lib/report-schema";
 import { getExecutiveReport } from "@/lib/reports";
-import {
-  hasFilledPestelIndicators,
-  hasFilledPorterIndicators,
-} from "@/lib/strategy-frameworks";
+import { hasFilledPestelIndicators } from "@/lib/strategy-frameworks";
 import { surveyStatusLabels } from "@/lib/survey-schema";
 
 function KpiCard({ label, value }: { label: string; value: string }) {
@@ -41,10 +38,6 @@ function KpiCard({ label, value }: { label: string; value: string }) {
 
 function textOrDash(value: string) {
   return value.trim() ? value : "—";
-}
-
-function scoreLabel(value: number) {
-  return `${value.toLocaleString("fa-IR")} از ۵`;
 }
 
 function ProfileFields({ rows }: { rows: Array<{ label: string; value: string }> }) {
@@ -117,7 +110,7 @@ function PestelCard({
 }
 
 function PorterCard({ porter }: { porter: ReportPorter | null }) {
-  if (porter && hasFilledPorterIndicators(porter.indicators)) {
+  if (porter) {
     return (
       <div className="report-card">
         <PorterProfileCard
@@ -137,24 +130,7 @@ function PorterCard({ porter }: { porter: ReportPorter | null }) {
   return (
     <Card className="report-card">
       <h3 className="text-base font-semibold leading-section">پنج نیروی پورتر</h3>
-      {porter ? (
-        <dl className="mt-field flex flex-col gap-3">
-          {[
-            ["رقابت درون صنعت", porter.rivalry],
-            ["تهدید تازه‌واردها", porter.newEntrantsThreat],
-            ["تهدید جایگزین‌ها", porter.substitutesThreat],
-            ["قدرت خریداران", porter.buyerPower],
-            ["قدرت تأمین‌کنندگان", porter.supplierPower],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs font-medium leading-label text-muted-foreground">{label}</dt>
-              <dd className="mt-1 text-sm leading-body tabular-nums">{scoreLabel(Number(value))}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
-      )}
+      <p className="mt-3 text-sm leading-body text-muted-foreground">هنوز تکمیل نشده است.</p>
     </Card>
   );
 }

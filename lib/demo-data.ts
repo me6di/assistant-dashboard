@@ -259,96 +259,162 @@ function pestelIndicators(now: Date): StoredPestelIndicators {
   return parsed.data;
 }
 
-function porterIndicators(): StoredPorterIndicators {
+function porterIndicators(now: Date): StoredPorterIndicators {
+  const researchedAt = now.toISOString();
   const stored: StoredPorterIndicators = {
     rivalry: {
-      competitorCount: {
+      rival_count_size_balance: {
         score: 5,
         note: "در شعاع دو کیلومتری بیش از دوازده کافه تخصصی و دو رستری فعال هستند.",
+        sourceType: "manual",
+        sourceNote: "شمارش میدانی مدیر کافه در محله یوسف‌آباد.",
+        updatedAtUtc: researchedAt,
       },
-      marketGrowth: {
+      buyer_demand_growth: {
         score: 3,
         note: "بازار کافه هنوز رشد دارد، اما رشد با تورم و افت قدرت خرید کند شده است.",
+        sourceType: "ai_research",
+        sourceNote: "دیپ ریسرچ رشد تقاضای کافه تخصصی در تهران.",
+        updatedAtUtc: researchedAt,
       },
-      productDifferentiation: {
+      product_differentiation_loyalty: {
         score: 4,
         note: "بسیاری از کافه‌ها منوی مشابه لاته و کلدبرو دارند و تمایز سخت دیده می‌شود.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
-      priceWarFixedCosts: {
+      buyer_switching_costs_rivalry: {
         score: 4,
-        note: "اجاره و حقوق ثابت است و چند رقیب با تخفیف صبحگاهی جنگ قیمت راه انداخته‌اند.",
+        note: "مشتری برای تنوع به‌راحتی کافه عوض می‌کند و هزینه تغییر برند پایین است.",
+      },
+      high_fixed_storage_costs: {
+        score: 4,
+        note: "اجاره، حقوق باریستا و نگهداری دانه هزینه ثابت را بالا نگه داشته است.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.amar.org.ir/"],
+        sourceNote: "گزارش هزینه خدمات خوراکی و اجاره فضای تجاری شهری.",
+        updatedAtUtc: researchedAt,
+      },
+      aggressive_competitive_moves: {
+        score: 4,
+        note: "چند رقیب با تخفیف صبحگاهی و تبلیغ اینستاگرامی جنگ پیشنهاد راه انداخته‌اند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
     },
     newEntrantsThreat: {
-      entryCapital: {
+      capital_specialized_resource_reqs: {
         score: 3,
         note: "کافه کوچک با سرمایه متوسط باز می‌شود، اما رستری استاندارد سرمایه بیشتری می‌خواهد.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
-      distributionAccess: {
+      distribution_location_access: {
         score: 4,
         note: "پیدا کردن ملک پرتردد سخت است، ولی فروش آنلاین ورود برند تازه را آسان کرده است.",
+        sourceType: "ai_research",
+        sourceNote: "دیپ ریسرچ دسترسی کانال فروش کافه و دانه در تهران.",
+        updatedAtUtc: researchedAt,
       },
-      brandLoyalty: {
+      incumbent_brand_loyalty: {
         score: 3,
         note: "مشتری قهوه تخصصی تا حدی وفادار است، اما برای تنوع به‌راحتی کافه عوض می‌کند.",
       },
-      legalBarriers: {
+      regulatory_licensing_barriers: {
         score: 3,
         note: "مجوز بهداشت لازم است، اما مانع ورود جدی برای رقیب تازه‌کار محسوب نمی‌شود.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.fda.gov.ir/"],
+        sourceNote: "الزام پروانه بهداشت برای واحدهای تهیه و عرضه مواد غذایی.",
+        updatedAtUtc: researchedAt,
+      },
+      tariffs_trade_restrictions: {
+        score: 2,
+        note: "تعرفه و محدودیت واردات دانه، ورود برند خارجی آماده را کند کرده است.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.irica.gov.ir/"],
+        sourceNote: "رویه گمرکی واردات دانه سبز و کالای وابسته.",
+        updatedAtUtc: researchedAt,
       },
     },
     substitutesThreat: {
-      cheaperEasier: {
+      substitute_availability: {
         score: 4,
         note: "قهوه فوری، نسکافه خانگی و چای ارزان همیشه در دسترس مشتری هستند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
-      priceValue: {
+      substitute_price_attractiveness: {
         score: 4,
         note: "با تورم، فاصله قیمت یک لاته با نوشیدنی خانگی برای مشتری حساس‌تر شده است.",
+        sourceType: "ai_research",
+        sourceNote: "دیپ ریسرچ فاصله قیمت نوشیدنی کافه و جایگزین خانگی.",
+        updatedAtUtc: researchedAt,
       },
-      switchingCost: {
+      substitute_switching_costs: {
         score: 5,
         note: "عوض کردن کافه یا برند دانه هزینه خاصی ندارد و فقط عادت طعمی است.",
       },
-      trialWillingness: {
+      substitute_user_comfort: {
         score: 4,
         note: "مخاطب جوان مرتب کافه و برند دانه جدید را در اینستاگرام امتحان می‌کند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
     },
     supplierPower: {
-      supplierConcentration: {
+      supplier_concentration: {
         score: 4,
         note: "واردکننده دانه سبز باکیفیت کم است و چند تأمین‌کننده اصلی بازار را در دست دارند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
-      scarceInputs: {
+      input_shortage_scarcity: {
         score: 5,
         note: "دانه تخصصی وابسته به واردات است و کمبود محموله بلافاصله منو را محدود می‌کند.",
+        sourceType: "ai_research",
+        sourceUrls: ["https://www.cbi.ir/"],
+        sourceNote: "محدودیت ارزی و اثر آن بر واردات دانه سبز.",
+        updatedAtUtc: researchedAt,
       },
-      supplierSwitchCost: {
+      supplier_switching_costs: {
         score: 4,
         note: "تعویض تأمین‌کننده یعنی تغییر پروفایل برشته و ریسک نارضایتی مشتری ثابت.",
       },
-      noInputSubstitute: {
+      substitute_inputs_availability: {
         score: 4,
         note: "جایگزین داخلی برای عربیکای تخصصی محدود است و کیفیت فنجان افت می‌کند.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.irica.gov.ir/"],
+        sourceNote: "وابستگی تأمین دانه تخصصی به واردات.",
+        updatedAtUtc: researchedAt,
       },
     },
     buyerPower: {
-      priceSensitivity: {
+      buyer_information_price_sensitivity: {
         score: 5,
-        note: "مشتری بعد از هر افزایش قیمت، حجم سفارش یا تعداد مراجعه را کم می‌کند.",
+        note: "مشتری بعد از هر افزایش قیمت، حجم سفارش را کم می‌کند و منو را در اینستاگرام مقایسه می‌کند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
-      buyerInformation: {
-        score: 4,
-        note: "قیمت منو و دانه در اینستاگرام و اپ‌های ارسال غذا سریع مقایسه می‌شود.",
-      },
-      buyerSwitchCost: {
+      buyer_switching_costs: {
         score: 4,
         note: "رفتن به کافه یا فروشگاه آنلاین دیگر تقریباً هزینه‌ای برای مشتری ندارد.",
+        sourceType: "ai_research",
+        sourceNote: "دیپ ریسرچ هزینه تغییر برند در بازار کافه تهران.",
+        updatedAtUtc: researchedAt,
       },
-      buyerConcentration: {
+      buyer_concentration_volume: {
         score: 2,
         note: "فروش عمدتاً خرد است؛ فقط چند کافه همکار خرید عمده ماهانه دارند.",
+      },
+      weak_buyer_demand: {
+        score: 3,
+        note: "تقاضا هنوز هست، اما مشتری برای خرید روزانه محتاط‌تر از فصل قبل شده است.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.amar.org.ir/"],
+        sourceNote: "گزارش الگوی مصرف شهری و خدمات خوراکی.",
+        updatedAtUtc: researchedAt,
       },
     },
     summaries: {
@@ -596,7 +662,7 @@ function assertDataset(dataset: DemoDataset): void {
 
 export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
   const pestel = pestelIndicators(now);
-  const porter = porterIndicators();
+  const porter = porterIndicators(now);
 
   const dataset: DemoDataset = {
     company: {

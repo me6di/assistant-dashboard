@@ -20,10 +20,13 @@ import {
   porterForceAverage,
   porterForcePressure,
   porterForces,
+  porterLevelDef,
   porterOverallAverage,
   porterPressureFromAverage,
   porterPressureLabels,
+  porterPressureTone,
   porterScoreLabels,
+  porterScorePressure,
   readMacroContext,
   readStoredPestelIndicator,
   readStoredPorterIndicator,
@@ -31,7 +34,9 @@ import {
   type PestelLevel,
   type PestelSourceType,
   type PorterForceKey,
+  type PorterLevel,
   type PorterPressure,
+  type PorterSourceType,
   type StoredPestelIndicators,
   type StoredPorterIndicators,
 } from "@/lib/strategy-frameworks";
@@ -55,14 +60,10 @@ function ConditionBadge({ condition }: { condition: PestelCondition }) {
 }
 
 function PressureBadge({ pressure }: { pressure: PorterPressure }) {
-  const tone =
-    pressure === "low"
-      ? "bg-success-soft text-success"
-      : pressure === "high"
-        ? "bg-destructive-soft text-destructive"
-        : "bg-warning-soft text-warning";
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
+    <span
+      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${porterPressureTone(pressure)}`}
+    >
       {porterPressureLabels[pressure]}
     </span>
   );
@@ -251,7 +252,7 @@ export function PorterProfileCard({
         <div>
           <h2 className="text-base font-semibold leading-section">محیط میانی (۵ نیروی پورتر)</h2>
           <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
-            شاخص‌های ساخت‌یافته رقابت صنعت
+            شاخص‌های انتخاب‌شده شدت فشار رقابتی
           </p>
         </div>
         {overall !== null && overallPressure ? (
@@ -273,7 +274,7 @@ export function PorterProfileCard({
           const displayPressure =
             pressure ?? porterPressureFromAverage(displayAverage);
           const summary = indicators?.summaries?.[force.key]?.trim() ?? "";
-          const scored = force.indicators.filter((indicator) =>
+          const selected = force.indicators.filter((indicator) =>
             Boolean(readStoredPorterIndicator(indicators, force.key, indicator.key)),
           );
           const width = displayAverage === null ? 0 : (displayAverage / 5) * 100;
@@ -302,32 +303,59 @@ export function PorterProfileCard({
                 />
               </div>
 
-              {scored.length > 0 ? (
+              {selected.length > 0 ? (
                 <ul className="mt-3 flex flex-col gap-3">
-                  {scored.map((indicator) => {
+                  {selected.map((indicator) => {
                     const item = readStoredPorterIndicator(indicators, force.key, indicator.key);
                     if (!item) return null;
+                    const level = porterLevelDef(indicator, item.score);
+                    const scorePressure = porterScorePressure(item.score);
+                    const sourceType = (item.sourceType ?? "manual") as PorterSourceType;
+                    const sourceUrls = compactPestelSourceUrls(item.sourceUrls);
                     return (
                       <li key={indicator.key}>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm leading-body">{indicator.title}</p>
-                          <span className="text-xs font-medium tabular-nums leading-label text-muted-foreground">
-                            {item.score.toLocaleString("fa-IR")} ·{" "}
-                            {porterScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
-                          </span>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-start gap-1">
+                            <p className="text-sm leading-body">{indicator.title}</p>
+                            <IndicatorDefinition
+                              title={indicator.title}
+                              englishTitle={indicator.englishTitle}
+                              definition={indicator.definitionAndRole}
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <PestelSourceBadge sourceType={sourceType} />
+                            {scorePressure ? <PressureBadge pressure={scorePressure} /> : null}
+                          </div>
                         </div>
+                        <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                          سطح {item.score.toLocaleString("fa-IR")} ·{" "}
+                          {porterScoreLabels[item.score as PorterLevel]}
+                          {level ? ` — ${level.benchmark}` : ""}
+                        </p>
                         {item.note ? (
                           <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
                             {item.note}
                           </p>
                         ) : null}
+                        {item.sourceNote ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            استناد منبع: {item.sourceNote}
+                          </p>
+                        ) : null}
+                        {item.updatedAtUtc ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            زمان ثبت: {formatUtcTimestamp(item.updatedAtUtc)}
+                          </p>
+                        ) : null}
+                        <PestelSourceLinks urls={sourceUrls} />
                       </li>
                     );
                   })}
                 </ul>
               ) : (
                 <p className="mt-3 text-sm leading-body text-muted-foreground">
-                  شاخص ساخت‌یافته برای این نیرو ثبت نشده است.
+                  شاخصی انتخاب نشده
                 </p>
               )}
 
