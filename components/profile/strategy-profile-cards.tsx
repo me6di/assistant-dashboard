@@ -1,16 +1,19 @@
+import { IndicatorDefinition } from "@/components/profile/indicator-definition";
 import { Card } from "@/components/ui/card";
 import {
   formatAverageFa,
   hasFilledPestelIndicators,
   hasFilledPorterIndicators,
+  pestelConditionLabels,
+  pestelConditionTone,
   pestelDimensionAverage,
-  pestelDimensionStance,
+  pestelDimensionCondition,
   pestelDimensions,
-  pestelDirectionLabels,
+  pestelLevelCondition,
+  pestelLevelDef,
+  pestelLevelLabels,
   pestelOverallAverage,
-  pestelOverallStance,
-  pestelScoreLabels,
-  pestelStanceLabels,
+  pestelOverallCondition,
   porterForceAverage,
   porterForcePressure,
   porterForces,
@@ -20,7 +23,8 @@ import {
   porterScoreLabels,
   readStoredPestelIndicator,
   readStoredPorterIndicator,
-  type PestelStance,
+  type PestelCondition,
+  type PestelLevel,
   type PorterForceKey,
   type PorterPressure,
   type StoredPestelIndicators,
@@ -35,16 +39,12 @@ const porterChartVars = [
   "var(--chart-5)",
 ] as const;
 
-function StanceBadge({ stance }: { stance: PestelStance }) {
-  const tone =
-    stance === "opportunity"
-      ? "bg-success-soft text-success"
-      : stance === "threat"
-        ? "bg-destructive-soft text-destructive"
-        : "bg-muted text-muted-foreground";
+function ConditionBadge({ condition }: { condition: PestelCondition }) {
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
-      {pestelStanceLabels[stance]}
+    <span
+      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${pestelConditionTone(condition)}`}
+    >
+      {pestelConditionLabels[condition]}
     </span>
   );
 }
@@ -59,24 +59,6 @@ function PressureBadge({ pressure }: { pressure: PorterPressure }) {
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
       {porterPressureLabels[pressure]}
-    </span>
-  );
-}
-
-function DirectionBadge({
-  direction,
-}: {
-  direction: "opportunity" | "neutral" | "threat";
-}) {
-  const tone =
-    direction === "opportunity"
-      ? "bg-success-soft text-success"
-      : direction === "threat"
-        ? "bg-destructive-soft text-destructive"
-        : "bg-muted text-muted-foreground";
-  return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
-      {pestelDirectionLabels[direction]}
     </span>
   );
 }
@@ -110,7 +92,7 @@ export function PestelProfileCard({
   }
 
   const overall = pestelOverallAverage(indicators);
-  const stance = pestelOverallStance(indicators);
+  const condition = pestelOverallCondition(indicators);
 
   return (
     <Card>
@@ -118,15 +100,15 @@ export function PestelProfileCard({
         <div>
           <h2 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h2>
           <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
-            شاخص‌های ساخت‌یافته محیط کلان
+            شاخص‌های انتخاب‌شده نسبت به وضعیت نرمال
           </p>
         </div>
-        {overall !== null && stance ? (
+        {overall !== null && condition ? (
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold tabular-nums leading-body">
               {formatAverageFa(overall)} از ۵
             </span>
-            <StanceBadge stance={stance} />
+            <ConditionBadge condition={condition} />
           </div>
         ) : null}
       </div>
@@ -134,9 +116,9 @@ export function PestelProfileCard({
       <div className="mt-field flex flex-col gap-field">
         {pestelDimensions.map((dimension) => {
           const average = pestelDimensionAverage(indicators, dimension.key);
-          const dimensionStance = pestelDimensionStance(indicators, dimension.key);
+          const dimensionCondition = pestelDimensionCondition(indicators, dimension.key);
           const summary = summaries?.[dimension.key]?.trim() ?? "";
-          const scored = dimension.indicators.filter((indicator) =>
+          const selected = dimension.indicators.filter((indicator) =>
             Boolean(readStoredPestelIndicator(indicators, dimension.key, indicator.key)),
           );
 
@@ -150,31 +132,40 @@ export function PestelProfileCard({
                       {formatAverageFa(average)} از ۵
                     </span>
                   ) : null}
-                  {dimensionStance ? <StanceBadge stance={dimensionStance} /> : null}
+                  {dimensionCondition ? <ConditionBadge condition={dimensionCondition} /> : null}
                 </div>
               </div>
 
-              {scored.length > 0 ? (
+              {selected.length > 0 ? (
                 <ul className="mt-3 flex flex-col gap-3">
-                  {scored.map((indicator) => {
+                  {selected.map((indicator) => {
                     const item = readStoredPestelIndicator(
                       indicators,
                       dimension.key,
                       indicator.key,
                     );
                     if (!item) return null;
+                    const level = pestelLevelDef(indicator, item.level);
+                    const levelCondition = pestelLevelCondition(item.level);
                     return (
                       <li key={indicator.key}>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm leading-body">{indicator.title}</p>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium tabular-nums leading-label text-muted-foreground">
-                              {item.score.toLocaleString("fa-IR")} ·{" "}
-                              {pestelScoreLabels[item.score as 1 | 2 | 3 | 4 | 5]}
-                            </span>
-                            <DirectionBadge direction={item.direction} />
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-start gap-1">
+                            <p className="text-sm leading-body">{indicator.title}</p>
+                            <IndicatorDefinition
+                              title={indicator.title}
+                              definition={indicator.definitionAndRole}
+                            />
                           </div>
+                          {levelCondition ? (
+                            <ConditionBadge condition={levelCondition} />
+                          ) : null}
                         </div>
+                        <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                          سطح {item.level.toLocaleString("fa-IR")} ·{" "}
+                          {pestelLevelLabels[item.level as PestelLevel]}
+                          {level ? ` — ${level.benchmark}` : ""}
+                        </p>
                         {item.note ? (
                           <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
                             {item.note}
@@ -186,7 +177,7 @@ export function PestelProfileCard({
                 </ul>
               ) : (
                 <p className="mt-3 text-sm leading-body text-muted-foreground">
-                  شاخص ساخت‌یافته برای این بُعد ثبت نشده است.
+                  شاخصی انتخاب نشده
                 </p>
               )}
 
