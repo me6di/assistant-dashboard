@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { DashboardHeaderLabel } from "@/components/dashboard/dashboard-header-label";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { DashboardNavLinks } from "@/components/dashboard/nav-links";
 
@@ -17,7 +18,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-w-0 flex-1 flex-col print:block">
         <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6 print:hidden">
           <p className="text-sm font-medium">فضای کار</p>
-          <p className="text-xs font-medium leading-label text-muted-foreground">فاز ۱ · پروفایل کسب‌وکار</p>
+          <Suspense
+            fallback={
+              <p className="text-xs font-medium leading-label text-muted-foreground">فضای کاری</p>
+            }
+          >
+            <DashboardHeaderLabel />
+          </Suspense>
         </header>
         <main className="flex-1 p-page print:p-0">{children}</main>
       </div>

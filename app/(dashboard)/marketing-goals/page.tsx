@@ -2,6 +2,8 @@ import { GoalSetter } from "@/components/marketing/goal-setter";
 import { Card } from "@/components/ui/card";
 import { getGoals } from "@/lib/actions/goal-actions";
 
+export const maxDuration = 30;
+
 export default async function MarketingGoalsPage() {
   const goals = await getGoals();
 

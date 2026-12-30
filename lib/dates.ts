@@ -41,6 +41,14 @@ export function isUtcCalendarBeforeToday(value: Date, now: Date = new Date()): b
   return formatUtcDate(value) < formatUtcDate(now);
 }
 
+export function formatUtcToday(now: Date = new Date()): string {
+  return formatUtcDate(now);
+}
+
+export function isUtcCalendarAfterToday(value: Date, now: Date = new Date()): boolean {
+  return formatUtcDate(value) > formatUtcDate(now);
+}
+
 export function utcDateSchema(message: string) {
   return z
     .string()

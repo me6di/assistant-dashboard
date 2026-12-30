@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { useServerAction } from "@/hooks/use-server-action";
-
+import { GoalDeleteButton } from "@/components/marketing/goal-delete-button";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -36,12 +35,16 @@ const fields: { key: keyof SmartGoal; label: string }[] = [
 
 function displayValue(goal: SmartGoal, key: keyof SmartGoal): string {
   const value = goal[key];
+  if (key === "deadline" && typeof value === "string") {
+    return formatUtcDateWords(value);
+  }
   return typeof value === "number" ? String(value) : value;
 }
 
 export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
   const router = useRouter();
-  const { pending, error: formError, run } = useServerAction();
+  const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [goal, setGoal] = useState<SmartGoal | null>(null);
   const form = useForm<InitialGoalInput>({
@@ -49,16 +52,24 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
     defaultValues: { prompt: "" },
   });
 
-  function onSubmit(values: InitialGoalInput) {
+  async function onSubmit(values: InitialGoalInput) {
     setNotice(null);
-    run(
-      () => shapeRawMarketingGoal(values.prompt),
-      (result) => {
-        setGoal(result.goal);
-        setNotice(result.notice);
-        if (result.saved) router.refresh();
-      },
-    );
+    setFormError(null);
+    setPending(true);
+    try {
+      const result = await shapeRawMarketingGoal(values.prompt);
+      if (!result.ok) {
+        setFormError(result.message);
+        return;
+      }
+      setGoal(result.goal);
+      setNotice(result.notice);
+      if (result.saved) router.refresh();
+    } catch {
+      setFormError("ساخت هدف انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -120,14 +131,18 @@ export function GoalSetter({ savedGoals }: { savedGoals: SavedGoal[] }) {
           <ul className="flex flex-col gap-3">
             {savedGoals.map((item) => (
               <li key={item.id} className="rounded-lg border border-border p-3">
-                <p className="text-sm font-medium leading-body">{item.smartGoal}</p>
-                <p className="mt-1 text-sm leading-body text-muted-foreground tabular-nums">
-                  {item.metric} · مقدار هدف {item.targetValue}
-                </p>
-                <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
-                  مهلت{" "}
-                  {formatUtcDateWords(item.deadline)}
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-body">{item.smartGoal}</p>
+                    <p className="mt-1 text-sm leading-body text-muted-foreground tabular-nums">
+                      {item.metric} · مقدار هدف {item.targetValue}
+                    </p>
+                    <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
+                      مهلت {formatUtcDateWords(item.deadline)}
+                    </p>
+                  </div>
+                  <GoalDeleteButton goalId={item.id} title={item.smartGoal} />
+                </div>
               </li>
             ))}
           </ul>
