@@ -22,7 +22,7 @@ import type { CampaignStatus } from "@/lib/campaign-schema";
 import type { SurveyQuestionType, SurveyStatus } from "@/lib/survey-schema";
 
 export const DEMO_COMPANY_NAME = "کافه و برشته‌کاری سپیدار";
-export const DEMO_COMPANY_INDUSTRY = "کافه، رستری و فروش آنلاین قهوه";
+export const DEMO_COMPANY_INDUSTRY = "کافه و برشته‌کاری قهوه";
 
 export type DemoCompany = {
   name: string;
@@ -137,40 +137,67 @@ function money(value: number): string {
   return String(value);
 }
 
-function pestelIndicators(): StoredPestelIndicators {
+function pestelIndicators(now: Date): StoredPestelIndicators {
+  const researchedAt = now.toISOString();
   const stored: StoredPestelIndicators = {
+    macroContext: {
+      country: "ایران",
+      industry: "کافه و برشته‌کاری قهوه",
+    },
     political: {
       foreign_trade_risks: {
         level: 2,
         note: "ترخیص دانه سبز با تأخیر گمرکی همراه است و موجودی ایمنی شش‌هفته‌ای لازم دارد.",
+        sourceType: "manual",
+        sourceNote: "تجربه خرید فصلی مدیر کارگاه.",
+        updatedAtUtc: researchedAt,
       },
       tariffs: {
         level: 2,
         note: "تعرفه واردات دانه و ماشین برشته‌کاری هزینه تمام‌شده هر کیلو را بالا نگه داشته است.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.irica.gov.ir/"],
+        sourceNote: "تعرفه و رویه گمرکی اعلام‌شده برای واردات مواد اولیه.",
+        updatedAtUtc: researchedAt,
       },
       government_subsidies: {
         level: 2,
         note: "یارانه انرژی برای کارگاه برشته‌کاری ناپایدار است و قبض گاز در زمستان جهش می‌کند.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
     },
     economic: {
       inflation_rate: {
         level: 1,
         note: "تورم بالای ۵۰ درصد فاصله به‌روزرسانی منو را به کمتر از یک ماه رسانده است.",
+        sourceType: "ai_research",
+        sourceNote: "دیپ ریسرچ تورم مصرف‌کننده ایران برای صنعت کافه.",
+        updatedAtUtc: researchedAt,
       },
       exchange_rates: {
         level: 2,
         note: "نوسان ارز قیمت دانه اتیوپی و برزیل را در هر محموله جابه‌جا می‌کند.",
+        sourceType: "ai_research",
+        sourceUrls: ["https://www.cbi.ir/"],
+        sourceNote: "روند نرخ ارز رسمی و آزاد مرتبط با واردات دانه.",
+        updatedAtUtc: researchedAt,
       },
       disposable_income: {
         level: 2,
         note: "مشتری وفادار هنوز می‌خرد، اما تعداد شات اضافه و شیرینی کنار قهوه کم شده است.",
+        sourceType: "manual",
+        updatedAtUtc: researchedAt,
       },
     },
     social: {
       lifestyle_consumption: {
         level: 4,
         note: "فرهنگ کافه‌نشینی در محله‌های مرکزی تهران رشد کرده و قرار کاری روی میز کافه عادی شده است.",
+        sourceType: "web_report",
+        sourceUrls: ["https://www.amar.org.ir/"],
+        sourceNote: "گزارش الگوی مصرف شهری و خدمات خوراکی.",
+        updatedAtUtc: researchedAt,
       },
       health_work_attitudes: {
         level: 4,
@@ -568,7 +595,7 @@ function assertDataset(dataset: DemoDataset): void {
 }
 
 export function buildSepidarDemoDataset(now: Date = new Date()): DemoDataset {
-  const pestel = pestelIndicators();
+  const pestel = pestelIndicators(now);
   const porter = porterIndicators();
 
   const dataset: DemoDataset = {

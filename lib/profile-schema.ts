@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  DEFAULT_PESTEL_COUNTRY,
   emptyPestelIndicatorsForm,
   emptyPorterIndicatorsForm,
   emptyPorterSummariesForm,
@@ -10,6 +11,7 @@ import {
   porterIndicatorsToForm,
   porterSummariesFormSchema,
   porterSummariesToForm,
+  readMacroContext,
   type PestelIndicatorsForm,
   type PorterIndicatorsForm,
   type PorterSummariesForm,
@@ -31,6 +33,10 @@ export const companyProfileSchema = z.object({
     "نام کسب‌وکار نباید بیشتر از ۱۶۰ نویسه باشد.",
   ),
   industry: nameText("صنعت را وارد کنید.", "صنعت نباید بیشتر از ۱۶۰ نویسه باشد."),
+  country: nameText(
+    "کشور مورد نظر را وارد کنید.",
+    "نام کشور نباید بیشتر از ۸۰ نویسه باشد.",
+  ).max(80, "نام کشور نباید بیشتر از ۸۰ نویسه باشد."),
   political: noteText,
   economic: noteText,
   social: noteText,
@@ -92,6 +98,7 @@ export type BusinessProfile = {
 export const emptyProfileForm = (): CompanyProfileInput => ({
   name: "",
   industry: "",
+  country: DEFAULT_PESTEL_COUNTRY,
   political: "",
   economic: "",
   social: "",
@@ -117,6 +124,7 @@ export function profileToForm(profile: BusinessProfile | null): CompanyProfileIn
     ...empty,
     name: profile.name,
     industry: profile.industry,
+    country: readMacroContext(profile.pestel?.indicators, profile.industry).country,
     political: profile.pestel?.political ?? "",
     economic: profile.pestel?.economic ?? "",
     social: profile.pestel?.social ?? "",

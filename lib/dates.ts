@@ -120,3 +120,21 @@ export function formatUtcDateWords(value: string): string {
   if (!date) return value;
   return date.toLocaleDateString("fa-IR", { timeZone: "UTC" });
 }
+
+export function utcNowIso(now: Date = new Date()): string {
+  return now.toISOString();
+}
+
+export function isUtcInstant(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)) {
+    return false;
+  }
+  return !Number.isNaN(new Date(value).getTime());
+}
+
+export function utcInstantSchema(message: string) {
+  return z
+    .string()
+    .trim()
+    .refine((value) => isUtcInstant(value), message);
+}

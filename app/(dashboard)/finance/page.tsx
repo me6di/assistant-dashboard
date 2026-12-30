@@ -40,7 +40,7 @@ export default async function FinancePage() {
         </>
       ) : (
         <Card>
-          <p className="text-sm leading-body text-muted-foreground">ابتدا پروفایل شرکت را ذخیره کنید.</p>
+          <p className="text-sm leading-body text-muted-foreground">ابتدا محیط کلان را ذخیره کنید.</p>
         </Card>
       )}
     </div>

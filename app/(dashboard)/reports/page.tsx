@@ -65,8 +65,14 @@ function ProfileFields({ rows }: { rows: Array<{ label: string; value: string }>
   );
 }
 
-function PestelCard({ pestel }: { pestel: ReportPestel | null }) {
-  if (pestel && hasFilledPestelIndicators(pestel.indicators)) {
+function PestelCard({
+  pestel,
+  industry,
+}: {
+  pestel: ReportPestel | null;
+  industry: string;
+}) {
+  if (pestel && (hasFilledPestelIndicators(pestel.indicators) || pestel.indicators?.macroContext)) {
     return (
       <div className="report-card">
         <PestelProfileCard
@@ -79,6 +85,7 @@ function PestelCard({ pestel }: { pestel: ReportPestel | null }) {
             legal: pestel.legal,
           }}
           indicators={pestel.indicators}
+          fallbackIndustry={industry}
         />
       </div>
     );
@@ -87,6 +94,10 @@ function PestelCard({ pestel }: { pestel: ReportPestel | null }) {
   return (
     <Card className="report-card">
       <h3 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h3>
+      <p className="mt-2 text-sm leading-body">
+        کشور مورد نظر: {pestel?.indicators?.macroContext?.country ?? "ایران"}
+        {` · نوع صنعت: ${pestel?.indicators?.macroContext?.industry || industry}`}
+      </p>
       {pestel ? (
         <ProfileFields
           rows={[
@@ -213,7 +224,7 @@ function ReportDocument({ report, generatedOn }: { report: ExecutiveReport; gene
         <section className="flex flex-col gap-field">
           <h2 className="text-lg font-semibold leading-section">چکیده تحلیل استراتژیک</h2>
           <div className="flex flex-col gap-field">
-            <PestelCard pestel={report.pestel} />
+            <PestelCard pestel={report.pestel} industry={report.industry} />
             <PorterCard porter={report.porter} />
             <MixCard mix={report.mix} />
           </div>
@@ -381,13 +392,13 @@ export default async function ReportsPage() {
         <Card className="report-card">
           <h1 className="text-2xl font-semibold leading-title">گزارش مدیریتی</h1>
           <p className="mt-2 text-sm leading-body text-muted-foreground">
-            پروفایل شرکت هنوز ثبت نشده است. پس از ذخیرهٔ پروفایل، گزارش جامع مدیریتی اینجا ساخته می‌شود.
+            محیط کلان هنوز ثبت نشده است. پس از ذخیرهٔ محیط کلان، گزارش جامع مدیریتی اینجا ساخته می‌شود.
           </p>
           <Link
             href="/profile"
             className="mt-field inline-flex h-(--control-height) items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/90"
           >
-            رفتن به پروفایل
+            رفتن به محیط کلان
           </Link>
         </Card>
       </div>

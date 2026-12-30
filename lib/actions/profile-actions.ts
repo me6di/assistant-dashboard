@@ -95,7 +95,10 @@ export async function saveCompanyProfile(input: CompanyProfileInput): Promise<Sa
   }
 
   const data = parsed.data;
-  const pestelIndicators = compactPestelIndicators(data.pestelIndicators);
+  const pestelIndicators = compactPestelIndicators(data.pestelIndicators, {
+    country: data.country,
+    industry: data.industry,
+  });
   const porterIndicators = compactPorterIndicators(data.porterIndicators, data.porterSummaries);
   const macro = {
     political: optionalText(data.political),

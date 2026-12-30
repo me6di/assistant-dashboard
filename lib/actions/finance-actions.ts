@@ -169,7 +169,7 @@ export async function createFeasibilityStudy(
   try {
     await db.transaction(async (tx) => {
       const company = await getCurrentCompany(tx);
-      if (!company) throw new FinanceActionError("ابتدا پروفایل شرکت را ذخیره کنید.");
+      if (!company) throw new FinanceActionError("ابتدا محیط کلان را ذخیره کنید.");
 
       await tx.orm.public.FeasibilityStudy.create({
         companyId: company.id,
@@ -199,7 +199,7 @@ export async function deleteFeasibilityStudy(studyId: string): Promise<ActionRes
   try {
     await db.transaction(async (tx) => {
       const company = await getCurrentCompany(tx);
-      if (!company) throw new FinanceActionError("ابتدا پروفایل شرکت را ذخیره کنید.");
+      if (!company) throw new FinanceActionError("ابتدا محیط کلان را ذخیره کنید.");
 
       const existing = await tx.orm.public.FeasibilityStudy.where({
         id: id.data,
@@ -228,7 +228,7 @@ export async function updateCampaignActuals(input: unknown): Promise<ActionResul
   try {
     await db.transaction(async (tx) => {
       const company = await getCurrentCompany(tx);
-      if (!company) throw new FinanceActionError("ابتدا پروفایل شرکت را ذخیره کنید.");
+      if (!company) throw new FinanceActionError("ابتدا محیط کلان را ذخیره کنید.");
 
       const existing = await tx.orm.public.Campaign.where({
         id: parsed.data.campaignId,
@@ -267,13 +267,13 @@ function numberText(value: number | null): string {
 }
 
 const adviceSystemPrompt = `شما مشاور امکان‌سنجی کسب‌وکار هستید.
-ورودی شامل اعداد مالی یک طرح و، در صورت وجود، پروفایل استراتژیک شرکت است: محیط کلان (PESTEL)، رقابت صنعت (پورتر) و آمیخته بازاریابی (۴پی/۷پی).
+ورودی شامل اعداد مالی یک طرح و، در صورت وجود، تحلیل استراتژیک شرکت است: محیط کلان (PESTEL) همراه با کشور، صنعت و منبع شاخص‌ها، رقابت صنعت (پورتر) و آمیخته بازاریابی (۴پی/۷پی).
 
 قواعد خروجی:
 - همهٔ متن‌ها فارسی، مشخص و قابل اقدام باشند.
 - overallVerdict جمع‌بندی اجرایی است و باید دلیل شدنی، پرریسک یا نشدنی بودن را به اعداد طرح وصل کند.
-- اگر هر سه بخش پروفایل «ثبت نشده» است، strategicAlignment را فقط بر پایهٔ اعداد مالی بنویسید و تکمیل پروفایل شرکت را پیشنهاد دهید.
-- اگر فقط بعضی بخش‌ها پر است، هم‌خوانی را با همان بخش‌ها بسنجید و برای بخش خالی تکمیل پروفایل را پیشنهاد دهید.
+- اگر هر سه بخش تحلیل «ثبت نشده» است، strategicAlignment را فقط بر پایهٔ اعداد مالی بنویسید و تکمیل محیط کلان شرکت را پیشنهاد دهید.
+- اگر فقط بعضی بخش‌ها پر است، هم‌خوانی را با همان بخش‌ها بسنجید و برای بخش خالی تکمیل محیط کلان را پیشنهاد دهید.
 - keyFinancialRisks بین ۳ تا ۵ ریسک مالی و بازار باشد.
 - optimizationLevers بین ۳ تا ۵ اهرم برای بهبود نقطه سربه‌سر، قیمت‌گذاری یا کاهش ریسک باشد.
 - فقط فیلدهای خواسته‌شده را برگردانید.`;
@@ -328,7 +328,9 @@ function advicePrompt(
   return [
     `شرکت: ${company.name}`,
     `صنعت: ${company.industry}`,
-    `وضعیت پروفایل: ${profileState}`,
+    `کشور مورد نظر: ${pestelIndicators?.macroContext?.country ?? "ایران"}`,
+    `نوع صنعت تحلیل کلان: ${pestelIndicators?.macroContext?.industry ?? company.industry}`,
+    `وضعیت تحلیل استراتژیک: ${profileState}`,
     `عنوان طرح: ${study.title}`,
     `توضیح: ${textOrMissing(study.description)}`,
     `هزینه ثابت ماهانه: ${study.fixedCosts}`,
@@ -404,7 +406,7 @@ export async function adviseFeasibilityStudy(
 
   try {
     const company = await getCurrentCompany();
-    if (!company) return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
+    if (!company) return actionFail("ابتدا محیط کلان را ذخیره کنید.");
 
     const study = await db.orm.public.FeasibilityStudy.where({
       id: id.data,
@@ -423,7 +425,7 @@ export async function adviseFeasibilityStudy(
     if (!study) return actionFail("طرح امکان‌سنجی پیدا نشد.");
 
     const profiles = await getCurrentCompanyWithProfiles();
-    if (!profiles) return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
+    if (!profiles) return actionFail("ابتدا محیط کلان را ذخیره کنید.");
 
     const input = {
       title: study.title,

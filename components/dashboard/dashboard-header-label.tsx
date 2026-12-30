@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 
 const pageLabels: { href: string; label: string; prefix?: boolean }[] = [
   { href: "/", label: "نمای کلی" },
-  { href: "/profile/edit", label: "تکمیل پروفایل" },
-  { href: "/profile", label: "پروفایل کسب‌وکار" },
+  { href: "/profile/edit", label: "ویرایش محیط کلان" },
+  { href: "/profile", label: "محیط کلان" },
   { href: "/marketing-goals", label: "اهداف بازاریابی" },
   { href: "/campaigns", label: "کمپین‌ساز و جدول هدف‌گذاری فروش" },
   { href: "/finance", label: "مالی و امکان‌سنجی" },

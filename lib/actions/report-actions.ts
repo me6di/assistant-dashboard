@@ -72,6 +72,8 @@ function summaryPrompt(report: ExecutiveReport): string {
   return [
     `شرکت: ${report.name}`,
     `صنعت: ${report.industry}`,
+    `کشور مورد نظر: ${report.pestel?.indicators?.macroContext?.country ?? "ایران"}`,
+    `نوع صنعت تحلیل کلان: ${report.pestel?.indicators?.macroContext?.industry ?? report.industry}`,
     `تعداد کل اهداف: ${report.kpis.goalCount}`,
     `اهداف فعال (مهلت امروز یا آینده): ${activeGoals.length}`,
     `بودجه کل کمپین‌ها: ${report.kpis.plannedBudget}`,
@@ -174,7 +176,7 @@ export async function generateExecutiveReportSummary(): Promise<
 
   try {
     const report = await getExecutiveReport();
-    if (!report) return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
+    if (!report) return actionFail("ابتدا محیط کلان را ذخیره کنید.");
 
     const result = await generateObject({
       model: getGeminiModel(),

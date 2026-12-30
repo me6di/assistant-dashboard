@@ -12,8 +12,8 @@ import {
 
 const links = [
   { href: "/", label: "داشبورد", icon: ChartBarIcon },
-  { href: "/profile", label: "پروفایل", icon: UserCircleIcon },
-  { href: "/profile/edit", label: "ویرایش پروفایل", icon: PencilSquareIcon },
+  { href: "/profile", label: "محیط کلان", icon: UserCircleIcon },
+  { href: "/profile/edit", label: "ویرایش محیط کلان", icon: PencilSquareIcon },
   { href: "/marketing-goals", label: "اهداف بازاریابی", icon: FlagIcon },
   { href: "/campaigns", label: "کمپین‌ها", icon: MegaphoneIcon },
   { href: "/finance", label: "مالی و امکان‌سنجی", icon: BanknotesIcon },

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isUtcInstant } from "@/lib/dates";
+
 export const pestelLevels = [1, 2, 3, 4, 5] as const;
 export type PestelLevel = (typeof pestelLevels)[number];
 
@@ -955,9 +957,81 @@ const storedScore = z
   .min(1, "حداقل امتیاز ۱ است.")
   .max(5, "حداکثر امتیاز ۵ است.");
 
+export const DEFAULT_PESTEL_COUNTRY = "ایران";
+
+export const pestelFrequentCountries = [
+  "ایران",
+  "امارات",
+  "ترکیه",
+  "آلمان",
+  "آمریکا",
+  "بازار جهانی",
+] as const;
+
+export const pestelSourceTypes = ["manual", "ai_research", "web_report"] as const;
+export type PestelSourceType = (typeof pestelSourceTypes)[number];
+
+export const pestelSourceTypeLabels = {
+  manual: "توسط مدیر",
+  ai_research: "دیپ ریسرچ AI",
+  web_report: "گزارش سایت",
+} as const;
+
+export const pestelSourceTypeSchema = z.enum(pestelSourceTypes);
+
+const countryText = z
+  .string()
+  .trim()
+  .min(1, "کشور مورد نظر را وارد کنید.")
+  .max(80, "نام کشور نباید بیشتر از ۸۰ نویسه باشد.");
+
+const industryText = z
+  .string()
+  .trim()
+  .min(1, "نوع صنعت را وارد کنید.")
+  .max(160, "نوع صنعت نباید بیشتر از ۱۶۰ نویسه باشد.");
+
+export const macroContextSchema = z.object({
+  country: countryText,
+  industry: industryText,
+});
+
+export type MacroContext = z.infer<typeof macroContextSchema>;
+
+const sourceUrlText = z
+  .string()
+  .trim()
+  .max(500, "لینک منبع نباید بیشتر از ۵۰۰ نویسه باشد.")
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "لینک منبع باید با http یا https شروع شود.");
+
+const sourceUrlsSchema = z
+  .array(sourceUrlText)
+  .max(5, "حداکثر ۵ لینک منبع مجاز است.");
+
+const sourceNoteText = z
+  .string()
+  .trim()
+  .max(280, "توضیح منبع نباید بیشتر از ۲۸۰ نویسه باشد.");
+
+const updatedAtUtcSchema = z
+  .string()
+  .trim()
+  .refine((value) => isUtcInstant(value), "زمان ثبت باید رشته UTC معتبر باشد.");
+
 export const storedPestelIndicatorSchema = z.object({
   level: storedScore,
   note: noteText.optional(),
+  sourceType: pestelSourceTypeSchema.optional(),
+  sourceUrls: sourceUrlsSchema.optional(),
+  sourceNote: sourceNoteText.optional(),
+  updatedAtUtc: updatedAtUtcSchema.optional(),
 });
 
 export const storedPorterIndicatorSchema = z.object({
@@ -982,6 +1056,7 @@ function optionalIndicatorRecord<K extends string, T extends z.ZodType>(
 }
 
 export const storedPestelIndicatorsSchema = z.object({
+  macroContext: macroContextSchema.optional(),
   political: optionalIndicatorRecord(
     pestelDimensions[0].indicators.map((item) => item.key),
     storedPestelIndicatorSchema,
@@ -1055,6 +1130,10 @@ export const pestelIndicatorFormSchema = z
     selected: z.boolean(),
     level: formScore,
     note: noteText,
+    sourceType: pestelSourceTypeSchema,
+    sourceUrls: z.array(z.string().trim().max(500)).max(5),
+    sourceNote: sourceNoteText,
+    updatedAtUtc: z.string().trim(),
   })
   .superRefine((value, ctx) => {
     if (!value.selected) return;
@@ -1064,6 +1143,24 @@ export const pestelIndicatorFormSchema = z
         message: "وضعیت این شاخص را نسبت به حالت نرمال مشخص کنید.",
         path: ["level"],
       });
+    }
+    if (value.updatedAtUtc && !isUtcInstant(value.updatedAtUtc)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "زمان ثبت شاخص معتبر نیست.",
+        path: ["updatedAtUtc"],
+      });
+    }
+    for (const [index, url] of value.sourceUrls.entries()) {
+      if (!url) continue;
+      const parsed = sourceUrlText.safeParse(url);
+      if (!parsed.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: parsed.error.issues[0]?.message ?? "لینک منبع معتبر نیست.",
+          path: ["sourceUrls", index],
+        });
+      }
     }
   });
 
@@ -1147,7 +1244,15 @@ export type PorterIndicatorsForm = z.infer<typeof porterIndicatorsFormSchema>;
 export type PorterSummariesForm = z.infer<typeof porterSummariesFormSchema>;
 
 function emptyPestelIndicator(): PestelIndicatorForm {
-  return { selected: false, level: 0, note: "" };
+  return {
+    selected: false,
+    level: 0,
+    note: "",
+    sourceType: "manual",
+    sourceUrls: [],
+    sourceNote: "",
+    updatedAtUtc: "",
+  };
 }
 
 function emptyPorterIndicator(): PorterIndicatorForm {
@@ -1290,12 +1395,59 @@ function coerceStoredNote(value: unknown): string | undefined {
   return trimmed.slice(0, 280);
 }
 
+function coerceSourceType(value: unknown): PestelSourceType {
+  if (value === "ai_research" || value === "web_report" || value === "manual") {
+    return value;
+  }
+  return "manual";
+}
+
+export function compactPestelSourceUrls(values: unknown): string[] {
+  if (!Array.isArray(values)) return [];
+  const urls: string[] = [];
+  for (const item of values) {
+    if (typeof item !== "string") continue;
+    const parsed = sourceUrlText.safeParse(item);
+    if (!parsed.success) continue;
+    if (urls.includes(parsed.data)) continue;
+    urls.push(parsed.data);
+    if (urls.length === 5) break;
+  }
+  return urls;
+}
+
+function coerceUpdatedAtUtc(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return isUtcInstant(trimmed) ? trimmed : undefined;
+}
+
 function coerceStoredPestelIndicator(value: unknown): StoredPestelIndicator | undefined {
   if (!isRecord(value)) return undefined;
   const level = coerceStoredLevel(value.level ?? value.score);
   if (level === null) return undefined;
   const note = coerceStoredNote(value.note);
-  return note ? { level, note } : { level };
+  const sourceType = coerceSourceType(value.sourceType);
+  const sourceUrls = compactPestelSourceUrls(value.sourceUrls);
+  const sourceNote = coerceStoredNote(value.sourceNote);
+  const updatedAtUtc = coerceUpdatedAtUtc(value.updatedAtUtc);
+  return {
+    level,
+    ...(note ? { note } : {}),
+    sourceType,
+    ...(sourceUrls.length > 0 ? { sourceUrls } : {}),
+    ...(sourceNote ? { sourceNote } : {}),
+    ...(updatedAtUtc ? { updatedAtUtc } : {}),
+  };
+}
+
+function coerceMacroContext(value: unknown): MacroContext | undefined {
+  if (!isRecord(value)) return undefined;
+  const parsed = macroContextSchema.safeParse({
+    country: typeof value.country === "string" ? value.country : "",
+    industry: typeof value.industry === "string" ? value.industry : "",
+  });
+  return parsed.success ? parsed.data : undefined;
 }
 
 function currentPestelKeys(dimension: PestelDimensionKey): Set<string> {
@@ -1313,6 +1465,8 @@ export function parseStoredPestelIndicators(value: unknown): StoredPestelIndicat
   if (!isRecord(value)) return null;
 
   const stored: StoredPestelIndicators = {};
+  const macroContext = coerceMacroContext(value.macroContext);
+  if (macroContext) stored.macroContext = macroContext;
 
   for (const dimension of pestelDimensions) {
     const rawGroup = value[dimension.key];
@@ -1376,13 +1530,7 @@ export function readPestelFormIndicator(
   dimension: PestelDimensionKey,
   key: string,
 ): PestelIndicatorForm {
-  return (
-    asIndicatorMap<PestelIndicatorForm>(form[dimension])[key] ?? {
-      selected: false,
-      level: 0,
-      note: "",
-    }
-  );
+  return asIndicatorMap<PestelIndicatorForm>(form[dimension])[key] ?? emptyPestelIndicator();
 }
 
 export function readPorterFormIndicator(
@@ -1405,6 +1553,47 @@ export function findPestelIndicator(
   return pestelDimensions
     .find((item) => item.key === dimension)
     ?.indicators.find((item) => item.key === key);
+}
+
+export function findPestelIndicatorByKey(key: string): {
+  dimension: PestelDimensionKey;
+  indicator: PestelIndicatorDef;
+} | undefined {
+  for (const dimension of pestelDimensions) {
+    const indicator = dimension.indicators.find((item) => item.key === key);
+    if (indicator) return { dimension: dimension.key, indicator };
+  }
+  return undefined;
+}
+
+export function readMacroContext(
+  stored: StoredPestelIndicators | null | undefined,
+  fallbackIndustry = "",
+): MacroContext {
+  return {
+    country: stored?.macroContext?.country?.trim() || DEFAULT_PESTEL_COUNTRY,
+    industry: stored?.macroContext?.industry?.trim() || fallbackIndustry.trim(),
+  };
+}
+
+export function pestelSourceTone(sourceType: PestelSourceType): string {
+  if (sourceType === "ai_research") return "bg-info-soft text-info";
+  if (sourceType === "web_report") return "bg-success-soft text-success";
+  return "bg-muted text-muted-foreground";
+}
+
+export function pestelIndicatorBenchmarkPrompt(indicator: PestelIndicatorDef): string {
+  const levels = indicator.levels
+    .map((level) => `سطح ${level.level} (${level.title}): ${level.benchmark}`)
+    .join("\n");
+  return [
+    `کلید: ${indicator.key}`,
+    `عنوان: ${indicator.title}`,
+    `عنوان انگلیسی: ${indicator.englishTitle}`,
+    `تعریف: ${indicator.definitionAndRole}`,
+    "معیار پنج‌سطحی نسبت به وضعیت نرمال:",
+    levels,
+  ].join("\n");
 }
 
 export function normalizePestelSearch(value: string): string {
@@ -1579,8 +1768,13 @@ function compactNote(note: string | undefined): string | undefined {
 
 export function compactPestelIndicators(
   form: PestelIndicatorsForm,
+  macroContext?: MacroContext | null,
 ): StoredPestelIndicators | null {
   const stored: StoredPestelIndicators = {};
+  const parsedContext = macroContext ? macroContextSchema.safeParse(macroContext) : null;
+  if (parsedContext?.success) {
+    stored.macroContext = parsedContext.data;
+  }
 
   for (const dimension of pestelDimensions) {
     const group: Record<string, StoredPestelIndicator> = {};
@@ -1588,16 +1782,24 @@ export function compactPestelIndicators(
       const value = readPestelFormIndicator(form, dimension.key, indicator.key);
       if (!value.selected || value.level < 1) continue;
       const note = compactNote(value.note);
-      group[indicator.key] = note
-        ? { level: value.level as PestelLevel, note }
-        : { level: value.level as PestelLevel };
+      const sourceNote = compactNote(value.sourceNote);
+      const sourceUrls = compactPestelSourceUrls(value.sourceUrls);
+      const updatedAtUtc = coerceUpdatedAtUtc(value.updatedAtUtc);
+      group[indicator.key] = {
+        level: value.level as PestelLevel,
+        ...(note ? { note } : {}),
+        sourceType: coerceSourceType(value.sourceType),
+        ...(sourceUrls.length > 0 ? { sourceUrls } : {}),
+        ...(sourceNote ? { sourceNote } : {}),
+        ...(updatedAtUtc ? { updatedAtUtc } : {}),
+      };
     }
     if (Object.keys(group).length > 0) {
       stored[dimension.key] = group as StoredPestelIndicators[typeof dimension.key];
     }
   }
 
-  return hasFilledPestelIndicators(stored) ? stored : null;
+  return hasFilledPestelIndicators(stored) || stored.macroContext ? stored : null;
 }
 
 export function compactPorterIndicators(
@@ -1647,6 +1849,10 @@ export function pestelIndicatorsToForm(
         selected: true,
         level: value.level,
         note: value.note ?? "",
+        sourceType: coerceSourceType(value.sourceType),
+        sourceUrls: compactPestelSourceUrls(value.sourceUrls),
+        sourceNote: value.sourceNote ?? "",
+        updatedAtUtc: value.updatedAtUtc ?? "",
       };
     }
   }
@@ -1697,7 +1903,12 @@ function pestelIndicatorLine(
   const status = level
     ? `${pestelLevelLabels[item.level as PestelLevel]} — ${level.benchmark}`
     : pestelLevelLabels[item.level as PestelLevel];
-  return `${indicator.title}: سطح ${item.level} از ۵ (${status})${note}`;
+  const sourceType = coerceSourceType(item.sourceType);
+  const sourceUrls = compactPestelSourceUrls(item.sourceUrls);
+  const sourceNote = item.sourceNote?.trim() ? ` — ${item.sourceNote.trim()}` : "";
+  const sources = sourceUrls.length > 0 ? ` — منابع: ${sourceUrls.join("، ")}` : "";
+  const updated = item.updatedAtUtc ? ` — زمان ثبت: ${item.updatedAtUtc}` : "";
+  return `${indicator.title}: سطح ${item.level} از ۵ (${status})${note} — منبع: ${pestelSourceTypeLabels[sourceType]}${sourceNote}${sources}${updated}`;
 }
 
 function porterIndicatorLine(
@@ -1713,11 +1924,14 @@ export function summarizePestelIndicators(
   stored: StoredPestelIndicators | null | undefined,
   summaries?: Partial<Record<PestelDimensionKey, string | null | undefined>>,
 ): string {
-  if (!hasFilledPestelIndicators(stored) && !summaries) {
+  if (!hasFilledPestelIndicators(stored) && !summaries && !stored?.macroContext) {
     return "شاخص ساخت‌یافته PESTEL ثبت نشده است.";
   }
 
   const lines = ["محیط کلان (PESTEL) — شاخص‌های انتخاب‌شده نسبت به وضعیت نرمال:"];
+  const context = readMacroContext(stored);
+  lines.push(`کشور مورد نظر: ${context.country}`);
+  if (context.industry) lines.push(`نوع صنعت: ${context.industry}`);
   const overall = pestelOverallAverage(stored);
   const condition = pestelOverallCondition(stored);
   if (overall !== null && condition) {

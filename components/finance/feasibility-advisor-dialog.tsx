@@ -45,7 +45,7 @@ export function FeasibilityAdvisorDialog({ study }: { study: FeasibilityStudyVie
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>تحلیل هوشمند طرح</DialogTitle>
-          <DialogDescription>ارزیابی «{study.title}» با اعداد مالی و پروفایل استراتژیک شرکت.</DialogDescription>
+          <DialogDescription>ارزیابی «{study.title}» با اعداد مالی و محیط کلان استراتژیک شرکت.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
           <FeasibilityBadge status={study.status} />

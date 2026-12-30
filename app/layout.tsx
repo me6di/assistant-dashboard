@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "دستیار کسب‌وکار",
-  description: "داشبورد تحلیل و پروفایل کسب‌وکار",
+  description: "داشبورد تحلیل و محیط کلان کسب‌وکار",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

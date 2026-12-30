@@ -135,7 +135,7 @@ export const feasibilityAdviceSchema = z.object({
     .describe("جمع‌بندی اجرایی فارسی و دلیل شدنی، پرریسک یا نشدنی بودن طرح"),
   strategicAlignment: z
     .string()
-    .describe("هم‌خوانی طرح با شرایط کلان، رقابت صنعت و آمیخته بازاریابی، یا پیشنهاد تکمیل پروفایل"),
+    .describe("هم‌خوانی طرح با شرایط کلان، رقابت صنعت و آمیخته بازاریابی، یا پیشنهاد تکمیل محیط کلان"),
   keyFinancialRisks: z
     .array(z.string())
     .min(3)

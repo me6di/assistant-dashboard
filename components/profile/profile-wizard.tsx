@@ -7,7 +7,7 @@ import { useForm, useWatch, type FieldPath, type UseFormReturn } from "react-hoo
 
 import { useServerAction } from "@/hooks/use-server-action";
 
-import { IndicatorDefinition } from "@/components/profile/indicator-definition";
+import { PestelMacroFields } from "@/components/profile/pestel-macro-fields";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -29,16 +29,9 @@ import {
   type CompanyProfileInput,
 } from "@/lib/profile-schema";
 import {
-  pestelDimensions,
-  pestelIndicatorMatchesQuery,
-  pestelLevels,
   porterForces,
   porterScoreLabels,
-  readPestelFormIndicator,
   readPorterFormIndicator,
-  type PestelDimensionKey,
-  type PestelIndicatorDef,
-  type PestelIndicatorForm,
   type PorterForceKey,
   type PorterIndicatorForm,
 } from "@/lib/strategy-frameworks";
@@ -50,6 +43,7 @@ type Step = (typeof steps)[number];
 const macroFields = [
   "name",
   "industry",
+  "country",
   "political",
   "economic",
   "social",
@@ -129,72 +123,6 @@ function ScoreButtons({
   );
 }
 
-function PestelLevelButtons({
-  indicator,
-  value,
-  onChange,
-}: {
-  indicator: PestelIndicatorDef;
-  value: number;
-  onChange: (level: number) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      {pestelLevels.map((level) => {
-        const selected = value === level;
-        const definition = indicator.levels[level - 1];
-        return (
-          <button
-            key={level}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onChange(selected ? 0 : level)}
-            className={cn(
-              "flex w-full flex-col items-start gap-1 rounded-md border px-3 py-2 text-start transition-colors duration-(--duration-fast) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              selected
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-secondary text-secondary-foreground hover:bg-secondary/80",
-            )}
-          >
-            <span className="text-sm font-semibold leading-label tabular-nums">
-              {level.toLocaleString("fa-IR")} · {definition.title}
-            </span>
-            <span
-              className={cn(
-                "text-xs font-medium leading-label",
-                selected ? "text-primary-foreground" : "text-muted-foreground",
-              )}
-            >
-              {definition.benchmark}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function updatePestelIndicator(
-  form: UseFormReturn<CompanyProfileInput>,
-  dimension: PestelDimensionKey,
-  key: string,
-  patch: Partial<PestelIndicatorForm>,
-) {
-  const current = form.getValues("pestelIndicators");
-  const item = readPestelFormIndicator(current, dimension, key);
-  form.setValue(
-    "pestelIndicators",
-    {
-      ...current,
-      [dimension]: {
-        ...current[dimension],
-        [key]: { ...item, ...patch },
-      },
-    } as CompanyProfileInput["pestelIndicators"],
-    { shouldDirty: true, shouldValidate: true },
-  );
-}
-
 function updatePorterIndicator(
   form: UseFormReturn<CompanyProfileInput>,
   force: PorterForceKey,
@@ -224,18 +152,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
     resolver: zodResolver(companyProfileSchema),
     defaultValues: profileToForm(profile),
   });
-  const pestelIndicators = useWatch({ control: form.control, name: "pestelIndicators" });
   const porterIndicators = useWatch({ control: form.control, name: "porterIndicators" });
-  const [pestelQuery, setPestelQuery] = useState("");
-  const pestelSearchActive = pestelQuery.trim().length > 0;
-  const pestelMatchCount = pestelDimensions.reduce(
-    (count, dimension) =>
-      count +
-      dimension.indicators.filter((indicator) =>
-        pestelIndicatorMatchesQuery(indicator, pestelQuery),
-      ).length,
-    0,
-  );
 
   const stepIndex = steps.indexOf(step);
 
@@ -259,6 +176,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
     if (
       errors.name ||
       errors.industry ||
+      errors.country ||
       errors.political ||
       errors.economic ||
       errors.social ||
@@ -335,157 +253,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
                 )}
               />
             </div>
-            <p className="text-xs font-medium leading-label text-muted-foreground">
-              فقط شاخص‌هایی را انتخاب کنید که برای این کسب‌وکار معنا دارند. پس از انتخاب، وضعیت را
-              نسبت به حالت نرمال مشخص کنید. جمع‌بندی هر بُعد اختیاری است.
-            </p>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="pestel-indicator-search" className="text-sm font-medium leading-label">
-                جستجوی سریع شاخص
-              </label>
-              <Input
-                id="pestel-indicator-search"
-                value={pestelQuery}
-                onChange={(event) => setPestelQuery(event.target.value)}
-                placeholder="مثلاً تورم یا مالیات"
-                autoComplete="off"
-              />
-              {pestelSearchActive ? (
-                <p className="text-xs font-medium leading-label text-muted-foreground tabular-nums">
-                  {pestelMatchCount.toLocaleString("fa-IR")} شاخص مطابق جستجو
-                </p>
-              ) : null}
-            </div>
-            {pestelSearchActive && pestelMatchCount === 0 ? (
-              <p className="text-sm leading-body text-muted-foreground">
-                شاخصی با این عبارت پیدا نشد.
-              </p>
-            ) : null}
-            {pestelDimensions.map((dimension, index) => {
-              const selectedCount = dimension.indicators.filter(
-                (indicator) =>
-                  readPestelFormIndicator(pestelIndicators, dimension.key, indicator.key).selected,
-              ).length;
-              const visibleIndicators = dimension.indicators.filter((indicator) =>
-                pestelIndicatorMatchesQuery(indicator, pestelQuery),
-              );
-              if (pestelSearchActive && visibleIndicators.length === 0) return null;
-              return (
-              <details
-                key={dimension.key}
-                className="rounded-lg border border-border bg-background p-card"
-                open={pestelSearchActive || index === 0}
-              >
-                <summary className="cursor-pointer text-base font-semibold leading-section">
-                  <span className="inline-flex flex-wrap items-baseline gap-2">
-                    {dimension.title}
-                    <span className="text-xs font-medium leading-label text-muted-foreground tabular-nums">
-                      {selectedCount.toLocaleString("fa-IR")} از{" "}
-                      {dimension.indicators.length.toLocaleString("fa-IR")} انتخاب‌شده
-                    </span>
-                  </span>
-                </summary>
-                <p className="mt-2 text-xs font-medium leading-label text-muted-foreground">
-                  {dimension.hint}
-                </p>
-                <div className="mt-field flex flex-col gap-field">
-                  {visibleIndicators.map((indicator) => {
-                    const item = readPestelFormIndicator(
-                      pestelIndicators,
-                      dimension.key,
-                      indicator.key,
-                    );
-                    const levelError = (
-                      form.formState.errors.pestelIndicators?.[dimension.key] as
-                        | Record<string, { level?: { message?: string } } | undefined>
-                        | undefined
-                    )?.[indicator.key]?.level?.message;
-                    return (
-                      <div key={indicator.key} className="flex flex-col gap-2 rounded-md border border-border p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <label className="flex min-w-0 flex-1 items-start gap-2">
-                            <input
-                              type="checkbox"
-                              className="mt-1 size-4 shrink-0 rounded-sm border-input accent-primary"
-                              checked={item.selected}
-                              onChange={(event) =>
-                                updatePestelIndicator(form, dimension.key, indicator.key, {
-                                  selected: event.target.checked,
-                                })
-                              }
-                            />
-                            <span className="text-sm font-medium leading-label">{indicator.title}</span>
-                          </label>
-                          <IndicatorDefinition
-                            title={indicator.title}
-                            englishTitle={indicator.englishTitle}
-                            definition={indicator.definitionAndRole}
-                          />
-                        </div>
-                        {item.selected ? (
-                          <>
-                            <div>
-                              <p className="text-sm font-medium leading-label">
-                                وضعیت نسبت به حالت نرمال
-                              </p>
-                              <div className="mt-2">
-                                <PestelLevelButtons
-                                  indicator={indicator}
-                                  value={item.level}
-                                  onChange={(level) =>
-                                    updatePestelIndicator(form, dimension.key, indicator.key, {
-                                      level,
-                                    })
-                                  }
-                                />
-                              </div>
-                              {levelError ? (
-                                <p className="mt-1 text-sm text-destructive">{levelError}</p>
-                              ) : null}
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium leading-label">یادداشت اختیاری</p>
-                              <Textarea
-                                className="mt-2"
-                                rows={2}
-                                value={item.note}
-                                onChange={(event) =>
-                                  updatePestelIndicator(form, dimension.key, indicator.key, {
-                                    note: event.target.value,
-                                  })
-                                }
-                              />
-                            </div>
-                          </>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                  <FormField
-                    control={form.control}
-                    name={dimension.key}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>جمع‌بندی {dimension.title}</FormLabel>
-                        <FormDescription>توضیح تکمیلی اختیاری برای این بُعد</FormDescription>
-                        <FormControl>
-                          <Textarea
-                            rows={3}
-                            name={field.name}
-                            ref={field.ref}
-                            onBlur={field.onBlur}
-                            value={typeof field.value === "string" ? field.value : ""}
-                            onChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </details>
-              );
-            })}
+            <PestelMacroFields form={form} />
           </TabsContent>
 
           <TabsContent value="meso" className="flex flex-col gap-field">
@@ -608,7 +376,7 @@ export function ProfileWizard({ profile }: { profile: BusinessProfile | null }) 
           </Button>
           {step === "micro" ? (
             <Button type="submit" disabled={pending}>
-              {pending ? "در حال ذخیره…" : "ذخیره پروفایل"}
+              {pending ? "در حال ذخیره…" : "ذخیره محیط کلان"}
             </Button>
           ) : (
             <Button type="submit" disabled={pending}>

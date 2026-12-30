@@ -84,7 +84,7 @@ export async function createSurvey(input: SurveyFormInput): Promise<SurveyAction
   try {
     const company = await getCurrentCompany();
     if (!company) {
-      return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
+      return actionFail("ابتدا محیط کلان را ذخیره کنید.");
     }
 
     await db.orm.public.Survey.create({

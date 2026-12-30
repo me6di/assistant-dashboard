@@ -39,15 +39,15 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
   if (!profile) {
     return (
       <Card>
-        <h1 className="text-2xl font-semibold leading-title">پروفایل کسب‌وکار</h1>
+        <h1 className="text-2xl font-semibold leading-title">محیط کلان</h1>
         <p className="mt-2 text-sm leading-body text-muted-foreground">
-          هنوز پروفایلی ذخیره نشده است. از فرم چندمرحله‌ای، محیط کلان، صنعت و آمیختهٔ بازاریابی را وارد کنید.
+          هنوز محیط کلانی ذخیره نشده است. از فرم چندمرحله‌ای، کشور، صنعت، شاخص‌های کلان و آمیختهٔ بازاریابی را وارد کنید.
         </p>
         <Link
           href="/profile/edit"
           className="mt-field inline-flex h-(--control-height) items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/90"
         >
-          شروع تکمیل پروفایل
+          شروع ویرایش محیط کلان
         </Link>
       </Card>
     );
@@ -67,7 +67,7 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
           href="/profile/edit"
           className="inline-flex h-(--control-height) items-center rounded-md bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-secondary/80"
         >
-          ویرایش
+          ویرایش محیط کلان
         </Link>
       </div>
       <PestelProfileCard
@@ -84,6 +84,7 @@ function ProfileView({ profile }: { profile: BusinessProfile | null }) {
             : null
         }
         indicators={profile.pestel?.indicators ?? null}
+        fallbackIndustry={profile.industry}
       />
       <PorterProfileCard
         scores={

@@ -180,7 +180,7 @@ export async function shapeRawMarketingGoal(
       return actionOk({
         goal,
         saved: false,
-        notice: "هدف ساخته شد، ولی چون پروفایل شرکت ذخیره نشده در پایگاه داده نماند.",
+        notice: "هدف ساخته شد، ولی چون محیط کلان ذخیره نشده در پایگاه داده نماند.",
       });
     }
 
@@ -211,7 +211,7 @@ export async function deleteGoal(goalId: string): Promise<ActionResult> {
   try {
     await db.transaction(async (tx) => {
       const company = await getCurrentCompany(tx);
-      if (!company) throw new GoalActionError("ابتدا پروفایل شرکت را ذخیره کنید.");
+      if (!company) throw new GoalActionError("ابتدا محیط کلان را ذخیره کنید.");
 
       const existing = await tx.orm.public.Goal.where({
         id: id.data,

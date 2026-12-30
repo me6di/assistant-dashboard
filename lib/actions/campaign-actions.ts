@@ -66,7 +66,7 @@ export async function createCampaign(input: CampaignFormInput): Promise<CreateCa
   try {
     const company = await getCurrentCompany();
     if (!company) {
-      return actionFail("ابتدا پروفایل شرکت را ذخیره کنید.");
+      return actionFail("ابتدا محیط کلان را ذخیره کنید.");
     }
 
     await db.orm.public.Campaign.create({

@@ -1,6 +1,9 @@
 import { IndicatorDefinition } from "@/components/profile/indicator-definition";
+import { PestelSourceBadge, PestelSourceLinks } from "@/components/profile/pestel-source-badge";
 import { Card } from "@/components/ui/card";
+import { formatUtcTimestamp } from "@/lib/dates";
 import {
+  compactPestelSourceUrls,
   formatAverageFa,
   hasFilledPestelIndicators,
   hasFilledPorterIndicators,
@@ -21,10 +24,12 @@ import {
   porterPressureFromAverage,
   porterPressureLabels,
   porterScoreLabels,
+  readMacroContext,
   readStoredPestelIndicator,
   readStoredPorterIndicator,
   type PestelCondition,
   type PestelLevel,
+  type PestelSourceType,
   type PorterForceKey,
   type PorterPressure,
   type StoredPestelIndicators,
@@ -66,6 +71,7 @@ function PressureBadge({ pressure }: { pressure: PorterPressure }) {
 export function PestelProfileCard({
   summaries,
   indicators,
+  fallbackIndustry = "",
 }: {
   summaries: {
     political: string;
@@ -76,13 +82,15 @@ export function PestelProfileCard({
     legal: string;
   } | null;
   indicators: StoredPestelIndicators | null;
+  fallbackIndustry?: string;
 }) {
   const filledText = summaries
     ? Object.values(summaries).some((value) => value.trim().length > 0)
     : false;
   const filledIndicators = hasFilledPestelIndicators(indicators);
+  const context = readMacroContext(indicators, fallbackIndustry);
 
-  if (!filledText && !filledIndicators) {
+  if (!filledText && !filledIndicators && !indicators?.macroContext) {
     return (
       <Card>
         <h2 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h2>
@@ -101,6 +109,10 @@ export function PestelProfileCard({
           <h2 className="text-base font-semibold leading-section">محیط کلان (PESTEL)</h2>
           <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
             شاخص‌های انتخاب‌شده نسبت به وضعیت نرمال
+          </p>
+          <p className="mt-2 text-sm leading-body">
+            کشور مورد نظر: {context.country}
+            {context.industry ? ` · نوع صنعت: ${context.industry}` : ""}
           </p>
         </div>
         {overall !== null && condition ? (
@@ -147,6 +159,8 @@ export function PestelProfileCard({
                     if (!item) return null;
                     const level = pestelLevelDef(indicator, item.level);
                     const levelCondition = pestelLevelCondition(item.level);
+                    const sourceType = (item.sourceType ?? "manual") as PestelSourceType;
+                    const sourceUrls = compactPestelSourceUrls(item.sourceUrls);
                     return (
                       <li key={indicator.key}>
                         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -158,9 +172,12 @@ export function PestelProfileCard({
                               definition={indicator.definitionAndRole}
                             />
                           </div>
-                          {levelCondition ? (
-                            <ConditionBadge condition={levelCondition} />
-                          ) : null}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <PestelSourceBadge sourceType={sourceType} />
+                            {levelCondition ? (
+                              <ConditionBadge condition={levelCondition} />
+                            ) : null}
+                          </div>
                         </div>
                         <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
                           سطح {item.level.toLocaleString("fa-IR")} ·{" "}
@@ -172,6 +189,17 @@ export function PestelProfileCard({
                             {item.note}
                           </p>
                         ) : null}
+                        {item.sourceNote ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            استناد منبع: {item.sourceNote}
+                          </p>
+                        ) : null}
+                        {item.updatedAtUtc ? (
+                          <p className="mt-1 text-xs font-medium leading-label text-muted-foreground">
+                            زمان ثبت: {formatUtcTimestamp(item.updatedAtUtc)}
+                          </p>
+                        ) : null}
+                        <PestelSourceLinks urls={sourceUrls} />
                       </li>
                     );
                   })}
